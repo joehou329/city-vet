@@ -55,6 +55,7 @@ MEET = dict(daycare=2.6, park=1.7, clinic=1.2)  # ASSUMED: close contacts starte
 GROUPS = 4                            # ASSUMED: daycare rooms when dogs are split up
 OTHER_COUGH = .007                    # ASSUMED: coughs per dog per day that are not flu
 
+SAYS, NAMED, SEEN, LEADS = 3, 2, 2, 3  # days an owner talks about, names a day, dogs only described, leads shown at once
 STORIES = ('toy', 'drawing', 'trick', 'treat', 'nap', 'song', 'mud')  # small happy moments, told by the page
 
 NAMES = ('Mochi Biscuit Taco Luna Bear Pepper Waffle Olive Coco Rocky Maple Ziggy Nori Peanut Daisy Bruno '
@@ -91,6 +92,7 @@ class Dog(mesa.Agent):
         # What the player learns
         self.place = 'home'
         self.log = []                   # (day, place, contacts the owner can name)
+        self.unnamed = []               # (day, place, a dog the owner saw but cannot name)
         self.home_until = None
         self.sample = None              # result waiting for the lab
         self.sampled_coughing = False
@@ -314,6 +316,9 @@ class City(mesa.Model):
             # ASSUMED: daycare and clinic keep records. In the park an owner misses some dogs.
             known = [o.n for o in sorted(meetings[d], key=lambda o: o.n) if d.place != 'park' or self.random.random() < .75]
             d.log.append((self.day, d.place, known))
+            missed = [o.n for o in sorted(meetings[d], key=lambda o: o.n) if o.n not in known]
+            if missed:                  # its own dice, so the outbreak stays the same
+                d.unnamed.append((self.day, d.place, Random(f'{self.seed_used}/{d.n}/{self.day}/unnamed').choice(missed)))
 
     def mix(self, room, place, meetings):
         pairs = {}
@@ -419,7 +424,8 @@ class City(mesa.Model):
     def ask(self, dog):
         if dog.report and dog.report['day'] == self.day:
             raise ValueError('again')
-        dog.report = dict(day=self.day, travel=dog.travel, log=dog.log[-7:])
+        dog.report = None                 # what this owner said on an earlier day does not count twice
+        dog.report = dict(day=self.day, travel=dog.travel, log=dog.log[-7:], says=self.says(dog, dog.log[-7:]))
 
     def examine(self, dog):
         if dog.exam_days():
@@ -445,8 +451,39 @@ class City(mesa.Model):
 
         The owner knows where they went and whom they met. Who is ill comes only from what the player can see."""
         ill = {d.n for d in self.dogs if d.confirmed() or d.coughing()}
-        days = [(t, place, met, [n for n in met if n in ill]) for t, place, met in log if met]
-        return sorted(days, key=lambda e: (-len(e[3]), -e[0]))[:3]
+        heard = self.named_by() if dog.n in ill else {}   # a name another owner said comes before a new one
+        said, lines, days = set(), [], [e for e in log if e[2]]
+        while days and len(lines) < SAYS:
+            # Each line says one sick dog, or up to two others. A sick dog is said once.
+            t, place, met = e = max(days, key=lambda e: (bool(ill & set(e[2]) - said), bool(set(heard) & set(e[2]) - said - ill), e[0]))
+            days.remove(e)
+            sick = [n for n in met if n in ill and n not in said][:1]
+            names = sick or sorted((n for n in met if n not in ill), key=lambda n: (n in said, -len(heard.get(n, {})), n))[:NAMED]
+            if names:
+                said |= set(names)
+                lines.append((t, place, names, sick))
+        return lines
+
+    def named_by(self):
+        """For each dog: the sick dogs whose owners said its name, and on how many days. Only names that were really said."""
+        named = {}
+        for d in self.dogs:
+            if d.report and (d.confirmed() or d.coughing()):
+                for _, _, met, _ in d.report['says']:
+                    for n in met:
+                        by = named.setdefault(n, {})
+                        by[d.n] = by.get(d.n, 0) + 1
+        return named
+
+    def leads(self):
+        """Dogs that the owners of two or more sick dogs have named: (dog, those sick dogs), most named first.
+
+        It uses only what the player has heard and can see. A lead is a reason to look, not proof."""
+        named = self.named_by()
+        # Nothing left to decide for a dog that is found, tested or already at home
+        open_ = [n for n, by in named.items() if len(by) > 1 and self.dogs[n].place not in ('ward', 'gone')
+                 and not (self.dogs[n].confirmed() or self.dogs[n].isolated() or self.dogs[n].sample is not None or self.dogs[n].tests)]
+        return [(n, sorted(named[n])) for n in sorted(open_, key=lambda n: (-len(named[n]), -sum(named[n].values()), n))[:LEADS]]
 
     def morning(self):
         """A small happy visit to start the day. It uses only what the player can see, and its own dice."""
@@ -522,7 +559,8 @@ class City(mesa.Model):
         for d in self.dogs:
             report = d.report and dict(day=rel(d.report['day']), travel=d.report['travel'],
                                        log=[[rel(t), p, c] for t, p, c in d.report['log']],
-                                       says=[[rel(t), *rest] for t, *rest in self.says(d, d.report['log'])])
+                                       says=[[rel(t), *rest] for t, *rest in d.report['says']],
+                                       seen=[[rel(t), p, n] for t, p, n in d.unnamed if t <= d.report['day']][-SEEN:])
             dogs.append(dict(id=d.n, name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
                              place=d.place, cough=rel(d.cough_day()), until=rel(d.home_until),
                              waiting=d.sample is not None, exam=d.exam and dict(d.exam, day=rel(d.exam['day']), since=rel(d.exam['since'])),
@@ -531,6 +569,7 @@ class City(mesa.Model):
                  rules=self.rules, today=self.today, cost=self.cost, upset=self.upset, max_hours=self.setting['hours'], over=self.over, suspect=self.suspect and self.suspect.n,
                  events=[[rel(t), k, d.n] for t, k, d in self.events],
                  badges=[[rel(t), k] for k, t in self.badges.items()], dogs=dogs)
+        s['leads'] = [list(e) for e in self.leads()]
         s['morning'] = None if self.over else self.morning()
         s['hint'] = hint(s)
         if self.over:

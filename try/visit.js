@@ -194,11 +194,11 @@ function glove(W,turn,now){ // the vet's hand with a tool. The tip of the tool i
     if(k==='treat'){bone(0,0,1.25);g=-78}
     slab(-20,96+g,46,72,20,'#6fb7dd');slab(-24,86+g,18,42,9,'#86c8ea');slab(2,84+g,16,44,8,'#86c8ea');slab(16,92+g,15,40,7,'#79bfe4');slab(-22,152+g,52,60,8,'#fff');Q.restore()
 }
-function reading(W,now){ // what the tool shows, once Mesa has answered
+function reading(W,now,T){ // what the tool shows, once Mesa has answered
     const e=W.result,t=(now-W.shown)/1000
     if(W.kind==='thermo'){const u=Math.min(1,t/.9),x=clamp(W.x,62,338),y=Math.max(150,W.y-58);slab(x-54,y-22,108,44,14,'#232c4a');Q.fillStyle=u<1?'#fff':e.hot?'#ffb09a':'#a8f0c4';Q.font='700 23px sans-serif';Q.textAlign='center';Q.fillText((e.from+(e.value-e.from)*u).toFixed(1)+' '+e.unit,x,y+8);Q.textAlign='start'}
     if(W.kind==='scope'){ // the breath as a line: smooth, or with sharp little pops
-        slab(10,126,150,62,12,'#232c4a');Q.beginPath();for(let x=0;x<=134;x+=2){const p=x/21-t*4.8,q=e.rough&&Math.abs(Math.sin(p))>.6?Math.sin(x*2.7+Math.floor(t*12))*13:0;Q.lineTo(18+x,157-Math.sin(p)*15-q)}
+        const y=T-68;slab(8,y,130,56,12,'#232c4a');Q.beginPath();for(let x=0;x<=112;x+=2){const p=x/21-t*4.8,q=e.rough&&Math.abs(Math.sin(p))>.6?Math.sin(x*2.7+Math.floor(t*12))*13:0;Q.lineTo(17+x,y+28-Math.sin(p)*15-q)}
         Q.lineWidth=3;Q.strokeStyle=e.rough?'#ffb09a':'#a8f0c4';Q.lineJoin='round';Q.stroke()
     }
 }
@@ -209,7 +209,7 @@ function drawVisit(now){
     const w=scene.clientWidth,h=scene.clientHeight;if(!V||!w||!h)return
     const D=Math.min(2.5,devicePixelRatio||1);if(scene.width!==Math.round(w*D)||scene.height!==Math.round(h*D)){scene.width=Math.round(w*D);scene.height=Math.round(h*D)}
     const k=w/400,H=h/k,room=document.getElementById('tray').offsetHeight/k,dt=Math.min(.05,(now-V.last)/1000),d=V.dog;V.last=now;V.k=k
-    V.tray=quiet||!V.tray?room:ease(V.tray,room,dt,8);document.getElementById('mood').style.bottom=room*k+3+'px' // the words lie on the table, not on the dog
+    V.tray=quiet||!V.tray?room:ease(V.tray,room,dt,8);document.getElementById('mood').style.bottom=document.getElementById('pin').style.bottom=room*k+3+'px' // the words lie on the table, not on the dog
     const T=H-V.tray-48,z=clamp((T-52)/305,.45,1.12) // T: the table edge. z: the size of the dog
     // Feelings
     const petting=V.finger&&V.rub>0,asleep=V.home>.5&&!petting&&V.joy<.25
@@ -269,7 +269,7 @@ function drawVisit(now){
             if(K.at==='nose'&&W.kind==='light'||W.kind==='scope'||W.kind==='thermo'){W.used=true;W.on=all.indexOf(at)+1;W.kept=[W.x-at[0],W.y-at[1]]}else V.hand=null
             W.done(W)
         }
-        if(W.result)reading(W,now)
+        if(W.result)reading(W,now,T)
         if(W.until&&now>W.until)V.hand=null
     }
     // Hearts, sleep and stars
