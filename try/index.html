@@ -105,6 +105,24 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 #error{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;padding:10px;z-index:9}
 @media(max-width:1200px){header{gap:8px 14px;padding:8px 12px}header h1{font-size:17px}.bar{width:52px}.pips i{width:8px}#next{padding:7px 14px}main{grid-template-columns:minmax(0,1fr) 340px;gap:10px;padding:10px 12px}.place{padding:7px 9px 9px}.places{grid-template-columns:1.3fr 1fr 1fr}.days button{font-size:10px}.days b{white-space:nowrap}.place .seg{gap:4px}.place .seg button{font-size:13px}.place small{font-size:11px}}
 @media(max-width:900px){main>section{display:contents}#coach{position:sticky;top:0;z-index:3}.glow{scroll-margin:150px 0 16px}header h1{display:none}main{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}#mapbox{max-width:none}}
+/* A visit: one dog, close up. On a computer it is beside the map, so every dog stays in reach */
+.visiting #visit{display:block;position:relative;flex:1 1 440px;min-height:440px;border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.visiting #file{display:none!important}.visiting #board{flex:0 0 32%}#scene{cursor:grab}#scene:active{cursor:grabbing}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#leave{position:absolute;left:8px;top:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a33}
+#who{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:58%}#who b{font:20px var(--title);background:#ffffffe6;border-radius:12px;padding:5px 14px}#who .tag{box-shadow:0 1px 5px #232c4a22}
+#tray{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:1px;padding:6px 3px 8px}
+#tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:2px 1px;border-radius:14px;font-size:13px;line-height:1.15;color:#fff;font-weight:600;text-shadow:0 1px 3px #1d3a45}#tray svg{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;box-shadow:0 3px 0 #1f4f5c55,0 4px 10px #1f4f5c44;padding:9px}#tray button:active:not(:disabled) svg{transform:translateY(3px)}#tray button:disabled{opacity:1}#tray button:disabled svg{opacity:.45}#tray .on svg{background:var(--yellow)}
+#tray .cost{margin:0;color:#fff}#tray .loss{color:#fff;background:#b3263f;border-radius:7px;padding:1px 4px;text-shadow:none}#tray .glow{box-shadow:none;animation:none}#tray .glow svg{box-shadow:0 0 0 5px #ff9d00}.home #tray button{text-shadow:0 1px 3px #6b3f1c}
+#mood{position:absolute;left:8px;right:8px;width:fit-content;margin:auto;text-align:center;background:#ffffffe0;border-radius:12px;padding:2px 11px;font-size:14px;line-height:1.35;font-weight:600;pointer-events:none}#mood:empty{display:none}
+#bubble{position:absolute;z-index:2;left:8px;right:8px;top:8px;background:#fff;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px #232c4a44;display:none}#bubble.show{display:block;animation:pop .3s ease-out}#bubble.owner:after{content:'';position:absolute;right:64px;top:100%;border:12px solid transparent;border-top-color:#fff;border-right-width:0}#visit:has(#bubble.show) .tag,.notes #who .tag{display:none}
+#tray:has(.hold){pointer-events:none}#tray:has(.hold) button:not(.hold){opacity:.3}#tray .hold{pointer-events:auto} /* the hand may start over the tools */
+#tray.ask{display:block;margin:0 8px 8px;padding:10px 12px;background:#fff;border-radius:16px;box-shadow:0 3px 14px #1f4f5c55}#tray.ask p{font-size:15px;line-height:1.4}#tray .two{display:flex;gap:6px;margin-top:8px}#tray.ask button{flex:1;display:block;min-height:44px;padding:4px 8px;font-size:15px;color:var(--ink);text-shadow:none;border:1px solid var(--line);background:#fff;border-radius:10px}#tray.ask .go{background:var(--violet);color:#fff}#tray.ask .plain{flex:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px}
+.holding #who,.holding #who *{pointer-events:none}.holding #who .tag{opacity:.35}
+#visit.photo:before{content:'';position:absolute;inset:0;border:12px solid #fff;border-radius:16px;box-shadow:inset 0 0 0 2px #0002;pointer-events:none;z-index:1}
+#bubble .mate{border:0;background:#efeafd;color:var(--violet);border-radius:9px;padding:1px 9px;font-weight:700;position:relative}#bubble .mate:after{content:'';position:absolute;inset:-10px -4px}
+#tray .mail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#tray.ask .mail button{padding:4px 2px;font-size:13px;line-height:1.2;min-height:66px;background:#fdf6e4;border-color:#e6d3a0}#tray.ask .mail b{display:block;font-size:14px}#tray.ask .mail .good{background:#dff3e6;border-color:#8cc5aa;opacity:1}#tray.ask .mail .bad{background:#fbe3e7;border-color:var(--red);opacity:1}#tray .mail i{font-style:normal;font-size:22px;display:block}
+#tray.exam{grid-template-columns:repeat(4,minmax(0,1fr))}#tray .seen svg{box-shadow:0 0 0 4px #5fd394}
+#shut{display:none}.visiting.notes #file{display:block!important;flex:0 0 40%}.visiting.notes #board{display:none}.visiting #file .close,.visiting #file .acts button:not([data-act=suspect]),.visiting #file .signq,.visiting #file .who canvas{display:none}
 @media(max-width:640px){.compare{grid-template-columns:1fr max-content}.compare span{grid-column:1/-1}.places,aside{grid-template-columns:1fr}aside{display:flex;align-items:stretch}}
 @media(pointer:coarse){.chip,.seg button,header button:not(.term){min-height:40px}.close{min-width:44px;min-height:44px}}
 @media(max-width:900px),(max-height:500px),(pointer:coarse){ /* phones and tablets: text of 13 px or more, touch targets of 44 px */
@@ -131,26 +149,12 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
     #next{position:fixed;right:8px;bottom:6px;z-index:4;width:112px;min-height:44px;padding:2px;font-size:17px}#tree svg{min-width:1040px}#error{bottom:56px}#tip{max-width:calc(100vw - 24px)}#say{top:8px;bottom:auto}
     #zoomtip{display:block;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:9px;background:#232c4acc;color:#fff;font-size:13px;pointer-events:none}.zoomed #zoomtip,.known #zoomtip{display:none}#toast{font-size:20px;padding:8px 18px;white-space:nowrap}
 }
-@media(max-width:640px){ /* a visit: the dog fills the screen. The clipboard opens its file below */
-    .visiting #visit{display:block;position:absolute;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.visiting #map,.visiting #whole,.visiting #tabs,.visiting #next,.visiting #file{display:none!important}.visiting main{padding-bottom:8px}
-    #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-    #leave{position:absolute;left:8px;top:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a33}
-    #who{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:58%}#who b{font:20px var(--title);background:#ffffffe6;border-radius:12px;padding:5px 14px}#who .tag{box-shadow:0 1px 5px #232c4a22}
-    #tray{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:1px;padding:6px 3px 8px}
-    #tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:2px 1px;border-radius:14px;font-size:13px;line-height:1.15;color:#fff;font-weight:600;text-shadow:0 1px 3px #1d3a45}#tray svg{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;box-shadow:0 3px 0 #1f4f5c55,0 4px 10px #1f4f5c44;padding:9px}#tray button:active:not(:disabled) svg{transform:translateY(3px)}#tray button:disabled{opacity:1}#tray button:disabled svg{opacity:.45}#tray .on svg{background:var(--yellow)}
-    #tray .cost{margin:0;color:#fff}#tray .loss{color:#fff;background:#b3263f;border-radius:7px;padding:1px 4px;text-shadow:none}#tray .glow{box-shadow:none;animation:none}#tray .glow svg{box-shadow:0 0 0 5px #ff9d00}.home #tray button{text-shadow:0 1px 3px #6b3f1c}
-    #mood{position:absolute;left:8px;right:8px;width:fit-content;margin:auto;text-align:center;background:#ffffffe0;border-radius:12px;padding:2px 11px;font-size:14px;line-height:1.35;font-weight:600;pointer-events:none}#mood:empty{display:none}
-    #bubble{position:absolute;z-index:2;left:8px;right:8px;top:8px;background:#fff;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px #232c4a44;display:none}#bubble.show{display:block;animation:pop .3s ease-out}#bubble.owner:after{content:'';position:absolute;right:64px;top:100%;border:12px solid transparent;border-top-color:#fff;border-right-width:0}#visit:has(#bubble.show) .tag,.notes #who .tag{display:none}
+@media(max-width:640px){ /* on a phone the dog fills the screen. The clipboard opens its file below */
+    .visiting #visit{position:absolute;inset:0;min-height:0;border-radius:0}.visiting #map,.visiting #whole,.visiting #tabs,.visiting #next{display:none!important}.visiting main{padding-bottom:8px}
     .visiting #coach .step,.visiting #coach .quiet,.visiting #coach .main:not(.elsewhere){display:none}.visiting #coach p{grid-column:1}
-    #tray:has(.hold){pointer-events:none}#tray:has(.hold) button:not(.hold){opacity:.3}#tray .hold{pointer-events:auto} /* the hand may start over the tools */
-    #tray.ask{display:block;margin:0 8px 8px;padding:10px 12px;background:#fff;border-radius:16px;box-shadow:0 3px 14px #1f4f5c55}#tray.ask p{font-size:15px;line-height:1.4}#tray .two{display:flex;gap:6px;margin-top:8px}#tray.ask button{flex:1;display:block;min-height:44px;padding:4px 8px;font-size:15px;color:var(--ink);text-shadow:none;border:1px solid var(--line);background:#fff;border-radius:10px}#tray.ask .go{background:var(--violet);color:#fff}#tray.ask .plain{flex:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px}
-    .holding #who,.holding #who *{pointer-events:none}.holding #who .tag{opacity:.35}
-    #visit.photo:before{content:'';position:absolute;inset:0;border:12px solid #fff;border-radius:16px;box-shadow:inset 0 0 0 2px #0002;pointer-events:none;z-index:1}
-    #bubble .mate{border:0;background:#efeafd;color:var(--violet);border-radius:9px;padding:1px 9px;font-weight:700;position:relative}#bubble .mate:after{content:'';position:absolute;inset:-10px -4px}
-    #tray .mail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#tray.ask .mail button{padding:4px 2px;font-size:13px;line-height:1.2;min-height:66px;background:#fdf6e4;border-color:#e6d3a0}#tray.ask .mail b{display:block;font-size:14px}#tray.ask .mail .good{background:#dff3e6;border-color:#8cc5aa;opacity:1}#tray.ask .mail .bad{background:#fbe3e7;border-color:var(--red);opacity:1}#tray .mail i{font-style:normal;font-size:22px;display:block}
-    #tray.exam{grid-template-columns:repeat(4,minmax(0,1fr))}#tray .seen svg{box-shadow:0 0 0 4px #5fd394}
-    #shut{display:none}.visiting.notes #shut{display:block;position:absolute;right:8px;bottom:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a44}.visiting.notes #file{display:flex!important;max-height:62%}.visiting #file .close{display:none}.visiting.notes #tray,.visiting.notes #mood,.visiting.notes #bubble,.visiting #file .acts button:not([data-act=suspect]),.visiting #file .signq,.visiting #file .who canvas{display:none}
+    .visiting.notes #shut{display:block;position:absolute;right:8px;bottom:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a44}.visiting.notes #file{display:flex!important;flex:0 1 auto;max-height:62%}.visiting.notes #tray,.visiting.notes #mood,.visiting.notes #bubble{display:none}
 }
+@media(min-width:641px) and (max-width:900px){.visiting #visit{height:540px}}
 @media(max-width:640px) and (max-height:600px){#mapbox{min-height:94px}#file,#board,#places{max-height:64%}.panel{padding:6px 12px}#coach{padding:3px 10px}#coach p{line-height:1.35}}
 @media(max-width:350px){header{gap:4px;padding:4px 5px;font-size:14px}#help,header button:not(.term){min-width:40px;padding:2px 5px}.pips i{width:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
@@ -165,7 +169,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=f7a2631a"></script><script src="text.js?v=f7a2631a"></script><script src="art.js?v=f7a2631a"></script><script src="engine.js?v=f7a2631a"></script><script src="visit.js?v=f7a2631a"></script>
+<script src="check.js?v=ac1a17ca"></script><script src="text.js?v=ac1a17ca"></script><script src="art.js?v=ac1a17ca"></script><script src="engine.js?v=ac1a17ca"></script><script src="visit.js?v=ac1a17ca"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -199,7 +203,7 @@ const dog=i=>S.dogs[i],isPos=d=>d.tests.some(x=>x[1]),isHome=d=>d.until!==null||
 const cleared=d=>lastNeg(d)!==null&&(d.cough===null||lastNeg(d)>=d.cough) // the last test came after the cough began
 const lastNeg=d=>!isPos(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
 const testCost=d=>d.test_cost??S.cost.test,examined=d=>!!d.exam&&d.exam.day===S.day,asking=d=>examined(d)&&!!d.exam.sign&&d.exam.answer===null&&!S.over // asking: the player can still say if the dog's sign is normal
-const freeTalk=()=>S.cost.ask===0,byVisit=()=>tall&&freeTalk() // on a phone the owner talks during the visit
+const freeTalk=()=>S.cost.ask===0,byVisit=freeTalk // the owner talks during the visit
 const degrees=f=>lang==='zh'?`${((f-32)/1.8).toFixed(1)} °C`:`${f.toFixed(1)} °F`,isHot=f=>f>102.5
 function links(){ // dogs known to have met a confirmed dog, and how often
     const met={}
@@ -269,14 +273,15 @@ function coach(){
         if(!visiting||!at)return at
         if(V?.mode)return V.mode==='exam'?`[data-do=${['light','scope','thermo'].find(k=>!V.seen[k])||'finish'}]`:null // the tools at the bottom say what to do
         if(at.endsWith('=suspect]'))return document.body.classList.contains('notes')?at:'#tray [data-notes]'
-        if(at.startsWith('#file [data-act'))return document.body.classList.contains('notes')?'#shut':at.replace('#file','#tray')
+        if(at.startsWith('#file [data-act'))return tall&&document.body.classList.contains('notes')?'#shut':at.replace('#file','#tray')
         if(at==='.days')return document.body.classList.contains('notes')?at:'#tray [data-notes]'
+        if(!tall)return at
         away=true;return '#coach .main'
     }
     const glow=(at,block='nearest')=>{
         at=there(at);const e=at&&document.querySelector(at);if(!e)return
         if(away&&!showMe)return e.classList.add('elsewhere')
-        if(visiting){e.classList.add('glow');if(away)e.classList.add('elsewhere');if(at!==glowAt)setTimeout(()=>e.isConnected&&at==='.days'&&e.scrollIntoView({block:'nearest'}));glowing=at;return}
+        if(visiting&&(tall||e.closest('#visit'))){e.classList.add('glow');if(away)e.classList.add('elsewhere');if(at!==glowAt)setTimeout(()=>e.isConnected&&at==='.days'&&e.scrollIntoView({block:'nearest'}));glowing=at;return}
         e.classList.add('glow')
         const host=e.closest('#file,#places,#board')?.id
         if(tall&&showMe&&host&&at!==glowAt&&!at.startsWith('#board [')){if(host!=='file')focus=null;openPanel(host)} // the first step points at the map
@@ -287,19 +292,19 @@ function coach(){
     const step=hints&&lesson()
     const bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
     if(hints&&visiting&&V?.mode){el.innerHTML=`${bulb}<p>${t('visit').coach[V.mode]}</p>`;glow('.days')}
-    else if(hints&&visiting&&V?.story&&guide&&S.day===1)el.innerHTML=`${bulb}<p>${t('visit').coach.listen(V.dog.name)}</p>`
+    else if(hints&&visiting&&V?.story&&guide&&S.day===1&&!showMe)el.innerHTML=`${bulb}<p>${t('visit').coach.listen(V.dog.name)}</p>`
     else if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
     else if(!hints)el.innerHTML=`<p class="muted">${t('hintsAreOff')}</p><button class="quiet" data-coach="on">${t('hintsOn')}</button>`
     else if(step){
         const [k,at,n,name]=step
         el.innerHTML=`${bulb}<p>${n<7?`<span class="step">${t(...(byVisit()?['stepOf',n>2?n-1:1,5]:['stepOf',n,6]))}</span>`:''}${rich((visiting&&k==='days'?t('visit').days:t('guide')[k==='open'&&byVisit()&&!dog(S.dogs.find(isPos).id).report?'meet':k])(name))}</p>${k==='morning'?`<button class="main" data-coach="skip">${t('gotIt')}</button>`:`<button class="main" data-coach="show">${t('showMe')}</button><button class="quiet" data-coach="skip">${t('skip')}</button>`}`
         const roams=(k==='open'||k==='near')&&chosen!==null&&!isPos(dog(chosen)) // the player looks at another dog: the guide only waits
-        if(!roams||showMe||visiting)glow(at,'center')
+        if(!roams||showMe||visiting&&tall)glow(at,'center')
         if(at)mark(at,visiting&&k==='days'&&!document.body.classList.contains('notes')?t('visit').open:t('tip')[{open:'dog',testCough:'test'}[k]||k]?.(name),k==='open'?S.dogs.find(isPos).id:null)
     }else if(S.hint){
         const h=S.hint
         el.innerHTML=`${bulb}<p><span class="step">${t('nextStep')}</span>${rich(advice(h))}</p><button class="main" data-coach="show">${t('showMe')}</button>${off}`
-        if(showMe||visiting){const [at,words]=aim(h);glow(at,'center');mark(at,words,h.action==='next'?null:typeof h.target==='number'?h.target:h.action)}
+        if(showMe||visiting&&(tall||h.target===chosen)){const [at,words]=aim(h);glow(at,'center');mark(at,words,h.action==='next'?null:typeof h.target==='number'?h.target:h.action)}
         else if(h.action==='next')$('next').classList.add('glow') // the day's work is done
     }else el.className='off',el.innerHTML=off
 }
@@ -459,7 +464,7 @@ function drawTray(){ // the vet's tools
     else el.innerHTML=(byVisit()?'':tool('ask',t('ask'),S.cost.ask,d.report?.day===S.day))+(more?tool('exam',T.exam(seen,quiz),seen?0:S.cost.exam,seen&&!quiz):'')+tool('test',T.test(pos,d.waiting),testCost(d),pos||d.waiting,more&&!testCost(d)&&!pos&&!d.waiting?cost(0):'')+(more?tool('vaccinate',T.shotName(d.vax||d.shot),S.cost.vaccinate,!d.can_shot):'')+(kept?tool('release',t('release'),S.cost.release):tool('isolate',t('isolate'),S.cost.isolate,isHome(d),d.upset?`<span class="loss">${d.upset>=S.trust?t('isoEnd',d.upset):T.trust(d.upset)}</span>`:''))+(more?'':tool('suspect',T.first,0))+`<button data-notes>${icon('notes')}${T.notes}</button>`
     const tag=V.mode==='morning'?null:pos?['bad',t('positive'),'confirmed']:d.waiting?['',t('waiting'),'test']:lastNeg(d)!==null?['ok',t('negative',lastNeg(d)),'negative']:null
     $('who').innerHTML=`<b>${d.name}</b>${tag?`<button class="tag term ${tag[0]}" data-term="${tag[2]}">${tag[1]}</button>`:''}${d.cough!==null?`<button class="tag term warn" data-term="cough">${T.cough}</button>`:''}`
-    $('leave').textContent='‹ '+T.street;$('shut').textContent=T.close;document.body.classList.toggle('home',d.until!==null)
+    $('leave').textContent=tall?'‹ '+T.street:'✕';$('leave').title=T.street;$('shut').textContent=T.close;document.body.classList.toggle('home',d.until!==null)
     visitMood()
 }
 function visitMood(){
@@ -546,7 +551,7 @@ function morningCard(){
     return `${(lines.length?lines:[T.quiet]).map(x=>`<p style="margin-bottom:4px">${x}</p>`).join('')}<div class="two">${m.patient!==null?`<button class="go" data-dog="${m.patient}">${T.meet(dog(m.patient).name)}</button>`:''}<button class="${m.patient===null?'go':''}" data-leave>${T.street}</button></div>`
 }
 function openPanel(p){
-    if(visiting&&p!=='file')setVisit(false)
+    if(visiting&&p!=='file'&&tall)setVisit(false)
     const fresh=p&&p!==panel;panel=p;document.body.dataset.panel=p||'';if(fresh)$(p).scrollTop=0;drawTabs()} // a hidden panel keeps its old scroll
 const drawTabs=()=>{
     $('tabs').innerHTML=['file','places','board'].map(p=>`<button data-tab="${p}" class="${p===panel&&(p!=='file'||chosen===null)?'on':''}">${t('tabs')[p]}</button>`).join('')
@@ -568,7 +573,7 @@ function draw(){
     if(S.over)$('next').textContent=t('result')
     drawFile();drawBoard();drawPlaces();drawTabs();paintGround();coach()
 }
-function choose(i,early){if(i!==chosen){picked=null;$('file').scrollTop=0}chosen=i;focus=i===null?null:{dog:i};setVisit(tall&&i!==null&&canVisit(dog(i)));openPanel(i===null?null:'file');drawFile();coach()
+function choose(i,early){if(!early&&V?.mode==='morning')V=null;if(i!==chosen){picked=null;$('file').scrollTop=0}chosen=i;focus=i===null?null:{dog:i};setVisit(i!==null&&canVisit(dog(i)));openPanel(i===null?null:'file');drawFile();coach()
     if(!early&&dawn){const won=dawn.won;dawn=null;if(won.length)setTimeout(()=>prize(won),700)} // the morning is over
     $('visit').classList.remove('photo');if(visiting&&!early)meet()
 }
@@ -735,7 +740,7 @@ function trail(){ // where the chosen dog has been, from place to place
 function frame(now){
     requestAnimationFrame(frame)
     if(!S||!actors.length)return
-    if(visiting){actors.forEach(a=>move(a,now));talkOn(now);return drawVisit(now)}
+    if(visiting){talkOn(now);drawVisit(now);if(tall)return actors.forEach(a=>move(a,now))} // on a phone it covers the map
     camera()
     const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2]))
     X.save();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,c.width,c.height);X.restore();X.drawImage(ground,0,0,MAP.w,MAP.h)
@@ -797,7 +802,7 @@ function under(e,far){ // far: the dogs are small, so only one with a name, a si
 // ---------- Controls ----------
 c.onmousemove=e=>{if(S&&!tall)hover=under(e)}
 c.onmouseleave=()=>hover=null
-const toFile=()=>{if(chosen!==null&&innerWidth<=900&&!tall)$('file').scrollIntoView({block:'nearest'})} // on small screens the file is below the map
+const toFile=()=>{if(chosen!==null&&innerWidth<=900&&!tall)$(visiting?'visit':'file').scrollIntoView({block:'nearest'})} // on small screens the file is below the map
 const go=i=>{if(i!==aimed)showMe=false;choose(i);toFile()} // the player opens a dog, any dog
 document.addEventListener('click',e=>{if(greeting&&!e.target.closest('dialog')){greeting=false;if(!e.target.closest('#coach'))setTimeout(coach)}},true)
 let drag=null;const fingers=new Map // drag: a finger that moves the zoomed phone map. Two fingers zoom it.
@@ -847,7 +852,7 @@ document.addEventListener('click',async e=>{
         const k=b.dataset.coach
         if(k==='on'||k==='off'){hints=k==='on';localStorage.setItem('cityvet-hints',k);showMe=false}
         if(k==='skip')guide=false
-        if(k==='show'){if(visiting)choose(null);const step=lesson(),h=step?{target:step[0]==='open'?S.dogs.find(isPos).id:null}:S.hint;showMe=true;glowing=null;if(typeof h.target==='number')choose(h.target)}
+        if(k==='show'){if(visiting&&tall)choose(null);const step=lesson(),h=step?{target:step[0]==='open'?S.dogs.find(isPos).id:null}:S.hint;showMe=true;glowing=null;if(typeof h.target==='number')choose(h.target)}
         coach()
         if(k==='show'&&S.hint&&!lesson()&&typeof S.hint.target==='string')focus={place:S.hint.action}
     }
@@ -894,18 +899,18 @@ $('next').onclick=async()=>{
     if(S.over)return showEnd()
     $('next').disabled=true // the last day takes a moment: Mesa also runs the no-action comparison
     const before=S,went=await send('next')
-    setTimeout(()=>{$('next').disabled=false;if(document.activeElement===document.body)$('next').focus({preventScroll:true})},went?600:0) // a quick second click must not skip a day
+    setTimeout(()=>{$('next').disabled=false;if(document.activeElement===document.body)$('next').focus({preventScroll:true})},went?still?600:1400:0) // a quick second click must not skip a day
     if(!went)return
     showMe=false;did=null;was=before;$('say').classList.remove('show')
     hover=null
     picked=null
     chosen=null;$('file').scrollTop=$('board').scrollTop=0
-    focus=null;openPanel(null)
+    setVisit(false);focus=null;openPanel(null)
     draw();place()
     const won=fresh(before)
-    if(tall&&!S.over)setTimeout(()=>{if(!panel&&!focus&&!visiting)morning(before,won)},still?0:1300)
+    const street=document.querySelector('main') // the street waits a moment, so the visitor is never missed
+    if(!S.over){street.inert=$('tabs').inert=true;setTimeout(()=>{street.inert=$('tabs').inert=false;morning(before,won)},still?0:1300)}
     if(!S.over){$('toast').textContent=t('dayToast',S.day);$('toast').classList.add('show')}setTimeout(()=>$('toast').classList.remove('show'),1000)
-    if(won.length&&!S.over&&!tall)setTimeout(()=>prize(won),still?0:1100)
     if(S.over)setTimeout(showEnd,still?0:WALK+500)
 }
 $('help').onclick=()=>showIntro(false)
@@ -917,7 +922,7 @@ async function start(seed){
     setVisit(false);friends.clear();told.clear();dawn=null;chosen=picked=was=did=null;showMe=false;actors=[];draw();place(true);showIntro(true)
 }
 const upright=matchMedia('(max-width:640px)')
-const fit=()=>{setVisit(false);arrange(upright.matches);view.k=0;focus=null;if(S){openPanel(null);paintGround();if(actors.length)place(true);coach()}}
+const fit=()=>{setVisit(false);arrange(upright.matches);$(tall?'toast':'file').before($('visit'));view.k=0;focus=null;if(S){openPanel(null);paintGround();if(actors.length)place(true);coach()}}
 upright.onchange=fit;fit()
 ;(async()=>{
     const q=new URLSearchParams(location.search).get('seed')

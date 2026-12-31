@@ -1,4 +1,4 @@
-// ---------- A visit on the phone: one dog, close up. The player can pet it, and the vet's work happens with the dog. ----------
+// ---------- A visit: one dog, close up. The player can pet it, and the vet's work happens with the dog. ----------
 // index.html decides when a visit is open and sends every action to Mesa. This file only draws and feels.
 // The dog shows only what the player may know: it looks ill only when it has a visible cough.
 //   canVisit()    which dogs have a close-up so far
