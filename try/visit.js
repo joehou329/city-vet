@@ -126,10 +126,12 @@ function ear(side,B,C,lift){
 function eye(x,y,B,C,shut,happy,squeeze,side){
     if(happy>.5||squeeze){squeeze?line(5,C.ink,[x+13*side,y-8],[x-6*side,y],[x+13*side,y+8]):line(5.5,C.ink,[x-17,y+5],[x,y-17,x+17,y+5]);return}
     const open=1-shut;if(open<.14)return line(5,C.ink,[x-16,y],[x,y+9,x+16,y])
-    Q.save();Q.beginPath();Q.ellipse(x,y,19,21*Math.min(1,open*1.15),0,0,7);Q.clip()
+    Q.save();Q.beginPath();Q.ellipse(x,y,19,21,0,0,7);Q.clip()
     oval(x,y,19,21,C.ink);const g=V.gaze;oval(x+g[0]*4,y+g[1]*4+2,14.5,16.5,B.iris[0]);oval(x+g[0]*4,y+g[1]*4+7,9.5,8,B.iris[1]);oval(x+g[0]*5,y+g[1]*5+1,8.5,10,'#15131c')
-    oval(x-6+g[0]*2,y-8+g[1]*2,5.8,6.4,'#fff');oval(x+6+g[0]*2,y+7,2.8,2.8,'#ffffffcc');Q.restore()
-    if(open<.92)line(4,C.dark,[x-17*side,y-15*open],[x,y-24*open,x+19*side,y-13*open+4])
+    oval(x-6+g[0]*2,y-8+g[1]*2,5.8,6.4,'#fff');oval(x+6+g[0]*2,y+7,2.8,2.8,'#ffffffcc');
+    const lid=y-23+40*shut // a tired lid hangs lower at the outer end
+    if(open<.92){shape(C.coat,[x-22*side,y-26],[x-22*side,lid-3],[x,lid-4,x+22*side,lid+8],[x+22*side,y-26]);line(4,C.dark,[x-22*side,lid-3],[x,lid-4,x+22*side,lid+8])}
+    Q.restore()
 }
 function headMask(B,C,mx){ // the pattern of the face, in head size
     if(B.mask==='blaze')shape(C.light,[-9,-98],[0,-101,9,-98],[8+mx*.4,-50,20+mx*.7,-12],[70+mx,8,70+mx,48],[62,98,0,99],[-62,98,-70+mx,48],[-70+mx,8,-20+mx*.7,-12],[-8+mx*.4,-50,-9,-98])
@@ -142,7 +144,7 @@ function headMask(B,C,mx){ // the pattern of the face, in head size
 }
 function dogHead(B,C,now){
     const d=V.dog,g=V.gaze,shut=Math.max(V.blink,V.doze),happy=V.joy>.45&&V.finger||V.howl>.4?1:0,cough=V.cough>0,bark=cough?Math.abs(Math.sin(V.cough*9.4)):0
-    const over=['drop','long','puff'].includes(B.ear),smooth=B.ear==='puff'||B.ear==='long',mx=g[0]*7,my=g[1]*5,big=d.age==='puppy'?1.16:1
+    const over=['drop','long','puff'].includes(B.ear),smooth=B.ear==='puff'||B.ear==='long',mx=g[0]*7,my=g[1]*5,big=d.age==='puppy'?1.3:1
     if(!over){ear(-1,B,C,V.ears);ear(1,B,C,V.ears)}
     Q.save();Q.scale(B.w,B.h)
     if(smooth)shape(shade(C.lit,C.coat,-100,60),[0,-98],[52,-102,82,-62],[100,-20,88,30],[74,96,0,100],[-74,96,-88,30],[-100,-20,-82,-62],[-52,-102,0,-98])
@@ -153,9 +155,9 @@ function dogHead(B,C,now){
     if(B.ear==='puff')curls(C,[[-58,-70,24],[58,-70,24],[-66,-44,18],[66,-44,18],[-34,-88,28],[34,-88,28],[-44,-118,26],[44,-118,26],[0,-96,30],[-16,-138,26],[18,-138,26],[0,-116,30]])
     if(over){ear(-1,B,C,V.ears);ear(1,B,C,V.ears)}
     for(const side of [-1,1]){Q.save();Q.translate(45*B.w*side+mx*.6,-12+my*.6);Q.scale(big,big);eye(0,0,B,C,shut,happy,cough||V.boop>.3,side);Q.restore()}
-    if(B.ear!=='puff')for(const s of [-1,1])oval(s*44*B.w+mx*.7,-46+my-V.joy*5+(V.shy>.4?-3:0)-(big-1)*30,10,6,d.age==='senior'?'#efece8':B.mask==='husky'?C.coat:B.mask==='tan'?C.light:C.tan,s*.25)
+    if(B.ear!=='puff')for(const s of [-1,1])oval(s*44*B.w+mx*.7,-46+my-V.joy*5+(V.shy>.4?-3:0)-(big-1)*26+(ill(d)?3:0),10,6,d.age==='senior'?'#efece8':B.mask==='husky'?C.coat:B.mask==='tan'?C.light:C.tan,s*(ill(d)?.6:.25))
     if(V.joy>.05)for(const s of [-1,1]){Q.globalAlpha=Math.min(.42,V.joy*.5);oval(s*70*B.w+mx*.6,28,17,11,'#f28b8b');Q.globalAlpha=1}
-    const m=B.mouth*(big>1?.86:1),drop=B.drop+(big>1?8:0);Q.save();Q.translate(0,drop);Q.scale(m,m) // the muzzle
+    const m=B.mouth*(big>1?.78:1),drop=B.drop+(big>1?8:0);Q.save();Q.translate(0,drop);Q.scale(m,m) // the muzzle
     if(d.age==='senior')shape('#f1efec',[mx,2],[44+mx,8,48+mx,48],[40+mx,84,mx,86],[-40+mx,84,-48+mx,48],[-44+mx,8,mx,2])
     const open=Math.max(bark,V.bark,V.howl*.7,V.joy>.3&&!(V.doze>.6)?Math.min(1,(V.joy-.3)*2):0)
     if(open>.05){
@@ -233,7 +235,7 @@ function drawVisit(now){
     V.lean=ease(V.lean,petting?clamp((V.finger[0]-hx)/110,-1,1):0,dt,5);V.tilt=ease(V.tilt,quiet?0:V.ownerOn?.12:V.tiltTo,dt,4)
     V.ears=ease(V.ears||0,petting?.34:V.shy>.4||act==='reserved'||V.behind>.5?.42:ill(d)?.24:-.04,dt,6)
     V.wag=ease(V.wag,V.sign&&V.sign!=='sheds'&&V.sign!=='low'?0:act==='joy'||act==='wiggle'?1:V.home>.5?petting?.5:0:petting?1:V.warm>.5?ill(d)?.18:.4:0,dt,3);V.tail=quiet?0:Math.sin(now/(115+60*(1-V.wag)))*.42*V.wag+(V.shy>.4?.5:0)
-    const B=CLOSE[d.breed],young=d.age==='puppy'?.84:1,coat=LOOK[d.breed].coats[Math.floor(d.id/6)%3],C={coat:coat[0],light:coat[1],dark:mix(coat[0],'#1c1420',.36),lit:mix(coat[0],'#ffffff',.14),tan:mix(coat[0],'#e8b070',.55),ear:mix(coat[0],'#f0a8a0',.55),crease:'#dcd6e2',ink:'#26202b',shadow:mix(coat[0],'#3a2018',.2),edge:mix(coat[0],'#5b4a66',.2),dots:mix(coat[1],'#6b5a55',.4),scarf:SCARF[scarf(d)]}
+    const B=CLOSE[d.breed],young=d.age==='puppy'?.74:1,coat=LOOK[d.breed].coats[Math.floor(d.id/6)%3],C={coat:coat[0],light:coat[1],dark:mix(coat[0],'#1c1420',.36),lit:mix(coat[0],'#ffffff',.14),tan:mix(coat[0],'#e8b070',.55),ear:mix(coat[0],'#f0a8a0',.55),crease:'#dcd6e2',ink:'#26202b',shadow:mix(coat[0],'#3a2018',.2),edge:mix(coat[0],'#5b4a66',.2),dots:mix(coat[1],'#6b5a55',.4),scarf:SCARF[scarf(d)]}
     // Picture
     Q.setTransform(D*k,0,0,D*k,0,0);const inBed=V.home>.5
     inBed?homeRoom(H,T):clinicRoom(H,T)
