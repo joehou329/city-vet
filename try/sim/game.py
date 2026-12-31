@@ -12,7 +12,7 @@ from .hint import hint
 DAYS = 14
 GRADES = (.5, .7, .85)                # ASSUMED: share of new infections avoided. Luck alone often reaches .3
 CLEAR_DAYS = 2                        # days with no dog able to spread it freely = contained
-COST = dict(ask=1, exam=1, test=2, vaccinate=1, isolate=1, release=0, daycare=1, park=1, clinic=1)
+COST = dict(ask=0, exam=1, test=2, vaccinate=1, isolate=1, release=0, daycare=1, park=1, clinic=1)
 RULES = dict(daycare=('open', 'groups', 'closed'), park=('open', 'closed'), clinic=('open', 'car'))
 UPSET = dict(daycare=dict(open=0, groups=3, closed=10), park=dict(open=0, closed=6),
              clinic=dict(open=0, car=0))  # ASSUMED: trust lost per day
@@ -21,9 +21,11 @@ EXAM_COUNTS = 3                       # ASSUMED: days for which owners accept a 
 SHOTS_BADGE = 3                       # ASSUMED: first doses for the badge
 UPSET_HEALTHY, UPSET_LINKED = 8, 2    # ASSUMED: trust lost by isolating a dog that looks well
 # What a level changes. All ASSUMED and chosen for play. SOURCED values are the same on every level.
+# healthy: trust lost by isolating a dog that looks well. More on short, where blind isolation would often win.
 # spread: how easily a contact infects. opening: fewest and most infected dogs when the player arrives.
-LEVELS = dict(easy=dict(hours=8, test=1, groups=2, spread=.6, opening=(5, 9)),
-              hard=dict(hours=5, test=2, groups=3, spread=1, opening=(4, 9)))
+LEVELS = dict(short=dict(days=7, hours=5, test=1, groups=2, spread=.4, opening=(3, 3), healthy=16),
+              easy=dict(days=DAYS, hours=8, test=1, groups=2, spread=.6, opening=(5, 9), healthy=UPSET_HEALTHY),
+              hard=dict(days=DAYS, hours=4, test=2, groups=3, spread=1, opening=(4, 9), healthy=UPSET_HEALTHY))
 ISOLATE_SICK, ISOLATE_EXPOSED = 28, 14  # SOURCED: LA County, March 2026
 
 SIGNS = .8                            # SOURCED: AVMA, about 20% show no signs
@@ -52,6 +54,8 @@ BETA = dict(daycare=.3, park=.17, clinic=.17)  # ASSUMED: chance per close conta
 MEET = dict(daycare=2.6, park=1.7, clinic=1.2)  # ASSUMED: close contacts started per visit
 GROUPS = 4                            # ASSUMED: daycare rooms when dogs are split up
 OTHER_COUGH = .007                    # ASSUMED: coughs per dog per day that are not flu
+
+STORIES = ('toy', 'drawing', 'trick', 'treat', 'nap', 'song', 'mud')  # small happy moments, told by the page
 
 NAMES = ('Mochi Biscuit Taco Luna Bear Pepper Waffle Olive Coco Rocky Maple Ziggy Nori Peanut Daisy Bruno '
          'Pickle Hazel Tofu Scout Poppy Gus Churro Willow Otis Bao Juniper Milo Ruby Cookie Finn Sesame '
@@ -93,6 +97,7 @@ class Dog(mesa.Agent):
         self.tests = []
         self.report = None
         self.exam = None
+        self.helped = None              # (day, action) of the player's last visit
         self.right = 0                  # right answers about how this dog acts
         self.shot = None                # day of the first vaccine dose given by the player
 
@@ -355,7 +360,7 @@ class City(mesa.Model):
             self.end('trust')
         elif self.clear >= CLEAR_DAYS:
             self.end('contained')
-        elif self.day - self.start >= DAYS:
+        elif self.day - self.start >= self.setting['days']:
             self.end('time')
 
     def end(self, how):
@@ -401,6 +406,7 @@ class City(mesa.Model):
             self.rules[action] = target
         else:
             getattr(self, 'examine' if action == 'exam' else action)(self.dog(target))
+            self.dog(target).helped = (self.day, action)
         self.hours -= cost
         if self.trust <= 0:
             self.end('trust')
@@ -433,6 +439,27 @@ class City(mesa.Model):
                 dog.exam['since'] = dog.cough_day() or self.day
             if sum(d.right for d in self.dogs) == EYE_BADGE:
                 self.badges['dog_eye'] = self.day
+
+    def says(self, dog, log):
+        """What the owner says without being asked, most useful first: (day, place, dogs met, those known to be ill).
+
+        The owner knows where they went and whom they met. Who is ill comes only from what the player can see."""
+        ill = {d.n for d in self.dogs if d.confirmed() or d.coughing()}
+        days = [(t, place, met, [n for n in met if n in ill]) for t, place, met in log if met]
+        return sorted(days, key=lambda e: (-len(e[3]), -e[0]))[:3]
+
+    def morning(self):
+        """A small happy visit to start the day. It uses only what the player can see, and its own dice."""
+        r = Random(f'{self.seed_used}/morning')
+        stories = r.sample(STORIES, len(STORIES))
+        r = Random(f'{self.seed_used}/morning/{self.day}')
+        here = [d for d in self.dogs if d.place not in ('ward', 'gone')]
+        helped = [d for d in here if d.helped]
+        last = max((d.helped[0] for d in helped), default=None)
+        dog = r.choice([d for d in helped if d.helped[0] == last] or [d for d in here if not d.looks_sick()])
+        # A dog that should stay away from others sends a photo
+        return dict(dog=dog.n, how='photo' if dog.isolated() or dog.looks_sick() else 'visit',
+                    helped=dog.helped and dog.helped[1], story=stories[(self.day - self.start) % len(stories)])
 
     def test_cost(self, dog):
         return self.cost['test'] - EXAM_SAVES * dog.exam_days()
@@ -469,7 +496,7 @@ class City(mesa.Model):
 
     def isolation_upset(self, dog):
         """ASSUMED: owners of healthy-looking dogs object, less so if their dog met a confirmed dog."""
-        return 0 if dog.looks_sick() else UPSET_LINKED if dog.n in self.linked() else UPSET_HEALTHY
+        return 0 if dog.looks_sick() else UPSET_LINKED if dog.n in self.linked() else self.setting['healthy']
 
     def linked(self):
         """Dogs that some owner has named together with a confirmed dog."""
@@ -494,15 +521,17 @@ class City(mesa.Model):
         dogs = []
         for d in self.dogs:
             report = d.report and dict(day=rel(d.report['day']), travel=d.report['travel'],
-                                       log=[[rel(t), p, c] for t, p, c in d.report['log']])
+                                       log=[[rel(t), p, c] for t, p, c in d.report['log']],
+                                       says=[[rel(t), *rest] for t, *rest in self.says(d, d.report['log'])])
             dogs.append(dict(id=d.n, name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
                              place=d.place, cough=rel(d.cough_day()), until=rel(d.home_until),
                              waiting=d.sample is not None, exam=d.exam and dict(d.exam, day=rel(d.exam['day']), since=rel(d.exam['since'])),
                              test_cost=self.test_cost(d), shot=rel(d.shot), can_shot=self.can_vaccinate(d), upset=self.isolation_upset(d), tests=[[rel(t), p] for t, p in d.tests], report=report))
-        s = dict(seed=self.seed_used, level=self.level, day=rel(self.day), days=DAYS, hours=self.hours, trust=self.trust,
+        s = dict(seed=self.seed_used, level=self.level, day=rel(self.day), days=self.setting['days'], hours=self.hours, trust=self.trust,
                  rules=self.rules, today=self.today, cost=self.cost, upset=self.upset, max_hours=self.setting['hours'], over=self.over, suspect=self.suspect and self.suspect.n,
                  events=[[rel(t), k, d.n] for t, k, d in self.events],
                  badges=[[rel(t), k] for k, t in self.badges.items()], dogs=dogs)
+        s['morning'] = None if self.over else self.morning()
         s['hint'] = hint(s)
         if self.over:
             self.story = self.story or self.truth(rel)

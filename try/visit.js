@@ -22,7 +22,7 @@ function openVisit(d){
 }
 // at: where the tool goes. time: seconds to hold it there. up: the dog has to sit up for it
 const TOOLS={swab:{at:'nose',time:.6},light:{at:'nose',time:.7},scope:{at:'chest',time:.7,up:1},thermo:{at:'ear',time:.8},needle:{at:'shoulder',time:1.1,up:1},treat:{at:'mouth',time:.3}}
-function holdTool(kind,done){V.hand={kind,x:0,y:0,hold:0,free:true,done}}
+function holdTool(kind,done){clearTimeout(sayEnd);$('bubble').className='';callOwner(false);V.hand={kind,x:0,y:0,hold:0,free:true,done}} // the owner waits, and says the sentence again later
 const GREET=['wiggle','joy','tilt','barks','low','howls'] // how each breed says hello to someone it likes
 const FAVOR=['chest','head','ear','chin','ear','chest'] // where each breed likes a hand most
 let audio=null
@@ -57,7 +57,7 @@ function clinicRoom(H,T){
 function homeRoom(H,T){
     slab(0,0,400,H,0,shade('#f7dcc0','#fbeedd',0,T))
     for(let x=14;x<400;x+=44)slab(x,0,14,T,0,'#ffffff30')
-    slab(30,46,104,112,8,'#fff');slab(38,54,88,96,4,shade('#39467f','#8f86c4',54,150));oval(100,80,13,13,'#fff2c4');oval(94,76,12,12,'#4b558d');[[56,72],[70,104],[108,118],[52,126]].forEach(([x,y])=>oval(x,y,1.8,1.8,'#fff'));slab(80,54,4,96,0,'#fff')
+    slab(30,46,104,112,8,'#fff');slab(38,54,88,96,4,V.mode==='morning'?shade('#8fd0ee','#ffe3c2',54,150):shade('#39467f','#8f86c4',54,150));oval(100,80,13,13,'#fff2c4');if(V.mode!=='morning')oval(94,76,12,12,'#4b558d'),[[56,72],[70,104],[108,118],[52,126]].forEach(([x,y])=>oval(x,y,1.8,1.8,'#fff'));slab(80,54,4,96,0,'#fff')
     slab(286,58,70,58,6,'#a9764c');slab(293,65,56,44,3,'#fdf6e8');oval(321,92,13,10,'#d98d7a');[[307,80],[316,74],[327,74],[336,80]].forEach(([x,y])=>oval(x,y,5,6,'#d98d7a'))
     slab(0,T-34,400,H,0,'#d7a77a');slab(0,T-38,400,6,0,'#fff')
 }
@@ -250,9 +250,10 @@ function drawVisit(now){
     if(act==='no_treat')bone(hx+6,T-4,1.2)
     V.nosePoint=[hx+V.lean*12+V.at.nose[0]*scale,hy+V.joy*4+V.at.nose[1]*scale];V.headPoint=[hx,hy,z]
     const low=T+hide+sleepy,side=(x,y)=>[[hx-x*scale,y],[hx+x*scale,y]]
-    V.points={nose:[V.nosePoint],mouth:[[V.nosePoint[0],V.nosePoint[1]+38*scale]],chest:[[hx,low-26*scale]],ear:side(62*B.w+12,hy-46*scale),shoulder:side(96*B.body*young,low-58*scale),head:[[hx,hy-66*scale]],chin:[[hx,hy+82*scale]]}
+    V.points={nose:[V.nosePoint],mouth:[[V.nosePoint[0],V.nosePoint[1]+38*scale]],chest:[[hx,low-26*scale]],ear:B.ear==='tall'||B.ear==='point'||B.ear==='half'?side(62*B.w,hy-92*scale):side(62*B.w+12,hy-46*scale),shoulder:side(96*B.body*young,low-58*scale),head:[[hx,hy-66*scale]],chin:[[hx,hy+82*scale]]}
     // The tool in the hand
     const W=V.hand
+    $('visit').classList.toggle('holding',!!W) // the labels let a tool through
     if(W){
         const K=TOOLS[W.kind],all=V.points[K.at],R=30*z
         if(W.free){const u=quiet?0:Math.sin(now/420)*5;W.x=306;W.y=T-150*z+u} // waits beside the dog
