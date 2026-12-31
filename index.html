@@ -39,6 +39,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;padding:12p
 #coach.off{background:none;border-color:var(--line);min-height:0;padding:3px 12px}
 .glow{animation:glow 1.3s ease-in-out infinite alternate;border-radius:10px}
 @keyframes glow{from{box-shadow:0 0 0 3px #ffb70055}to{box-shadow:0 0 0 5px #ffb700}}
+.glow.aim{animation:aim .5s ease-in-out infinite alternate}@keyframes aim{from{box-shadow:0 0 0 3px #f08a00}to{box-shadow:0 0 0 8px #f08a00aa}}
+.did{background:#dff3e6;color:#17573a;font-weight:600;border-radius:8px;padding:7px 10px;margin:8px 0 0;font-size:14px;line-height:1.4;animation:did .6s ease-out}@keyframes did{from{opacity:0;transform:translateY(-8px);background:#8fdcae}}.place .did{color:#17573a;font-size:13px;padding:3px 8px}
+.pips .gone{background:#ff6b57;animation:gone 1.6s ease-out forwards}@keyframes gone{0%,40%{transform:scale(1.35);background:#ff6b57}100%{transform:none;background:#ffffff2b}}
+#tip{position:fixed;z-index:5;display:none;max-width:min(270px,calc(100vw - 24px));background:#b34700;color:#fff;font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 12px;box-shadow:0 4px 16px #232c4a66;pointer-events:none;animation:pop .45s ease-out}
+#tip:after{content:'';position:absolute;left:var(--x);margin-left:-9px;border:9px solid transparent;top:100%;border-top-color:#b34700}#tip.under:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#b34700}
+@keyframes pop{0%{transform:scale(.5);opacity:0}65%{transform:scale(1.12);opacity:1}100%{transform:none}}
 button.term{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted 1.5px;text-underline-offset:3px}
 button.tag.term{padding:2px 8px;border-radius:6px;font-size:13px}button.tag.term{background:#eeecf6}button.tag.term.bad{background:#fbe3e7}button.tag.term.warn{background:#fdecd9}button.tag.term.ok{background:#dff1e8}
 #term{position:fixed;inset:auto;margin:0;width:min(330px,calc(100vw - 20px));border:2px solid var(--violet);border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink);box-shadow:0 8px 30px #232c4a44;font-size:15px}
@@ -58,7 +64,7 @@ button.tag.term{padding:2px 8px;border-radius:6px;font-size:13px}button.tag.term
 .soon{font:12px/1 -apple-system,"PingFang SC",sans-serif;background:#fdecd9;color:#93450a;border-radius:5px;padding:4px 6px}
 aside{display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel{background:var(--card);border-radius:14px;padding:14px 16px}
-@media(min-width:901px){aside{position:sticky;top:12px;height:calc(100vh - 84px);min-height:560px}.panel{overflow:auto;background:linear-gradient(#fff,#fff) bottom/100% 22px no-repeat local,linear-gradient(#fff,#cfcbe4) bottom/100% 14px no-repeat scroll,#fff}#file{flex:1 1 0}#board{flex:0 1 auto;max-height:34%}}
+@media(min-width:901px){aside{position:sticky;top:12px;height:calc(100vh - 84px);min-height:560px}.panel{overflow:auto;background:linear-gradient(#fff,#fff) bottom/100% 22px no-repeat local,linear-gradient(#fff,#cfcbe4) bottom/100% 14px no-repeat scroll,#fff}#file{flex:0 1 auto}#board{flex:1 0 34%}}
 .who{display:flex;gap:12px;align-items:center}
 .who canvas{width:104px;height:84px;background:#f0eef8;border-radius:10px;flex:none}
 .muted{color:var(--soft);font-size:13px}
@@ -100,17 +106,17 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 @media(max-width:900px){main>section{display:contents}#coach{position:sticky;top:0;z-index:3}.glow{scroll-margin:150px 0 16px}header h1{display:none}main{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}#mapbox{max-width:none}}
 @media(max-width:640px){.compare{grid-template-columns:1fr max-content}.compare span{grid-column:1/-1}.places,aside{grid-template-columns:1fr}aside{display:flex;align-items:stretch}}
 @media(pointer:coarse){.chip,.seg button,header button:not(.term){min-height:40px}.close{min-width:44px;min-height:44px}}
-@media(max-width:640px),(max-height:500px){ /* phones: text of 13 px or more, touch targets of 44 px */
+@media(max-width:900px),(max-height:500px),(pointer:coarse){ /* phones and tablets: text of 13 px or more, touch targets of 44 px */
     #coach .step,.soon,.place small,.place .seg button small,.acts small,.badge small,.days em{font-size:13px}.place .seg button{font-size:14px}
     .chip,.seg button,.acts button,.days button,#coach button:not(.term),header button:not(.term),.swap,.go,summary,dialog button:not(.term){min-height:44px}
-    .chip{border-radius:22px;padding:2px 14px;min-width:44px}summary{line-height:44px}li .link{padding:11px 0}button.tag.term{min-height:44px;padding:2px 12px}
-    button.term:not(.tag),dialog a,#term a{display:inline-block;padding:12px 6px;margin:-12px -6px}
+    .close{min-width:44px;min-height:44px}.chip{border-radius:22px;padding:2px 14px;min-width:44px}summary{line-height:44px}li .link{padding:11px 0}button.tag.term{min-height:44px;padding:2px 12px}
+    button.term:not(.tag),dialog a,#term a{display:inline-block;padding:12px 9px;margin:-12px -9px}
     .days{grid-template-columns:repeat(4,1fr);gap:5px}.days button{font-size:13px;letter-spacing:0}
 }
 @media(max-width:640px){
     #mapbox{width:100%}#slide{overflow-x:auto}#map{width:900px}.whole #map{width:100%}
     #views{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px;background:#fff}#views button{min-height:44px;padding:2px;font-size:14px}#views .on{background:var(--ink);color:#fff}
-    #coach p{flex-basis:200px}.glow{scroll-margin-bottom:76px}#tree svg{min-width:1040px}
+    #coach p{flex-basis:200px}.glow{scroll-margin-bottom:150px}#say{position:fixed;bottom:66px;z-index:5}#tree svg{min-width:1040px}
     #next{position:fixed;left:0;right:0;bottom:0;z-index:4;min-height:56px;border-radius:0;box-shadow:0 -3px 14px #232c4a44}body{padding-bottom:64px}#error{bottom:56px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
@@ -120,10 +126,11 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <div class="gauge"><button class="term" data-term="hours" data-t="hours"></button><span class="pips" id="hours"></span></div>
 <div class="gauge"><button class="term" data-term="trust" data-t="trust"></button><span class="bar" id="trustbar"><i></i></span><b id="trust"></b></div>
 <button id="help" data-t="help"></button><button id="lang"></button><button id="next" data-t="next"></button></header>
+<div id="tip" role="status"></div>
 <main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><div id="views"></div><div id="slide"><canvas id="map" width="2400" height="1240" role="img"></canvas></div><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="text.js?v=3481b171"></script><script src="art.js?v=3481b171"></script><script src="engine.js?v=3481b171"></script>
+<script src="check.js?v=5b104e1b"></script><script src="text.js?v=5b104e1b"></script><script src="art.js?v=5b104e1b"></script><script src="engine.js?v=5b104e1b"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -177,7 +184,7 @@ function explain(b){
 }
 
 // ---------- Guide for the first day, and hints. They read only what the player can see. ----------
-let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,hintAt=-1,showMe=false,glowing=null // glowing: what the page points at now
+let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,showMe=false,glowing=null,aimed=null // glowing: what the page points at now. aimed: the dog or place under the arrow on the map
 const loose=d=>!isHome(d)&&d.place!=='gone'
 function lesson(){ // the next step of the guided start, or null when the player is on their own
     if(!guide||S.over)return null
@@ -192,36 +199,35 @@ function lesson(){ // the next step of the guided start, or null when the player
     if(S.hours>0&&Object.keys(S.rules).every(p=>S.rules[p]===S.today[p]))return ['place','#places',5]
     return ['next','#next',6]
 }
-function clues(){ // useful questions for now, most urgent first
-    const all=[],add=(k,at,...a)=>all.push([t('hints')[k](...a),at]),pos=S.dogs.filter(isPos),l=links()
-    if(S.trust<35)add('trust','#places')
-    if(!S.hours)add('hours','#next')
-    const out=pos.filter(loose),quiet=pos.filter(d=>!d.report&&d.place!=='gone'),coughs=S.dogs.filter(d=>d.cough!==null&&!isPos(d)&&loose(d)&&!d.waiting&&lastNeg(d)===null)
-    if(out.length)add('out','#known',out[0].name)
-    if(quiet.length)add('quiet','#known',quiet[0].name)
-    if(coughs.length)add('coughs','#coughs',coughs.length)
-    if(l.some(([d])=>loose(d)&&!d.tests.length&&!d.waiting))add('linked','#linked')
-    if(pos.filter(d=>d.report).length&&Object.values(S.rules).every(r=>r==='open'))add('places','#places')
-    if(S.suspect===null&&S.day>2)add('first','#board')
-    if(l.some(([d])=>lastNeg(d)!==null))add('again','#linked')
-    add('silent','#board')
-    const h=S.hint // chosen by Mesa from what the player can see. Older states do not have it.
-    if(h){
-        const own=!(h.why==='coughs'&&h.action==='test')&&t('hints')[h.why],text=own||t('hintFor')[h.action],n=typeof h.target==='number'?h.target:null
-        const at=h.action==='next'?'#next':n===null?'#places':chosen===n?`#file [data-act=${h.action}]`:`#board [data-dog="${n}"]`
-        if(text){const said=text(own&&h.why==='coughs'?coughs.length||1:n===null?'':dog(n).name);return [[said,at],...all.filter(a=>a[0]!==said)]}
-    }
-    return all
+// The next step comes from Mesa, which picks it from what the player can see. h: action, target, why
+function advice(h){
+    const T=t('next_')
+    if(h.action==='next')return T[S.hours?'done':'hours'](S.dogs.filter(d=>d.waiting).length)
+    if(typeof h.target!=='number'){const loss=S.upset[h.action][h.target];return `${T.why[h.why==='trust'?'trust':h.action]()} ${T.rule(t(h.action),t('rules')[h.action][h.target],loss)}`}
+    const n=dog(h.target).name;return `${(T.why[h.why]||(()=>''))(n)} ${T[h.action](n)}`
 }
-const nextHint=()=>{hintAt=Math.min(hintAt,0);showMe=false} // after a choice, an open hint bar shows the next hint
+function aim(h){ // [what to point at, what to say there]
+    const T=t('tip');if(h.action==='next')return ['#next',T.next()]
+    if(typeof h.target!=='number')return [`[data-rule=${h.action}][data-value=${h.target}]`,T.rule(t('rules')[h.action][h.target])]
+    const n=dog(h.target).name;return chosen===h.target?[`#file [data-act=${h.action}]`,T[h.action](n)]:[`#board [data-dog="${h.target}"]`,T.dog(n)]
+}
+function placeTip(){ // keep the words beside the thing they are about, also while the page scrolls
+    const e=$('tip'),b=document.querySelector('.aim'),r=b?.getBoundingClientRect(),bar=$('coach').getBoundingClientRect(),low=innerWidth<=640?56:0
+    if(!r||!r.width||r.bottom<0||r.top>innerHeight-low){e.style.display='none';return}
+    e.style.display='block'
+    const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2)),second=b.matches('[data-act=isolate],[data-act=release],[data-act=suspect]')&&r.bottom+h+16<innerHeight-low // second row: do not cover the first
+    const under=second||r.top-h-16<(innerWidth<=900?bar.bottom:0)
+    e.className=under?'under':'';e.style.left=x+'px';e.style.top=(under?Math.min(r.bottom+16,innerHeight-h-8):r.top-h-16)+'px'
+    e.style.setProperty('--x',Math.max(18,Math.min(w-18,r.left+r.width/2-x))+'px')
+}
 function coach(){
-    document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))
+    document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow','aim'));$('tip').style.display='none';aimed=null
     const glowAt=glowing;glowing=null
     const el=$('coach');el.className=hints?'':'off'
-    const glow=at=>{
+    const glow=(at,block='nearest')=>{
         const e=at&&document.querySelector(at);if(!e)return
         e.classList.add('glow')
-        if(at!==glowAt)setTimeout(()=>e.isConnected&&e.scrollIntoView({block:'nearest'})) // on a phone it can be far below
+        if(at!==glowAt)setTimeout(()=>e.isConnected&&e.scrollIntoView({block})) // on a phone it can be far below
         glowing=at
     }
     const step=hints&&lesson(),bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
@@ -231,16 +237,17 @@ function coach(){
         const [k,at,n,name]=step
         el.innerHTML=`${bulb}<p>${n<7?`<span class="step">${t('stepOf',n,6)}</span>`:''}${rich(t('guide')[k](name))}</p>${k==='morning'?`<button class="main" data-coach="skip">${t('gotIt')}</button>`:`<button class="quiet" data-coach="skip">${t('skip')}</button>`}`
         glow(at)
-    }else if(hintAt<0)el.innerHTML=`${bulb}<p>${t('stuck')}</p><button class="main" data-coach="hint">${t('getHint')}</button>${off}`
-    else{
-        const all=clues(),[text,at]=all[hintAt%all.length]
-        el.innerHTML=`${bulb}<p>${rich(text)}</p><button class="main" data-coach="show">${t('showMe')}</button>${all.length>1?`<button data-coach="hint">${t('otherHint')}</button>`:''}<button class="quiet" data-coach="close">${t('hideHint')}</button>`
-        if(showMe)glow(at)
-    }
+    }else if(S.hint){
+        const h=S.hint
+        el.innerHTML=`${bulb}<p><span class="step">${t('nextStep')}</span>${rich(advice(h))}</p><button class="main" data-coach="show">${t('showMe')}</button>${off}`
+        if(showMe){const [at,words]=aim(h);glow(at,'center');document.querySelector(at)?.classList.add('aim');$('tip').textContent=words;aimed=h.action==='next'?null:typeof h.target==='number'?h.target:h.action;placeTip()}
+        else if(h.action==='next')$('next').classList.add('glow') // the day's work is done
+    }else el.className='off',el.innerHTML=off
 }
 
 // ---------- Feedback: what a choice did, from the state before and after it ----------
 let was=null,sayEnd=0 // was: the state at the end of yesterday
+let did=null,spent=0 // the last choice: what it changed, shown beside its button, and the hours it used
 function say(text,prize=false){
     const el=$('say');el.innerHTML=text;el.className='show'+(prize?' prize':'');clearTimeout(sayEnd)
     sayEnd=setTimeout(()=>el.classList.remove('show'),prize?6000:4500)
@@ -250,9 +257,10 @@ function react(before,action,target){
     const F=t('did'),d=typeof target==='number'?dog(target):null,lost=before.trust-S.trust,won=fresh(before)
     let text
     if(action==='ask'){const met=[...new Set(d.report.log.flatMap(x=>x[2]))].map(dog);text=F.ask(d.name,met.length,met.filter(o=>o.cough!==null||isPos(o)).length)}
-    else if(action==='isolate')text=F.isolate(d.name,d.until,lost)
+    else if(action==='isolate')text=F.isolate(d.name,d.until>S.days?0:d.until,lost)
     else if(d)text=F[action](d.name)
     else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
+    did={at:d?target:action,text};spent=before.hours-S.hours
     if(won.length)prize(won);else say(text)
 }
 const prize=won=>say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b><br>${t('badges')[k][2]}`).join('<br>'),true)
@@ -299,6 +307,7 @@ function act(name,info,action,price,off,loss){
     const short=price>S.hours&&!off
     return `<button data-act="${action}" ${off||S.over||short?'disabled':''}>${name} ${cost(price)}<small class="${loss&&!short?'loss':''}">${short?t('nohours'):info}</small></button>`
 }
+const result=()=>`<p class="did">✓ ${did.text}</p>`
 function drawFile(){
     const el=$('file')
     if(chosen===null){
@@ -312,11 +321,11 @@ function drawFile(){
     if(neg!==null)tags.push(['ok',t('negative',neg),'negative'])
     if(d.waiting)tags.push(['',t('waiting'),'test'])
     if(d.place==='ward')tags.push(['bad',t('inward'),'ward'])
-    else if(d.until!==null)tags.push(['',t('iso',d.until),'isolated'])
+    else if(d.until!==null)tags.push(['',t(d.until>S.days?'isoEndless':'iso',d.until),'isolated'])
     tags.push(['',t(d.vax?'vax':'novax'),'vax'])
     let h=`<button class="close" data-close aria-label="×">×</button><div class="who"><canvas id="face" width="208" height="168"></canvas><div><h2>${d.name}</h2><p>${t('desc',t('breeds')[d.breed],t('ages')[d.age],t('social')[d.social],t('scarves')[scarf(d)])}</p></div></div><div class="tags">${tags.map(([c,x,k])=>`<button class="tag term ${c}" data-term="${k}">${x}</button>`).join('')}</div>`
     if(d.place!=='gone'){
-        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${act(t('test'),t(pos?'testDone':'testInfo'),'test',S.cost.test,pos||d.waiting)}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div><p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
+        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${act(t('test'),t(pos?'testDone':'testInfo'),'test',S.cost.test,pos||d.waiting)}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div>${did&&did.at===d.id?result():''}<p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
     }
     if(r){
         const log=picked===null?r.log:r.log.filter(x=>x[0]===picked),count={}
@@ -338,10 +347,14 @@ function drawPlaces(){
     const tone={daycare:'#f2b92c',park:'#63ab5a',clinic:'#3f9fb0'}
     $('places').innerHTML=Object.entries(S.rules).map(([p,now])=>{
         const info=t('ruleInfo')[p][now],short=S.hours<S.cost[p]
-        return `<div class="place" style="--tone:${tone[p]}"><h3>${t(p)}${now!==S.today[p]?`<span class="soon">${t('soon')}</span>`:''}<span title="${t('ruleCost')}">${cost(S.cost[p])}</span></h3><p>${info}</p><div class="seg">${Object.entries(t('rules')[p]).map(([k,v])=>`<button data-rule="${p}" data-value="${k}" class="${k===now?'on':''}" aria-pressed="${k===now}" ${k===now||S.over||short?'disabled':''}>${v}<small class="${S.upset[p][k]?'loss':''}">${S.upset[p][k]?t('perDay',S.upset[p][k]):t('noLoss')}</small></button>`).join('')}</div></div>`
+        return `<div class="place" id="rule-${p}" style="--tone:${tone[p]}"><h3>${t(p)}${now!==S.today[p]?`<span class="soon">${t('soon')}</span>`:''}<span title="${t('ruleCost')}">${cost(S.cost[p])}</span></h3>${did&&did.at===p?result():`<p>${info}</p>`}<div class="seg">${Object.entries(t('rules')[p]).map(([k,v])=>`<button data-rule="${p}" data-value="${k}" class="${k===now?'on':''}" aria-pressed="${k===now}" ${k===now||S.over||short?'disabled':''}>${v}<small class="${S.upset[p][k]?'loss':''}">${S.upset[p][k]?t('perDay',S.upset[p][k]):t('noLoss')}</small></button>`).join('')}</div></div>`
     }).join('')
 }
 const drawViews=()=>$('views').innerHTML=['daycare','park','clinic','all'].map(v=>`<button data-view="${v}" class="${v==='all'&&$('mapbox').className?'on':''}">${t(v==='all'?'wholeMap':v)}</button>`).join('')
+function drawHours(){
+    $('hours').innerHTML=Array.from({length:S.max_hours},(_,i)=>i).map(i=>`<i class="${i<S.hours?'on':i<S.hours+spent?'gone':''}"></i>`).join('');$('hours').title=S.hours
+    spent=0
+}
 function draw(){
     document.documentElement.lang=lang
     document.title=lang==='zh'?t('title')+' · City Vet Investigator':t('title')
@@ -349,7 +362,7 @@ function draw(){
     $('lang').textContent=t('lang')
     $('map').setAttribute('aria-label',t('pick'))
     $('day').textContent=t('day',Math.min(S.day,S.days),S.days)
-    $('hours').innerHTML=Array.from({length:S.max_hours},(_,i)=>i).map(i=>`<i class="${i<S.hours?'on':''}"></i>`).join('');$('hours').title=S.hours
+    drawHours()
     $('trust').textContent=S.trust;$('trustbar').className='bar'+(S.trust<35?' low':'');$('trustbar').firstChild.style.width=S.trust+'%'
     if(S.over)$('next').textContent=t('result')
     drawFile();drawBoard();drawPlaces();drawViews();paintGround();coach()
@@ -366,7 +379,7 @@ function showIntro(first){
     $('intro').querySelectorAll('[data-hints]').forEach(b=>b.onclick=async()=>{
         $('intro').close()
         if(!first)return
-        hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=hints;sawDay=false;hintAt=-1
+        hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=hints;sawDay=false;showMe=false
         const level=hints?'easy':'hard'
         if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
         choose(S.dogs.find(isPos).id)
@@ -504,6 +517,13 @@ function frame(now){
         else if(lastNeg(d)!==null)badge(x+12*f,top,'#23734f','ok')
     }
     if(log.length)trail()
+    if(showMe)placeTip()
+    if(aimed!==null){ // a big arrow over the dog or place of the next step
+        const sign=SIGN[aimed]&&screen(...SIGN[aimed]),a=actors[aimed],hop=still?0:Math.abs(Math.sin(now/260))*16,up=!sign&&a.sy<145 // no room above: point from below
+        const x=sign?sign[0]:a.sx,y=sign?sign[1]-48-hop:up?a.sy+48+hop:a.sy-86-hop,v=up?-1:1
+        X.beginPath();for(const [dx,dy] of [[0,22],[-20,-4],[-8,-4],[-8,-34],[8,-34],[8,-4],[20,-4]])X.lineTo(x+dx,y+dy*v);X.closePath()
+        X.fillStyle='#f08a00';X.fill();X.strokeStyle='#fff';X.lineWidth=3;X.lineJoin='round';X.stroke()
+    }
     for(const p in SIGN){
         const at=screen(...SIGN[p]),days=log.filter(x=>x[1]===p||p==='clinic'&&x[1]==='ward').map(x=>S.day-x[0]),shut=S.today[p]==='closed'
         label(t(p)+(shut?' · '+t('rules')[p].closed:''),at[0],at[1],shut?'#c9304a':TONE[p],14)
@@ -518,7 +538,7 @@ function frame(now){
     for(const i of names){
         const d=dog(i);if(d.place==='gone')continue
         const a=actors[i]
-        label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen||innerWidth<=640?13:12)
+        label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen||innerWidth<=900?13:12)
     }
 }
 function under(e){
@@ -539,19 +559,17 @@ document.addEventListener('click',async e=>{
     if(b.dataset.term)explain(b)
     else if(b.dataset.coach){
         const k=b.dataset.coach
-        if(k==='on'||k==='off'){hints=k==='on';localStorage.setItem('cityvet-hints',k);hintAt=-1}
+        if(k==='on'||k==='off'){hints=k==='on';localStorage.setItem('cityvet-hints',k);showMe=false}
         if(k==='skip')guide=false
-        if(k==='hint'){hintAt++;showMe=false}
-        if(k==='show'){showMe=true;glowing=null}
-        if(k==='close')hintAt=-1
+        if(k==='show'){const h=S.hint;showMe=true;glowing=null;if(typeof h.target==='number')choose(h.target);else if(h.target)look(screen(...MID[h.action])[0])}
         coach()
     }
     else if(b.dataset.dog){choose(+b.dataset.dog);toFile()}
     else if(b.dataset.view){const v=b.dataset.view;$('mapbox').className=v==='all'?'whole':'';if(v!=='all')look(screen(...MID[v])[0]);drawViews()}
     else if('close' in b.dataset)choose(null)
     else if(b.dataset.day){const n=+b.dataset.day;picked=picked===n?null:n;sawDay=true;const at=picked!==null&&MID[dog(chosen).report.log.find(x=>x[0]===n)[1]];if(at)look(screen(...at)[0]);drawFile();coach();$('file').querySelector('#mates+*')?.scrollIntoView({block:'nearest'})}
-    else if(b.dataset.act){const a=b.dataset.act,who=chosen,before=S;if(await send(a,who)){nextHint();draw();if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK);else react(before,a,who)}}
-    else if(b.dataset.rule){const before=S;if(await send(b.dataset.rule,b.dataset.value)){nextHint();draw();react(before,b.dataset.rule,b.dataset.value)}}
+    else if(b.dataset.act){const a=b.dataset.act,who=chosen,before=S;if(await send(a,who)){showMe=false;if(!S.over)react(before,a,who);draw();if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK)}}
+    else if(b.dataset.rule){const before=S;if(await send(b.dataset.rule,b.dataset.value)){showMe=false;react(before,b.dataset.rule,b.dataset.value);draw()}}
     if(area&&!b.isConnected&&document.activeElement===document.body) // the panel was drawn again: keep the keyboard where it was
         (document.querySelector(`#${area} ${same}:not(:disabled)`)||document.querySelector(`#${area} button:not(:disabled):not(.close):not(.term)`))?.focus({preventScroll:true})
 })
@@ -562,22 +580,22 @@ $('next').onclick=async()=>{
     const before=S,went=await send('next')
     setTimeout(()=>{$('next').disabled=false;if(document.activeElement===document.body)$('next').focus({preventScroll:true})},went?600:0) // a quick second click must not skip a day
     if(!went)return
-    hintAt=-1;was=before;$('say').classList.remove('show')
+    showMe=false;did=null;was=before;$('say').classList.remove('show')
     hover=null
     picked=null
-    chosen=null;$('file').scrollTop=0
+    chosen=null;$('file').scrollTop=$('board').scrollTop=0
     draw();place()
     if(!S.over){$('toast').textContent=t('dayToast',S.day);$('toast').classList.add('show')}setTimeout(()=>$('toast').classList.remove('show'),1000)
     const won=fresh(before);if(won.length&&!S.over)setTimeout(()=>prize(won),still?0:1100)
     if(S.over)setTimeout(showEnd,still?0:WALK+500)
 }
 $('help').onclick=()=>showIntro(false)
-const swap=()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('cityvet-lang',lang);draw()}
+const swap=()=>{did=null;lang=lang==='zh'?'en':'zh';localStorage.setItem('cityvet-lang',lang);draw()}
 $('lang').onclick=swap
 async function start(seed){
     const game={seed:seed??Math.floor(Math.random()*9999)+1}
     if(!await play('new',undefined,{...game,level:hints?'easy':'hard'})&&!await play('new',undefined,game))return // a simulation without levels refuses the first
-    chosen=picked=was=null;actors=[];draw();place(true);showIntro(true)
+    chosen=picked=was=did=null;showMe=false;actors=[];draw();place(true);showIntro(true)
 }
 (async()=>{
     const q=new URLSearchParams(location.search).get('seed')

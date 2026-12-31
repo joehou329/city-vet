@@ -1,6 +1,18 @@
 // Runs the Python game, with the real Mesa, inside the browser. No server is needed.
 const CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'
-let answer
+let answer, bytes = 0
+
+// Count what arrives, so that the page can show progress and notice when a download stops
+const get0 = self.fetch
+self.fetch = async (...a) => {
+    const r = await get0(...a)
+    if (!r.body) return r
+    const count = new TransformStream({transform(part, out) {
+        postMessage({bytes: bytes += part.length})
+        out.enqueue(part)
+    }})
+    return new Response(r.body.pipeThrough(count), {status: r.status, statusText: r.statusText, headers: r.headers})
+}
 
 const boot = (async () => {
     const {loadPyodide} = await import(CDN + 'pyodide.mjs')

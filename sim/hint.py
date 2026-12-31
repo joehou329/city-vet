@@ -38,6 +38,9 @@ def hint(s):
         for d in confirmed:
             if not d['report'] and d['place'] != 'gone':
                 return step('ask', d['id'], 'quiet')
+    ready = lambda group: [d for d in group if not d['waiting']]
+    if can('test') and ready(coughing):  # before the rules: the result takes a day, and it opens the next clue
+        return step('test', ready(coughing)[0]['id'], 'coughs')
     if can('clinic') and rules['clinic'] == 'open':
         return step('clinic', 'car', 'places')
     if can('daycare'):
@@ -46,12 +49,10 @@ def hint(s):
         if rules['daycare'] == 'open' and s['trust'] > 2 * LOW_TRUST:
             return step('daycare', 'groups', 'places')
     if can('test'):
-        ready = lambda group: [d for d in group if not d['waiting']]
         never = lambda group: [d for d in ready(group) if not d['tests']]
         older = [d for d in ready(contacts) if d['tests'] and s['day'] - d['tests'][-1][0] >= RETEST]
         others = sorted(never(free), key=lambda d: -d['social'])
-        for group, why in ((ready(coughing), 'coughs'), (never(contacts), 'linked'),
-                           (older, 'again'), (others, 'unchecked')):
+        for group, why in ((never(contacts), 'linked'), (older, 'again'), (others, 'unchecked')):
             if group:
                 return step('test', group[0]['id'], why)
     return step('next', None, 'silent' if s['hours'] else 'hours')
