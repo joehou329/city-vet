@@ -1,0 +1,58 @@
+"""One sensible next step for a player who is stuck.
+
+It reads only the visible state, so it cannot give away a hidden infection. It can be wrong,
+just like a real investigator who knows the same things.
+"""
+from collections import Counter
+
+RETEST = 3      # ASSUMED: days before a dog with a negative test is worth testing again
+LOW_TRUST = 20  # ASSUMED: time to give the owners some relief
+
+
+def hint(s):
+    """The action, its target, and a short code for the reason."""
+    if s['over']:
+        return None
+    dogs, cost, rules = s['dogs'], s['cost'], s['rules']
+
+    def step(action, target, why):
+        return dict(action=action, target=target, why=why)
+
+    def can(action):
+        return s['hours'] >= cost[action]
+
+    confirmed = [d for d in dogs if any(positive for _, positive in d['tests'])]
+    free = [d for d in dogs if d['until'] is None and d['place'] not in ('ward', 'gone')]
+    # A cough with a negative test after it began is probably something else
+    coughing = [d for d in dogs if d['cough'] is not None and d['place'] != 'gone' and d not in confirmed
+                and not any(day >= d['cough'] for day, _ in d['tests'])]
+    named = Counter(n for d in confirmed if d['report'] for _, _, met in d['report']['log'] for n in met)
+    contacts = [dogs[n] for n, _ in named.most_common() if dogs[n] in free and dogs[n] not in confirmed]
+
+    if can('isolate'):
+        for group, why in ((confirmed, 'out'), (coughing, 'coughs')):
+            for d in group:
+                if d in free:
+                    return step('isolate', d['id'], why)
+    if can('ask'):
+        for d in confirmed:
+            if not d['report'] and d['place'] != 'gone':
+                return step('ask', d['id'], 'quiet')
+    ready = lambda group: [d for d in group if not d['waiting']]
+    if can('test') and ready(coughing):  # before the rules: the result takes a day, and it opens the next clue
+        return step('test', ready(coughing)[0]['id'], 'coughs')
+    if can('clinic') and rules['clinic'] == 'open':
+        return step('clinic', 'car', 'places')
+    if can('daycare'):
+        if rules['daycare'] != 'open' and s['trust'] <= LOW_TRUST:
+            return step('daycare', 'open', 'trust')
+        if rules['daycare'] == 'open' and s['trust'] > 2 * LOW_TRUST:
+            return step('daycare', 'groups', 'places')
+    if can('test'):
+        never = lambda group: [d for d in ready(group) if not d['tests']]
+        older = [d for d in ready(contacts) if d['tests'] and s['day'] - d['tests'][-1][0] >= RETEST]
+        others = sorted(never(free), key=lambda d: -d['social'])
+        for group, why in ((never(contacts), 'linked'), (older, 'again'), (others, 'unchecked')):
+            if group:
+                return step('test', group[0]['id'], why)
+    return step('next', None, 'silent' if s['hours'] else 'hours')

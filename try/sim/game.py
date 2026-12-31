@@ -1,0 +1,430 @@
+"""City vet investigator: a hidden canine flu (H3N2) outbreak in one small neighborhood.
+
+SOURCED values come from the pages listed in ../README.md. ASSUMED values were chosen
+so the game plays well. They are not measurements. Any number without a label is ASSUMED too.
+"""
+import mesa
+
+from .hint import hint
+
+DAYS = 14
+GRADES = (.5, .7, .85)                # ASSUMED: share of new infections avoided. Luck alone often reaches .3
+CLEAR_DAYS = 2                        # days with no dog able to spread it freely = contained
+COST = dict(ask=1, test=2, isolate=1, release=0, daycare=1, park=1, clinic=1)
+RULES = dict(daycare=('open', 'groups', 'closed'), park=('open', 'closed'), clinic=('open', 'car'))
+UPSET = dict(daycare=dict(open=0, groups=3, closed=10), park=dict(open=0, closed=6),
+             clinic=dict(open=0, car=0))  # ASSUMED: trust lost per day
+UPSET_HEALTHY, UPSET_LINKED = 8, 2    # ASSUMED: trust lost by isolating a dog that looks well
+# What a level changes. All ASSUMED and chosen for play. SOURCED values are the same on every level.
+# spread: how easily a contact infects. opening: fewest and most infected dogs when the player arrives.
+LEVELS = dict(easy=dict(hours=8, test=1, groups=2, spread=.6, opening=(5, 9)),
+              hard=dict(hours=5, test=2, groups=3, spread=1, opening=(4, 9)))
+ISOLATE_SICK, ISOLATE_EXPOSED = 28, 14  # SOURCED: LA County, March 2026
+
+SIGNS = .8                            # SOURCED: AVMA, about 20% show no signs
+SIGNS_VAX = .4                        # ASSUMED: vaccine makes illness milder
+INCUBATION = (2, 3, 3, 3, 4, 4, 5, 6, 8)  # SOURCED range 2-8 days (AVMA), ASSUMED weights
+COUGH = (10, 21)                      # SOURCED: AVMA
+SEVERE = .15                          # SOURCED range 10-20% (AVMA), before the age weight below
+SEVERE_DEATH = .2                     # ASSUMED, overall fatality stays inside AVMA's 1-5%
+VAX_SHED = .4                         # ASSUMED size. SOURCED: reduces shedding, does not block infection
+BETA = dict(daycare=.3, park=.17, clinic=.17)  # ASSUMED: chance per close contact
+MEET = dict(daycare=2.6, park=1.7, clinic=1.2)  # ASSUMED: close contacts started per visit
+GROUPS = 4                            # ASSUMED: daycare rooms when dogs are split up
+OTHER_COUGH = .007                    # ASSUMED: coughs per dog per day that are not flu
+
+NAMES = ('Mochi Biscuit Taco Luna Bear Pepper Waffle Olive Coco Rocky Maple Ziggy Nori Peanut Daisy Bruno '
+         'Pickle Hazel Tofu Scout Poppy Gus Churro Willow Otis Bao Juniper Milo Ruby Cookie Finn Sesame '
+         'Penny Atlas Clover Boba').split()
+
+
+def shedding(age):
+    """How contagious a dog is, by days since infection.
+
+    SOURCED: peak on days 3-4 and shedding seen up to day 24 (Cornell). Shape ASSUMED."""
+    if age < 1 or age > 24:
+        return 0
+    return {1: .3, 2: .7, 3: 1, 4: 1, 5: .9, 6: .7, 7: .6, 8: .5}.get(age, .25 if age < 15 else .08)
+
+
+class Dog(mesa.Agent):
+    def __init__(self, model, number):
+        super().__init__(model)
+        r = model.random
+        self.n = number
+        self.name = NAMES[number]
+        self.breed = number % 6
+        self.age = r.choices(('puppy', 'adult', 'senior'), (2, 6, 2))[0]
+        self.social = r.choices((.5, 1, 1.7), (3, 4, 3))[0]
+        self.vax = r.random() < .25
+        self.daycare = r.choice((0, .75))
+        self.park = r.uniform(.15, .55)
+        self.travel = False
+        # Hidden from the player until the end
+        self.infected = self.source = self.where = self.onset = self.cough_end = None
+        self.severe = self.dead = False
+        self.other = None               # (first day, last day) of a cough that is not flu
+        # What the player learns
+        self.place = 'home'
+        self.log = []                   # (day, place, contacts the owner can name)
+        self.home_until = None
+        self.sample = None              # result waiting for the lab
+        self.sampled_coughing = False
+        self.tests = []
+        self.report = None
+
+    def coughing(self):
+        d = self.model.day
+        flu = self.onset is not None and self.onset <= d <= self.cough_end
+        return not self.dead and (flu or bool(self.other and self.other[0] <= d <= self.other[1]))
+
+    def looks_sick(self):
+        return self.coughing() or any(positive for _, positive in self.tests)
+
+    def cough_day(self):
+        d = self.model.day
+        if self.onset is not None and self.onset <= d <= self.cough_end:
+            return self.onset
+        return self.other[0] if self.coughing() else None
+
+    def contagious(self):
+        if self.infected is None or self.dead:
+            return 0
+        return shedding(self.model.day - self.infected) * (VAX_SHED if self.vax else 1)
+
+    def isolated(self):
+        return self.severe or self.home_until is not None
+
+    def free_virus(self):
+        """Infected, can still spread, and not isolated."""
+        return (self.infected is not None and not self.dead and not self.isolated()
+                and self.model.day - self.infected <= 24)
+
+    def infect(self, source=None, where=None):
+        r, m = self.model.random, self.model
+        self.infected, self.source, self.where = m.day, source, where
+        if r.random() < (SIGNS_VAX if self.vax else SIGNS):
+            self.onset = m.day + r.choice(INCUBATION)
+            self.cough_end = self.onset + r.randint(*COUGH)
+            weight = 1.6 if self.age != 'adult' else .8  # ASSUMED: young and old dogs get sicker
+            self.will_be_severe = not self.vax and r.random() < SEVERE * weight
+        else:
+            self.will_be_severe = False
+
+    def step(self):
+        """Morning: health changes, then choose where to go."""
+        r, m = self.model.random, self.model
+        if self.dead:
+            return
+        if self.home_until is not None and m.day > self.home_until:
+            self.home_until = None
+            m.tell('released', self)
+        if self.other and m.day > self.other[1]:
+            self.other = None
+        if not self.other and self.onset is None and r.random() < OTHER_COUGH:
+            self.other = (m.day, m.day + r.randint(4, 8))
+        if self.cough_day() == m.day:
+            m.tell('cough', self)
+        if self.onset is not None and self.will_be_severe and m.day == self.onset + 4:
+            self.severe = True
+            m.tell('severe', self)
+        if self.severe and m.day == self.onset + 10:
+            self.severe = False
+            if r.random() < SEVERE_DEATH:
+                self.dead = True
+                m.trust -= 5
+                m.tell('died', self)
+            else:
+                self.home_until = max(self.home_until or 0, self.onset + ISOLATE_SICK)
+                m.tell('recovering', self)
+        self.place = self.choose()
+
+    def choose(self):
+        r, m = self.model.random, self.model
+        if self.dead:
+            return 'gone'
+        if self.severe:
+            return 'ward'
+        if self.home_until is not None:
+            return 'home'
+        since = self.cough_day()
+        if since is not None:
+            if m.day == since + 1 and r.random() < .6:
+                return 'clinic'
+            if r.random() < .5:             # ASSUMED: half of owners keep a coughing dog home
+                return 'home'
+        if r.random() < .03:                # routine visit
+            return 'clinic'
+        if r.random() < self.daycare and m.rules['daycare'] != 'closed':
+            return 'daycare'
+        if r.random() < self.park and m.rules['park'] != 'closed':
+            return 'park'
+        return 'home'
+
+
+class City(mesa.Model):
+    def __init__(self, seed=1, branch=None, opening=None, level='easy'):
+        super().__init__(rng=seed)
+        if level not in LEVELS:
+            raise ValueError('level')
+        self.level = level
+        self.setting = LEVELS[level]
+        self.cost = COST | dict(test=self.setting['test'])
+        self.upset = UPSET | dict(daycare=UPSET['daycare'] | dict(groups=self.setting['groups']))
+        self.badges = {}                # kind: day
+        self.finds = 0                  # dogs the player's own tests confirmed
+        self.seed_used = seed
+        if opening:                     # skip the openings that were thrown away
+            self.random.setstate(opening)
+        self.opening = self.random.getstate()
+        while not self.prologue():
+            self.opening = self.random.getstate()
+        self.start = self.day
+        self.trust = 100
+        self.hours = self.setting['hours']
+        self.clear = 0
+        self.over = None
+        self.story = None               # the truth, worked out once at the end
+        self.suspect = None
+        self.known_at_start = self.infected_count()
+        self.events = [e for e in self.events if e[1] in ('cough', 'positive') and e[2].cough_day() is not None]
+        if branch is not None:
+            self.random.seed(f'{seed}/{branch}')
+
+    def prologue(self):
+        """Let the virus spread unseen until a clinic finds the first positive dog."""
+        for a in list(self.agents):
+            a.remove()
+        self.day = 0
+        self.events = []
+        self.trust = 100
+        self.rules = dict(daycare='open', park='open', clinic='open')
+        self.dogs = [Dog(self, i) for i in range(len(NAMES))]
+        travelers = self.random.sample(self.dogs, 4)
+        for d in travelers:
+            d.travel = True
+        self.zero = travelers[0]
+        self.zero.vax = False
+        self.zero.daycare = .75
+        self.zero.infect()
+        while self.day < 14:
+            self.live()
+            found = [d for d in self.dogs if d.onset is not None and d.onset <= self.day and d.place == 'clinic']
+            if found:
+                index = found[0]
+                index.tests.append((self.day, True))
+                self.tell('positive', index)
+                low, high = self.setting['opening']
+                return index is not self.zero and self.day >= 6 and low <= self.infected_count() <= high
+        return False
+
+    def tell(self, kind, dog):
+        self.events.append((self.day, kind, dog))
+
+    def infected_count(self):
+        return sum(d.infected is not None for d in self.dogs)
+
+    def live(self):
+        """One day in the neighborhood."""
+        self.day += 1
+        self.today = dict(self.rules)
+        self.agents.shuffle_do('step')
+        meetings = {d: set() for d in self.dogs}
+        for place in BETA:
+            here = [d for d in self.dogs if d.place == place]
+            if place == 'clinic' and self.rules['clinic'] == 'car':
+                here = [d for d in here if not d.coughing()]
+            if place == 'daycare' and self.rules['daycare'] == 'groups':
+                # The same groups every day
+                rooms = [[d for d in here if d.n % GROUPS == g] for g in range(GROUPS)]
+            else:
+                rooms = [here]
+            for room in rooms:
+                self.mix(room, place, meetings)
+        for d in self.dogs:
+            # ASSUMED: daycare and clinic keep records. In the park an owner misses some dogs.
+            known = [o.n for o in sorted(meetings[d], key=lambda o: o.n) if d.place != 'park' or self.random.random() < .75]
+            d.log.append((self.day, d.place, known))
+
+    def mix(self, room, place, meetings):
+        pairs = {}
+        for d in room:
+            others = [o for o in room if o is not d]
+            if not others:
+                continue
+            wanted = MEET[place] * d.social
+            count = int(wanted) + (self.random.random() < wanted % 1)
+            for o in self.random.choices(others, [o.social for o in others], k=count):
+                pairs[min(d.n, o.n), max(d.n, o.n)] = None
+        for pair in pairs:
+            a, b = (self.dogs[n] for n in pair)
+            meetings[a].add(b)
+            meetings[b].add(a)
+            for giver, taker in ((a, b), (b, a)):
+                if taker.infected is None and self.random.random() < BETA[place] * self.setting['spread'] * giver.contagious():
+                    taker.infect(giver, place)
+
+    # The player's turn
+
+    def step(self):
+        if self.over:
+            return
+        self.live()
+        self.hours = self.setting['hours']
+        for d in self.dogs:
+            if d.sample is not None:
+                positive = d.sample
+                if positive:
+                    self.found(d)
+                d.tests.append((self.day - 1, positive))
+                d.sample = None
+                if d.home_until is not None and positive:
+                    d.home_until = max(d.home_until, self.day - 1 + ISOLATE_SICK)
+                self.tell('positive' if positive else 'negative', d)
+        lost = sum(self.upset[place][rule] for place, rule in self.rules.items())
+        if lost:
+            self.trust -= lost
+        elif self.trust > 0:            # at 0 the owners have already had enough
+            self.trust = min(100, self.trust + 1)
+        self.clear = 0 if any(d.free_virus() for d in self.dogs) else self.clear + 1
+        if self.trust <= 0:
+            self.end('trust')
+        elif self.clear >= CLEAR_DAYS:
+            self.end('contained')
+        elif self.day - self.start >= DAYS:
+            self.end('time')
+
+    def end(self, how):
+        self.over = how
+        self.trust = max(0, self.trust)
+        if self.suspect is self.zero:
+            self.badges['zero_found'] = self.day
+        if how == 'contained':
+            self.badges['chain_broken'] = self.day
+        if how != 'trust' and not any(d.dead for d in self.dogs):
+            self.badges['all_safe'] = self.day
+
+    def found(self, dog):
+        """Badges for the player's own positive tests. Call before the result is added."""
+        if any(positive for _, positive in dog.tests):
+            return
+        self.finds += 1
+        self.badges.setdefault('first_find', self.day)
+        if not dog.sampled_coughing:
+            self.badges.setdefault('silent_find', self.day)
+        if self.finds == 3:
+            self.badges['three_finds'] = self.day
+
+    def act(self, action, target=None):
+        """Apply one player action. Raises ValueError if it is not allowed."""
+        if self.over:
+            raise ValueError('over')
+        if action == 'suspect':
+            self.suspect = self.dog(target)
+            return
+        if action in RULES:
+            if target not in RULES[action] or target == self.rules[action]:
+                raise ValueError('rule')
+        elif action not in self.cost:
+            raise ValueError('action')
+        if self.hours < self.cost[action]:
+            raise ValueError('hours')
+        if action in RULES:
+            self.rules[action] = target
+        else:
+            getattr(self, action)(self.dog(target))
+        self.hours -= self.cost[action]
+        if self.trust <= 0:
+            self.end('trust')
+
+    def dog(self, n):
+        if type(n) is not int or not 0 <= n < len(self.dogs) or self.dogs[n].dead:
+            raise ValueError('dog')
+        return self.dogs[n]
+
+    def ask(self, dog):
+        if dog.report and dog.report['day'] == self.day:
+            raise ValueError('again')
+        dog.report = dict(day=self.day, travel=dog.travel, log=dog.log[-7:])
+
+    def test(self, dog):
+        if dog.sample is not None or any(positive for _, positive in dog.tests):
+            raise ValueError('again')
+        # ASSUMED accuracy. SOURCED: samples within four days of first signs are best (AVMA).
+        age = self.day - dog.infected if dog.infected is not None else 0
+        chance = 0 if age < 1 else .6 if age == 1 else .95 if age <= 9 else .6 if age <= 16 else .25 if age <= 24 else 0
+        dog.sample = self.random.random() < chance
+        dog.sampled_coughing = dog.coughing()
+
+    def isolate(self, dog):
+        if dog.isolated():
+            raise ValueError('again')
+        self.trust = max(0, self.trust - self.isolation_upset(dog))
+        dog.home_until = self.day + (ISOLATE_SICK if dog.looks_sick() else ISOLATE_EXPOSED)
+        dog.place = 'home'
+
+    def isolation_upset(self, dog):
+        """ASSUMED: owners of healthy-looking dogs object, less so if their dog met a confirmed dog."""
+        return 0 if dog.looks_sick() else UPSET_LINKED if dog.n in self.linked() else UPSET_HEALTHY
+
+    def linked(self):
+        """Dogs that some owner has named together with a confirmed dog."""
+        confirmed = {d.n for d in self.dogs if any(positive for _, positive in d.tests)}
+        found = set()
+        for d in self.dogs:
+            met = {n for _, _, known in d.report['log'] for n in known} if d.report else set()
+            if d.n in confirmed:
+                found |= met
+            elif met & confirmed:
+                found.add(d.n)
+        return found
+
+    def release(self, dog):
+        if dog.home_until is None or dog.severe:
+            raise ValueError('again')
+        dog.home_until = None
+
+    def state(self):
+        """Only what an investigator could know. The truth is added when the game is over."""
+        rel = lambda day: None if day is None else day - self.start + 1
+        dogs = []
+        for d in self.dogs:
+            report = d.report and dict(day=rel(d.report['day']), travel=d.report['travel'],
+                                       log=[[rel(t), p, c] for t, p, c in d.report['log']])
+            dogs.append(dict(id=d.n, name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
+                             place=d.place, cough=rel(d.cough_day()), until=rel(d.home_until),
+                             waiting=d.sample is not None, upset=self.isolation_upset(d), tests=[[rel(t), p] for t, p in d.tests], report=report))
+        s = dict(seed=self.seed_used, level=self.level, day=rel(self.day), days=DAYS, hours=self.hours, trust=self.trust,
+                 rules=self.rules, today=self.today, cost=self.cost, upset=self.upset, max_hours=self.setting['hours'], over=self.over, suspect=self.suspect and self.suspect.n,
+                 events=[[rel(t), k, d.n] for t, k, d in self.events],
+                 badges=[[rel(t), k] for k, t in self.badges.items()], dogs=dogs)
+        s['hint'] = hint(s)
+        if self.over:
+            self.story = self.story or self.truth(rel)
+            s['truth'] = self.story
+        return s
+
+    def truth(self, rel):
+        """Who infected whom, and what usually happens here when nobody steps in."""
+        runs = []
+        for branch in range(20):
+            other = City(self.seed_used, branch, self.opening, self.level)
+            for _ in range(self.day - self.start):
+                other.live()
+            runs.append(other.infected_count() - other.known_at_start)
+        nothing, new = sum(runs) / len(runs), self.infected_count() - self.known_at_start
+        saved = 1 - new / max(nothing, 1)
+        grade = sum(saved >= limit for limit in GRADES)
+        if self.over == 'contained':
+            grade = max(2, grade)
+        elif self.over == 'time':       # finding no dog at all is never better than grade 1
+            grade = min(2 if self.finds else 1, grade)
+        else:
+            grade = 0
+        return dict(zero=self.zero.n, before=self.known_at_start,
+                    new=new, nothing=nothing, grade=grade,
+                    dead=sum(d.dead for d in self.dogs),
+                    cases=[dict(id=d.n, day=rel(d.infected), source=d.source and d.source.n, where=d.where,
+                                signs=d.onset is not None and d.onset <= self.day,
+                                found=any(t[1] for t in d.tests))
+                           for d in sorted(self.dogs, key=lambda d: d.infected or 0) if d.infected is not None])
