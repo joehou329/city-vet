@@ -36,7 +36,7 @@ if (!window.tooOld) {
     const worker = new Worker('worker.js' + version, {type: 'module'}), waiting = {}
     let n = 0, ready = false
     // A phone may drop the page while it is in the background. The same steps give the same game again.
-    const saved = 'cityvet-steps'
+    const saved = 'cityvet-steps ' + location.pathname // a trial copy in another folder keeps its own game
     let steps = JSON.parse(sessionStorage.getItem(saved) || '[]')
     const stuck = () => {
         head.textContent = say().fail

@@ -143,7 +143,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=b23efe5b"></script><script src="text.js?v=b23efe5b"></script><script src="art.js?v=b23efe5b"></script><script src="engine.js?v=b23efe5b"></script>
+<script src="check.js?v=3a6c7710"></script><script src="text.js?v=3a6c7710"></script><script src="art.js?v=3a6c7710"></script><script src="engine.js?v=3a6c7710"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -198,7 +198,7 @@ function explain(b){
 }
 
 // ---------- Guide for the first day, and hints. They read only what the player can see. ----------
-let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,showMe=false,glowing=null,aimed=null // glowing: what the page points at now. aimed: the dog or place under the arrow on the map
+let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,showMe=false,greeting=false,glowing=null,aimed=null // showMe: the player asked for the arrow. greeting: the arrow of the very first step, until the first press. glowing: what the page points at now. aimed: the dog or place under the arrow on the map
 const loose=d=>!isHome(d)&&d.place!=='gone'
 function lesson(){ // the next step of the guided start, or null when the player is on their own
     if(!guide||S.over)return null
@@ -206,7 +206,7 @@ function lesson(){ // the next step of the guided start, or null when the player
     const d=S.dogs.find(isPos),mine=chosen===d.id,n=d.name,open=`#board [data-dog="${d.id}"]`
     if(S.day>1)return null
     if(!d.report&&S.hours>=S.cost.ask)return mine?['ask','#file [data-act=ask]',1,n]:['open',open,1,n]
-    if(d.report&&!sawDay)return mine?['days','.days',2,n]:['open',open,2,n]
+    if(d.report&&!sawDay&&loose(d))return mine?['days','.days',2,n]:['open',open,2,n]
     if(loose(d)&&S.hours>=S.cost.isolate)return mine?['isolate','#file [data-act=isolate]',3,n]:['open',open,3,n]
     const near=links().filter(([o])=>loose(o)&&!o.waiting)
     if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?[dog(chosen).cough===null?'test':'testCough','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
@@ -230,7 +230,7 @@ function placeTip(){ // keep the words beside the thing they are about, also whi
     const e=$('tip'),b=document.querySelector('.aim'),r=b?.getBoundingClientRect(),bar=$('coach').getBoundingClientRect(),low=tall?60:0,pane=b?.closest('.panel,#places')?.getBoundingClientRect()
     if(!e.textContent||!r||!r.width||r.bottom<0||r.top>innerHeight||pane&&(r.bottom<pane.top+8||r.top>pane.bottom-8)){e.style.display='none';return}
     e.style.display='block'
-    const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2)),second=b.matches('[data-act=isolate],[data-act=release],[data-act=suspect]')&&r.bottom+h+16<innerHeight-low // second row: do not cover the first
+    const w=e.offsetWidth,h=e.offsetHeight,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2)),second=b.matches('[data-act=isolate],[data-act=release],[data-act=suspect]')&&!document.querySelector('#file .did')&&r.bottom+h+16<innerHeight-low // second row: do not cover the first
     const under=second||r.top-h-16<(innerWidth<=900?bar.bottom:0)
     e.className=under?'under':'';e.style.left=x+'px';e.style.top=(under?Math.min(r.bottom+16,innerHeight-low-h-8):r.top-h-16)+'px'
     e.style.setProperty('--x',Math.max(18,Math.min(w-18,r.left+r.width/2-x))+'px')
@@ -243,11 +243,11 @@ function coach(){
         const e=at&&document.querySelector(at);if(!e)return
         e.classList.add('glow')
         const host=e.closest('#file,#places,#board')?.id
-        if(tall&&host&&at!==glowAt&&!at.startsWith('#board [')){if(host!=='file')focus=null;openPanel(host)} // the first step points at the map
+        if(tall&&showMe&&host&&at!==glowAt&&!at.startsWith('#board [')){if(host!=='file')focus=null;openPanel(host)} // the first step points at the map
         if(at!==glowAt)setTimeout(()=>e.isConnected&&e.scrollIntoView({block:tall&&host&&e.offsetHeight>$(host).clientHeight-90?'start':tall&&host?'nearest':block})) // on a phone it can be far below
         glowing=at
     }
-    const mark=(at,words,on)=>{document.querySelector(at)?.classList.add('aim');$('tip').textContent=words||'';aimed=on;placeTip()}
+    const mark=(at,words,on)=>{if(!showMe&&!greeting)return;document.querySelector(at)?.classList.add('aim');$('tip').textContent=words||'';aimed=on;placeTip()}
     const step=hints&&lesson()
     const bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
     if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
@@ -255,7 +255,8 @@ function coach(){
     else if(step){
         const [k,at,n,name]=step
         el.innerHTML=`${bulb}<p>${n<7?`<span class="step">${t('stepOf',n,6)}</span>`:''}${rich(t('guide')[k](name))}</p>${k==='morning'?`<button class="main" data-coach="skip">${t('gotIt')}</button>`:`<button class="main" data-coach="show">${t('showMe')}</button><button class="quiet" data-coach="skip">${t('skip')}</button>`}`
-        glow(at,'center')
+        const roams=(k==='open'||k==='near')&&chosen!==null&&!isPos(dog(chosen)) // the player looks at another dog: the guide only waits
+        if(!roams||showMe)glow(at,'center')
         if(at)mark(at,t('tip')[{open:'dog',testCough:'test'}[k]||k]?.(name),k==='open'?S.dogs.find(isPos).id:null)
     }else if(S.hint){
         const h=S.hint
@@ -414,7 +415,7 @@ function showIntro(first){
     $('intro').querySelectorAll('[data-hints]').forEach(b=>b.onclick=async()=>{
         $('intro').close()
         if(!first)return
-        hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=hints;sawDay=false;showMe=false
+        hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=greeting=hints;sawDay=false;showMe=false
         const level=hints?'easy':'hard'
         if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
         choose(tall?null:S.dogs.find(isPos).id) // a phone starts with the whole street
@@ -515,7 +516,7 @@ function camera(){
         const a=actors[focus.dog],z=ZONE[focus.place==='ward'?'clinic':focus.place]
         const log=a&&focus.dog===chosen?shown():[]
         if(log.length){ // the places it went, all in view
-            const ys=[a.sy,...log.map(x=>MID[x[1]==='ward'?'clinic':x[1]]).filter(Boolean).map(m=>screen(...m)[1])],lo=Math.min(...ys),hi=Math.max(...ys)
+            const ys=[screen(a.x,a.y)[1],...log.map(x=>MID[x[1]==='ward'?'clinic':x[1]]).filter(Boolean).map(m=>screen(...m)[1])],lo=Math.min(...ys),hi=Math.max(...ys)
             to.y=(lo+hi)/2-20;to.k=Math.max(k0,Math.min(W/MAP.w,H/(hi-lo+230)))
         }else if(a){[to.x,to.y]=screen(a.x,a.y);to.y-=20;to.k=Math.max(k0,Math.min(1,k0*3))}
         else if(z){[to.x,to.y]=screen(z[0]+z[2]/2,z[1]+z[3]/2,20);to.k=Math.max(k0,Math.min(W/(z[2]+20),H/300))}
@@ -629,6 +630,8 @@ function under(e,far){ // far: the dogs are small, so only one with a name, a si
 c.onmousemove=e=>{if(S&&!tall)hover=under(e)}
 c.onmouseleave=()=>hover=null
 const toFile=()=>{if(chosen!==null&&innerWidth<=900&&!tall)$('file').scrollIntoView({block:'nearest'})} // on small screens the file is below the map
+const go=i=>{if(i!==aimed)showMe=false;choose(i);toFile()} // the player opens a dog, any dog
+document.addEventListener('click',e=>{if(greeting&&!e.target.closest('dialog')){greeting=false;if(!e.target.closest('#coach'))setTimeout(coach)}},true)
 let drag=null;const fingers=new Map // drag: a finger that moves the zoomed phone map. Two fingers zoom it.
 c.onpointerdown=e=>{fingers.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,far:fingers.size>1}}
 c.onpointermove=e=>{
@@ -653,12 +656,13 @@ c.onpointerup=c.onpointercancel=e=>{
 c.onclick=e=>{ // a tap on empty ground keeps the open file
     if(!S||tall&&drag?.far)return
     const small=tall&&view.k<whole()*1.3&&view.k<.8,i=under(e,small)
-    if(i!==null){choose(i);toFile()}
+    if(i!==null)go(i)
     else if(small){const [x,y]=point(e);focus={x,y,k:Math.max(.95,view.k*2)};document.body.classList.add('known')} // zoom in first
 }
 document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||!S)return
     const area=b.closest('#file,#board,#places,#coach')?.id,same=Object.entries(b.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join('')
+    if('leave' in b.dataset||'close' in b.dataset||b.dataset.tab||b.id==='whole')showMe=false // the player goes somewhere else
     if(b.dataset.term)explain(b)
     else if(b.dataset.coach){
         const k=b.dataset.coach
@@ -668,7 +672,7 @@ document.addEventListener('click',async e=>{
         coach()
         if(k==='show'&&S.hint&&!lesson()&&typeof S.hint.target==='string')focus={place:S.hint.action}
     }
-    else if(b.dataset.dog){choose(+b.dataset.dog);toFile()}
+    else if(b.dataset.dog)go(+b.dataset.dog)
     else if(b.id==='whole'){if(chosen!==null)choose(null);focus=null;openPanel(null)}
     else if(b.dataset.tab){
         const p=b.dataset.tab,same=p===panel&&(p!=='file'||chosen===null)
