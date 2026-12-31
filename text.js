@@ -61,7 +61,7 @@ endInfo:(b,n,k)=>`你来的时候已有 ${b} 只狗感染。之后又有 ${n} �
 you:'你来管',nothing:'没人管（模拟 20 次的平均）',dogs:n=>`${n} 只`,trustEnd:'控制住病毒，也要让居民愿意配合。下次试试少关几天，少隔离看着没病的狗，多做检测。',
 zeroYes:n=>`猜对了，最早得病的是 ${n}。它从外地寄养回来时就带着病毒。`,zeroNo:(n,g)=>`最早得病的是 ${n}，它从外地寄养回来时就带着病毒。${g?`你猜的是 ${g}。`:'你这局没有猜。'}`,
 tree:'真相：谁传给了谁',treeInfo:'线的颜色是传染地点。空心圆是从没咳嗽过的狗，带勾的是你确诊过的。灰色竖线是你来的那天。',before:'你来之前',
-again:'同一个街区再试一次',fresh:'换一个新街区',look:'回去看地图',result:'看结果',error:'连不上游戏程序。请重新双击 start.command，再刷新这个页面。',lost:'游戏程序里已经没有这一局了。刷新页面，开始新的一局。'},
+again:'同一个街区再试一次',fresh:'换一个新街区',look:'回去看地图',wholeMap:'全图',result:'看结果',error:'连不上游戏程序。请重新双击 start.command，再刷新这个页面。',lost:'游戏程序里已经没有这一局了。刷新页面，开始新的一局。'},
 en:{
 title:'City Vet Investigator',lang:'中文',help:'How to play',next:'Next day',hours:'Hours today',trust:'Trust',
 day:(d,n)=>`Day ${d} of ${n}`,dayToast:d=>`Day ${d}`,
@@ -118,4 +118,4 @@ endInfo:(b,n,k)=>`${b} dogs were already infected when you arrived. ${n} more ca
 you:'Your result',nothing:'If nobody stepped in (average of 20 simulations)',dogs:n=>`${n} ${+n===1?'dog':'dogs'}`,trustEnd:'Stopping the virus also takes owners who are willing to help. Next time, try closing places for fewer days, isolating fewer healthy-looking dogs, and testing more.',
 zeroYes:n=>`You got it: ${n} was first. It brought the virus back from boarding out of town.`,zeroNo:(n,g)=>`${n} was first. It brought the virus back from boarding out of town. ${g?`You guessed ${g}.`:'You did not make a guess.'}`,
 tree:'The truth: who infected whom',treeInfo:'Line color shows where it happened. A hollow circle is a dog that never coughed. A check mark is a dog you confirmed. The gray line marks the day you arrived.',before:'Before you came',
-again:'Try this block again',fresh:'New block',look:'Back to the map',result:'See results',error:'Cannot reach the game program. Double-click start.command again, then refresh this page.',lost:'The game program no longer has this round. Refresh the page to start a new one.'}}
+again:'Try this block again',fresh:'New block',look:'Back to the map',wholeMap:'All',result:'See results',error:'Cannot reach the game program. Double-click start.command again, then refresh this page.',lost:'The game program no longer has this round. Refresh the page to start a new one.'}}
