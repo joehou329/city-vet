@@ -3,6 +3,8 @@
 SOURCED values come from the pages listed in ../README.md. ASSUMED values were chosen
 so the game plays well. They are not measurements. Any number without a label is ASSUMED too.
 """
+from random import Random
+
 import mesa
 
 from .hint import hint
@@ -10,10 +12,13 @@ from .hint import hint
 DAYS = 14
 GRADES = (.5, .7, .85)                # ASSUMED: share of new infections avoided. Luck alone often reaches .3
 CLEAR_DAYS = 2                        # days with no dog able to spread it freely = contained
-COST = dict(ask=1, test=2, isolate=1, release=0, daycare=1, park=1, clinic=1)
+COST = dict(ask=1, exam=1, test=2, vaccinate=1, isolate=1, release=0, daycare=1, park=1, clinic=1)
 RULES = dict(daycare=('open', 'groups', 'closed'), park=('open', 'closed'), clinic=('open', 'car'))
 UPSET = dict(daycare=dict(open=0, groups=3, closed=10), park=dict(open=0, closed=6),
              clinic=dict(open=0, car=0))  # ASSUMED: trust lost per day
+EXAM_SAVES = 1                        # ASSUMED: hours saved when the swab is taken in the same visit as the exam
+EXAM_COUNTS = 3                       # ASSUMED: days for which owners accept a fever as a reason to isolate
+SHOTS_BADGE = 3                       # ASSUMED: first doses for the badge
 UPSET_HEALTHY, UPSET_LINKED = 8, 2    # ASSUMED: trust lost by isolating a dog that looks well
 # What a level changes. All ASSUMED and chosen for play. SOURCED values are the same on every level.
 # spread: how easily a contact infects. opening: fewest and most infected dogs when the player arrives.
@@ -28,6 +33,21 @@ COUGH = (10, 21)                      # SOURCED: AVMA
 SEVERE = .15                          # SOURCED range 10-20% (AVMA), before the age weight below
 SEVERE_DEATH = .2                     # ASSUMED, overall fatality stays inside AVMA's 1-5%
 VAX_SHED = .4                         # ASSUMED size. SOURCED: reduces shedding, does not block infection
+NORMAL_TEMP = 102.5                   # SOURCED: Merck, a healthy dog has 99.5 to 102.5 F
+FEVER = (103.4, 105)                  # SOURCED: often 104-105 F (AVMA), low-grade in mild cases (Cornell). Lower end ASSUMED
+FEVER_DAYS = (-1, 5)                  # ASSUMED: from the day before the cough
+# ASSUMED: chance of (fever, thick nose, runny nose). SOURCED: flu can bring fever and thick nasal discharge (AVMA),
+# and an exam alone cannot tell it from other coughs (AVMA, Cornell).
+FINDINGS = dict(flu=(.85, .6, .3), mild=(.4, .2, .4), other=(.08, .08, .4), well=(.01, .01, .06))
+# What each breed does when it is well, in the order corgi, golden, border collie, poodle, dachshund, husky.
+# SOURCED: short legs and a long body (AKC), heavy shedding (VCA), reserved with strangers (AKC standard),
+# likely to bark (AKC), howls and "talks" (AKC). README has the links.
+BREED_SIGNS = ('low', 'sheds', 'reserved', 'barks', 'low', 'howls')
+CHANGES = ('still', 'no_treat')       # SOURCED: lethargy and less appetite are signs of flu (AVMA)
+CHANGED = dict(flu=.7, mild=.35, other=.15, well=.04)  # ASSUMED: chance that a dog acts unlike itself
+HIDES = .4                            # ASSUMED: a shy dog that is well hides this often
+RIGHT_TRUST = 1                       # ASSUMED: owners like a vet who knows their dog
+EYE_BADGE = 3                         # ASSUMED: right answers for the badge
 BETA = dict(daycare=.3, park=.17, clinic=.17)  # ASSUMED: chance per close contact
 MEET = dict(daycare=2.6, park=1.7, clinic=1.2)  # ASSUMED: close contacts started per visit
 GROUPS = 4                            # ASSUMED: daycare rooms when dogs are split up
@@ -72,6 +92,9 @@ class Dog(mesa.Agent):
         self.sampled_coughing = False
         self.tests = []
         self.report = None
+        self.exam = None
+        self.right = 0                  # right answers about how this dog acts
+        self.shot = None                # day of the first vaccine dose given by the player
 
     def coughing(self):
         d = self.model.day
@@ -79,13 +102,54 @@ class Dog(mesa.Agent):
         return not self.dead and (flu or bool(self.other and self.other[0] <= d <= self.other[1]))
 
     def looks_sick(self):
-        return self.coughing() or any(positive for _, positive in self.tests)
+        return self.coughing() or self.confirmed() or self.exam_days(EXAM_COUNTS) and self.exam['reading'] == 'flu'
+
+    def confirmed(self):
+        return any(positive for _, positive in self.tests)
+
+    def exam_days(self, days=1):
+        """Was the last exam in the last few days? 1 means today."""
+        return self.exam is not None and self.model.day - self.exam['day'] < days
 
     def cough_day(self):
         d = self.model.day
         if self.onset is not None and self.onset <= d <= self.cough_end:
             return self.onset
         return self.other[0] if self.coughing() else None
+
+    def findings(self):
+        """What the player's hands, thermometer and stethoscope find today.
+
+        A dog that never shows signs, or was infected only lately, is like a healthy one."""
+        m = self.model
+        r = Random(f'{m.seed_used}/{self.n}/{m.day}')  # its own dice: looking at a dog does not change the outbreak
+        since = None if self.onset is None else m.day - self.onset
+        kind = 'other' if self.coughing() else 'well'
+        if since is not None and FEVER_DAYS[0] <= since <= COUGH[0]:
+            kind = 'mild' if self.vax else 'flu'
+            fever, thick, runny = FINDINGS[kind]
+            if since > FEVER_DAYS[1]:
+                fever = 0
+            if since < 0:
+                thick = 0
+        else:
+            fever, thick, runny = FINDINGS[kind]
+        temp = round(r.uniform(*FEVER) if r.random() < fever else r.uniform(100.4, NORMAL_TEMP), 1)
+        roll = r.random()
+        nose = 'thick' if roll < thick else 'runny' if roll < thick + runny else 'clean'
+        # ASSUMED: pneumonia can be heard two days before the dog needs the ward
+        chest = 'crackles' if self.severe or since is not None and self.will_be_severe and 2 <= since <= 10 else 'clear'
+        reading = ('flu' if temp > NORMAL_TEMP or nose == 'thick' or chest == 'crackles'
+                   else 'unclear' if nose == 'runny' or self.coughing() else 'normal')
+        # How it acts. Hiding is normal for a shy dog and a change for one that plays with everyone.
+        if r.random() < CHANGED['well' if since is not None and since < 0 else kind]:
+            sign = r.choice(CHANGES + ('hides',) * (self.social > 1))
+        else:
+            sign = 'hides' if self.social < 1 and r.random() < HIDES else BREED_SIGNS[self.breed]
+        return dict(day=m.day, temp=temp, nose=nose, chest=chest, reading=reading, sign=sign, answer=None, since=None)
+
+    def changed(self):
+        return self.exam['sign'] in CHANGES or self.exam['sign'] == 'hides' and self.social > 1
 
     def contagious(self):
         if self.infected is None or self.dead:
@@ -306,7 +370,7 @@ class City(mesa.Model):
 
     def found(self, dog):
         """Badges for the player's own positive tests. Call before the result is added."""
-        if any(positive for _, positive in dog.tests):
+        if dog.confirmed():
             return
         self.finds += 1
         self.badges.setdefault('first_find', self.day)
@@ -322,18 +386,22 @@ class City(mesa.Model):
         if action == 'suspect':
             self.suspect = self.dog(target)
             return
+        if action in ('usual', 'change'):
+            self.judge(self.dog(target), action)
+            return
         if action in RULES:
             if target not in RULES[action] or target == self.rules[action]:
                 raise ValueError('rule')
         elif action not in self.cost:
             raise ValueError('action')
-        if self.hours < self.cost[action]:
+        cost = self.test_cost(self.dog(target)) if action == 'test' else self.cost[action]
+        if self.hours < cost:
             raise ValueError('hours')
         if action in RULES:
             self.rules[action] = target
         else:
-            getattr(self, action)(self.dog(target))
-        self.hours -= self.cost[action]
+            getattr(self, 'examine' if action == 'exam' else action)(self.dog(target))
+        self.hours -= cost
         if self.trust <= 0:
             self.end('trust')
 
@@ -347,8 +415,44 @@ class City(mesa.Model):
             raise ValueError('again')
         dog.report = dict(day=self.day, travel=dog.travel, log=dog.log[-7:])
 
+    def examine(self, dog):
+        if dog.exam_days():
+            raise ValueError('again')
+        dog.exam = dog.findings()
+
+    def judge(self, dog, answer):
+        """Is what the dog did in today's exam normal for this dog? Free. A right answer brings one more clue."""
+        if not dog.exam_days() or dog.exam['answer']:
+            raise ValueError('again')
+        right = dog.changed() == (answer == 'change')
+        dog.exam['answer'] = 'right' if right else 'wrong'
+        if right:
+            dog.right += 1
+            self.trust = min(100, self.trust + RIGHT_TRUST)
+            if dog.changed():           # the owner remembers when it began
+                dog.exam['since'] = dog.cough_day() or self.day
+            if sum(d.right for d in self.dogs) == EYE_BADGE:
+                self.badges['dog_eye'] = self.day
+
+    def test_cost(self, dog):
+        return self.cost['test'] - EXAM_SAVES * dog.exam_days()
+
+    def can_vaccinate(self, dog):
+        """ASSUMED: only dogs that look well get the shot. It uses only what the player can see."""
+        return not (dog.vax or dog.shot or dog.looks_sick() or dog.severe or dog.dead)
+
+    def vaccinate(self, dog):
+        """The first dose. SOURCED: two doses 2 to 4 weeks apart (AVMA), full effect 14 days after the last (LA County).
+
+        So it changes nothing in this outbreak. It is for the next one."""
+        if not self.can_vaccinate(dog):
+            raise ValueError('again')
+        dog.shot = self.day
+        if sum(d.shot is not None for d in self.dogs) == SHOTS_BADGE:
+            self.badges['first_shots'] = self.day
+
     def test(self, dog):
-        if dog.sample is not None or any(positive for _, positive in dog.tests):
+        if dog.sample is not None or dog.confirmed():
             raise ValueError('again')
         # ASSUMED accuracy. SOURCED: samples within four days of first signs are best (AVMA).
         age = self.day - dog.infected if dog.infected is not None else 0
@@ -369,7 +473,7 @@ class City(mesa.Model):
 
     def linked(self):
         """Dogs that some owner has named together with a confirmed dog."""
-        confirmed = {d.n for d in self.dogs if any(positive for _, positive in d.tests)}
+        confirmed = {d.n for d in self.dogs if d.confirmed()}
         found = set()
         for d in self.dogs:
             met = {n for _, _, known in d.report['log'] for n in known} if d.report else set()
@@ -393,7 +497,8 @@ class City(mesa.Model):
                                        log=[[rel(t), p, c] for t, p, c in d.report['log']])
             dogs.append(dict(id=d.n, name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
                              place=d.place, cough=rel(d.cough_day()), until=rel(d.home_until),
-                             waiting=d.sample is not None, upset=self.isolation_upset(d), tests=[[rel(t), p] for t, p in d.tests], report=report))
+                             waiting=d.sample is not None, exam=d.exam and dict(d.exam, day=rel(d.exam['day']), since=rel(d.exam['since'])),
+                             test_cost=self.test_cost(d), shot=rel(d.shot), can_shot=self.can_vaccinate(d), upset=self.isolation_upset(d), tests=[[rel(t), p] for t, p in d.tests], report=report))
         s = dict(seed=self.seed_used, level=self.level, day=rel(self.day), days=DAYS, hours=self.hours, trust=self.trust,
                  rules=self.rules, today=self.today, cost=self.cost, upset=self.upset, max_hours=self.setting['hours'], over=self.over, suspect=self.suspect and self.suspect.n,
                  events=[[rel(t), k, d.n] for t, k, d in self.events],

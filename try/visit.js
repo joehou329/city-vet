@@ -4,7 +4,8 @@
 //   canVisit()    which dogs have a close-up so far
 //   openVisit()   the player opens a dog
 //   drawVisit()   one frame
-//   holdSwab()    the player holds the swab. done() runs when it touches the nose
+//   holdTool()    the player holds a tool. done() runs when it has been at the right place on the dog for a moment
+//   listen()      the sound of the dog's breath
 //   callOwner()   the owner comes in and talks
 const canVisit=d=>d.place!=='gone'
 const scene=document.getElementById('scene'),Q=scene.getContext('2d')
@@ -16,10 +17,22 @@ const ill=d=>d.cough!==null
 function openVisit(d){
     if(V?.id===d.id)return V.dog=d
     const known=friends.get(d.id)??(d.social<1?0:.6)
-    V={id:d.id,dog:d,last:performance.now(),warm:known,shy:known<.5?1:0,joy:0,wag:0,look:[0,0],gaze:[0,0],gazeAt:0,blink:0,blinkAt:performance.now()+1500,tilt:0,tiltTo:0,cough:0,
-        coughAt:performance.now()+3500,finger:null,stroke:0,rub:0,lean:0,home:d.until!==null?1:0,owner:0,ownerOn:false,swab:null,nose:0,boop:0,bits:[]}
+    V={id:d.id,dog:d,last:performance.now(),warm:known,shy:known<.5?1:0,joy:0,wag:0,look:[0,0],gaze:[0,0],gazeAt:0,blink:0,blinkAt:performance.now()+1500,tilt:0,tiltTo:0,cough:0,mode:null,seen:{},sign:null,drip:null,up:0,fav:0,greet:known>=.5&&!ill(d)&&d.until===null&&!quiet?performance.now()+2600:0,
+        coughAt:performance.now()+3500,finger:null,stroke:0,rub:0,lean:0,home:d.until!==null?1:0,owner:0,ownerOn:false,hand:null,nose:0,boop:0,bits:[]}
 }
-function holdSwab(done){V.swab=V.swab?null:{x:0,y:0,hold:0,free:true,done}}
+// at: where the tool goes. time: seconds to hold it there. up: the dog has to sit up for it
+const TOOLS={swab:{at:'nose',time:.6},light:{at:'nose',time:.7},scope:{at:'chest',time:.7,up:1},thermo:{at:'ear',time:.8},needle:{at:'shoulder',time:1.1,up:1},treat:{at:'mouth',time:.3}}
+function holdTool(kind,done){V.hand={kind,x:0,y:0,hold:0,free:true,done}}
+const GREET=['wiggle','joy','tilt','barks','low','howls'] // how each breed says hello to someone it likes
+const FAVOR=['chest','head','ear','chin','ear','chest'] // where each breed likes a hand most
+let audio=null
+function sound(){try{audio??=new (window.AudioContext||webkitAudioContext)();audio.resume()}catch(e){}} // phones allow sound only after a tap
+function listen(rough){
+    if(!audio)return
+    const rate=audio.sampleRate,n=Math.round(rate*2.6),b=audio.createBuffer(1,n,rate),a=b.getChannelData(0);let low=0,pop=0
+    for(let i=0;i<n;i++){const air=Math.abs(Math.sin(i/rate*Math.PI/.65))**1.5;low+=(Math.random()*2-1-low)*.07;if(rough&&air>.4&&Math.random()<18/rate)pop=1;a[i]=low*air*1.3+pop*(Math.random()-.5)*.5;pop*=.985}
+    const out=audio.createBufferSource();out.buffer=b;out.connect(audio.destination);out.start()
+}
 function callOwner(on=true){V.ownerOn=on;V.talk=performance.now()+(on?3200:0)}
 
 // ---------- Drawing helpers ----------
@@ -116,7 +129,7 @@ function eye(x,y,B,C,shut,happy,squeeze,side){
     Q.save();Q.beginPath();Q.ellipse(x,y,19,21*Math.min(1,open*1.15),0,0,7);Q.clip()
     oval(x,y,19,21,C.ink);const g=V.gaze;oval(x+g[0]*4,y+g[1]*4+2,14.5,16.5,B.iris[0]);oval(x+g[0]*4,y+g[1]*4+7,9.5,8,B.iris[1]);oval(x+g[0]*5,y+g[1]*5+1,8.5,10,'#15131c')
     oval(x-6+g[0]*2,y-8+g[1]*2,5.8,6.4,'#fff');oval(x+6+g[0]*2,y+7,2.8,2.8,'#ffffffcc');Q.restore()
-    if(open<.92)line(4,C.dark,[x-19,y-19*open+3],[x,y-25*open,x+19,y-19*open+3])
+    if(open<.92)line(4,C.dark,[x-17*side,y-15*open],[x,y-24*open,x+19*side,y-13*open+4])
 }
 function headMask(B,C,mx){ // the pattern of the face, in head size
     if(B.mask==='blaze')shape(C.light,[-9,-98],[0,-101,9,-98],[8+mx*.4,-50,20+mx*.7,-12],[70+mx,8,70+mx,48],[62,98,0,99],[-62,98,-70+mx,48],[-70+mx,8,-20+mx*.7,-12],[-8+mx*.4,-50,-9,-98])
@@ -128,7 +141,7 @@ function headMask(B,C,mx){ // the pattern of the face, in head size
     if(B.mask==='soft')shape(C.light,[mx*.8,-2],[56+mx,2,62+mx,46],[58,96,0,98],[-58,96,-62+mx,46],[-56+mx,2,mx*.8,-2])
 }
 function dogHead(B,C,now){
-    const d=V.dog,g=V.gaze,shut=Math.max(V.blink,V.doze),happy=V.joy>.45&&V.finger?1:0,cough=V.cough>0,bark=cough?Math.abs(Math.sin(V.cough*9.4)):0
+    const d=V.dog,g=V.gaze,shut=Math.max(V.blink,V.doze),happy=V.joy>.45&&V.finger||V.howl>.4?1:0,cough=V.cough>0,bark=cough?Math.abs(Math.sin(V.cough*9.4)):0
     const over=['drop','long','puff'].includes(B.ear),smooth=B.ear==='puff'||B.ear==='long',mx=g[0]*7,my=g[1]*5,big=d.age==='puppy'?1.16:1
     if(!over){ear(-1,B,C,V.ears);ear(1,B,C,V.ears)}
     Q.save();Q.scale(B.w,B.h)
@@ -144,15 +157,16 @@ function dogHead(B,C,now){
     if(V.joy>.05)for(const s of [-1,1]){Q.globalAlpha=Math.min(.42,V.joy*.5);oval(s*70*B.w+mx*.6,28,17,11,'#f28b8b');Q.globalAlpha=1}
     const m=B.mouth*(big>1?.86:1),drop=B.drop+(big>1?8:0);Q.save();Q.translate(0,drop);Q.scale(m,m) // the muzzle
     if(d.age==='senior')shape('#f1efec',[mx,2],[44+mx,8,48+mx,48],[40+mx,84,mx,86],[-40+mx,84,-48+mx,48],[-44+mx,8,mx,2])
-    const open=Math.max(bark,V.joy>.3&&!(V.doze>.6)?Math.min(1,(V.joy-.3)*2):0)
+    const open=Math.max(bark,V.bark,V.howl*.7,V.joy>.3&&!(V.doze>.6)?Math.min(1,(V.joy-.3)*2):0)
     if(open>.05){
         shape('#7c2b38',[-24+mx,57+my],[0+mx,68+my,24+mx,57+my],[24+mx,62+my+26*open,0+mx,64+my+30*open],[-24+mx,62+my+26*open,-24+mx,57+my])
-        if(!cough){const pant=quiet?0:Math.sin(now/130)*2;shape('#f2818d',[-13+mx,72+my],[0+mx,64+my,13+mx,72+my],[18+mx,80+my+24*open+pant,0+mx,84+my+24*open+pant],[-18+mx,80+my+24*open+pant,-13+mx,72+my]);line(2,'#d9616f',[mx,74+my],[mx,82+my+14*open])}
+        if(!cough&&V.bark+V.howl<.1){const pant=quiet?0:Math.sin(now/130)*2;shape('#f2818d',[-13+mx,72+my],[0+mx,64+my,13+mx,72+my],[18+mx,80+my+24*open+pant,0+mx,84+my+24*open+pant],[-18+mx,80+my+24*open+pant,-13+mx,72+my]);line(2,'#d9616f',[mx,74+my],[mx,82+my+14*open])}
     }
     const wrinkle=V.boop*4
     line(4,C.ink,[mx,36+my],[mx,54+my]);line(4,C.ink,[-28+mx,54+my-V.joy*4],[-14+mx,68+my,mx,54+my],[14+mx,68+my,28+mx,54+my-V.joy*4])
     for(const s of [-1,1])for(const [x,y] of [[34,40],[44,50],[32,52]])oval(s*x+mx,y+my,1.9,1.9,C.dots)
     shape(C.ink,[-21+mx,14+my-wrinkle],[mx,3+my-wrinkle,21+mx,14+my-wrinkle],[24+mx,28+my,mx,39+my],[-24+mx,28+my,-21+mx,14+my-wrinkle]);oval(-7+mx,15+my-wrinkle,7,3.6,'#ffffff77',-.2)
+    if(V.drip){const c=V.drip==='thick'?'#b9c15a':'#a9dcf2',long=V.drip==='thick'?17:11;for(const s of [-10,10]){shape(c,[s+mx-3,33+my],[s+mx-7,40+my+long,s+mx,43+my+long],[s+mx+7,40+my+long,s+mx+3,33+my]);oval(s+mx-1.5,37+my+long*.8,1.8,2.6,'#ffffffbb')}}
     if(cough)for(let i=0;i<3;i++){Q.globalAlpha=bark;line(4,'#fff',[60+i*17+mx,66+i*11],[72+i*17+mx,72+i*9,70+i*19+mx,84+i*9]);Q.globalAlpha=1}
     Q.restore();V.at={nose:[mx*m,(22+my)*m+drop]}
 }
@@ -165,9 +179,26 @@ function person(d,x,y,talk,now){ // the owner
     line(2.6,'#2b2430aa',[-19,-119],[-14,-122,-9,-119]);line(2.6,'#2b2430aa',[9,-119],[14,-122,19,-119]);oval(0,-98,3,4,'#00000022')
     talk&&!quiet?oval(0,-86,7,2+Math.abs(Math.sin(now/90))*5,'#8c3340'):line(3,'#8c3340',[-9,-88],[0,-80,9,-88]);for(const s of [-24,24])oval(s,-94,6,4,'#e8787855');Q.restore()
 }
-function glove(x,y,turn){ // the vet's hand with the swab. (x,y) is the cotton tip
-    Q.save();Q.translate(x,y);Q.rotate(turn);line(6,'#f4f1ea',[0,8],[0,118]);line(1.5,'#cfc8bb',[2.5,16],[2.5,110]);oval(0,0,7.5,13,'#fff');oval(-2,-3,3,6,'#eef3f8')
-    slab(-20,96,46,72,20,'#6fb7dd');slab(-24,86,18,42,9,'#86c8ea');slab(2,84,16,44,8,'#86c8ea');slab(16,92,15,40,7,'#79bfe4');slab(-22,152,52,60,8,'#fff');Q.restore()
+function bone(x,y,s=1){Q.save();Q.translate(x,y);Q.rotate(-.35);Q.scale(s,s);for(const a of [-15,15])for(const b of [-6,6])oval(a,b,8,8,'#d99a52');slab(-15,-6,30,12,4,'#d99a52');line(2,'#f3c888',[-10,-2],[10,-2]);Q.restore()}
+function glove(W,turn,now){ // the vet's hand with a tool. The tip of the tool is at (W.x,W.y)
+    const k=W.kind,u=Math.min(1,W.hold/TOOLS[k].time);Q.save();Q.translate(W.x,W.y);let g=0 // g: how far down the hand holds it
+    if(k==='light'&&!W.free){Q.globalAlpha=.45;oval(0,0,46,46,'#fff3a8');Q.globalAlpha=1}
+    if(k==='scope'){line(8,'#3d4663',[8,14],[50,40,40,110],[30,170,90,230]);oval(0,0,21,21,'#8b95a8');oval(0,0,16,16,'#dfe5ec');oval(-4,-5,6,5,'#fff');g=-72}
+    Q.rotate(turn)
+    if(k==='swab'){line(6,'#f4f1ea',[0,8],[0,118]);line(1.5,'#cfc8bb',[2.5,16],[2.5,110]);oval(0,0,7.5,13,'#fff');oval(-2,-3,3,6,'#eef3f8')}
+    if(k==='light'){slab(-9,22,18,100,7,'#454f70');slab(-12,14,24,24,6,'#5d6890');slab(-10,10,20,7,3,'#fff3a8')}
+    if(k==='thermo'){shape('#eef3f8',[-5,0],[5,0],[12,34],[-12,34]);slab(-19,30,38,96,14,'#fff');slab(-13,42,26,26,5,'#bfe6d2');oval(0,80,7,7,'#f08a5d')}
+    if(k==='needle'){line(2.4,'#9aa6b8',[0,0],[0,26]);slab(-11,26,22,66,5,'#e8f3fa');slab(-8,30+54*u,16,58-54*u,3,'#8fd0b0');for(const y of [42,54,66,78])line(1.5,'#7d8aa0',[3,y],[9,y]);slab(-17,90,34,6,3,'#c7d3df');line(6,'#c7d3df',[0,94],[0,122-22*u]);slab(-12,118-22*u,24,7,3,'#8b95a8');g=-8}
+    if(k==='treat'){bone(0,0,1.25);g=-78}
+    slab(-20,96+g,46,72,20,'#6fb7dd');slab(-24,86+g,18,42,9,'#86c8ea');slab(2,84+g,16,44,8,'#86c8ea');slab(16,92+g,15,40,7,'#79bfe4');slab(-22,152+g,52,60,8,'#fff');Q.restore()
+}
+function reading(W,now){ // what the tool shows, once Mesa has answered
+    const e=W.result,t=(now-W.shown)/1000
+    if(W.kind==='thermo'){const u=Math.min(1,t/.9),x=clamp(W.x,62,338),y=Math.max(150,W.y-58);slab(x-54,y-22,108,44,14,'#232c4a');Q.fillStyle=u<1?'#fff':e.hot?'#ffb09a':'#a8f0c4';Q.font='700 23px sans-serif';Q.textAlign='center';Q.fillText((e.from+(e.value-e.from)*u).toFixed(1)+' '+e.unit,x,y+8);Q.textAlign='start'}
+    if(W.kind==='scope'){ // the breath as a line: smooth, or with sharp little pops
+        slab(10,126,150,62,12,'#232c4a');Q.beginPath();for(let x=0;x<=134;x+=2){const p=x/21-t*4.8,q=e.rough&&Math.abs(Math.sin(p))>.6?Math.sin(x*2.7+Math.floor(t*12))*13:0;Q.lineTo(18+x,157-Math.sin(p)*15-q)}
+        Q.lineWidth=3;Q.strokeStyle=e.rough?'#ffb09a':'#a8f0c4';Q.lineJoin='round';Q.stroke()
+    }
 }
 const heart=(x,y,s,c)=>{Q.save();Q.translate(x,y);Q.scale(s,s);shape(c,[0,6],[-13,-5,-8,-12],[-3,-15,0,-8],[3,-15,8,-12],[13,-5,0,6]);Q.restore()}
 
@@ -175,53 +206,73 @@ const heart=(x,y,s,c)=>{Q.save();Q.translate(x,y);Q.scale(s,s);shape(c,[0,6],[-1
 function drawVisit(now){
     const w=scene.clientWidth,h=scene.clientHeight;if(!V||!w||!h)return
     const D=Math.min(2.5,devicePixelRatio||1);if(scene.width!==Math.round(w*D)||scene.height!==Math.round(h*D)){scene.width=Math.round(w*D);scene.height=Math.round(h*D)}
-    const k=w/400,H=h/k,tray=document.getElementById('tray').offsetHeight/k,T=H-tray-34,z=clamp((T-52)/305,.45,1.12) // T: the table edge. z: the size of the dog
-    const dt=Math.min(.05,(now-V.last)/1000),d=V.dog;V.last=now;V.k=k
+    const k=w/400,H=h/k,room=document.getElementById('tray').offsetHeight/k,dt=Math.min(.05,(now-V.last)/1000),d=V.dog;V.last=now;V.k=k
+    V.tray=quiet||!V.tray?room:ease(V.tray,room,dt,8);document.getElementById('mood').style.bottom=room*k+3+'px' // the words lie on the table, not on the dog
+    const T=H-V.tray-48,z=clamp((T-52)/305,.45,1.12) // T: the table edge. z: the size of the dog
     // Feelings
     const petting=V.finger&&V.rub>0,asleep=V.home>.5&&!petting&&V.joy<.25
     V.rub=Math.max(0,V.rub-dt);V.home=clamp(V.home+(d.until!==null?1:-1)*dt*(quiet?99:1.1),0,1)
-    V.joy=ease(V.joy,petting?1:V.warm>.5?.12:0,dt,petting?2.2:.7);V.owner=ease(V.owner,V.ownerOn?1:0,dt,quiet?99:5)
+    V.joy=ease(V.joy,petting?1:V.warm>.5?.12:0,dt,petting?2.2:.7);V.owner=ease(V.owner,V.ownerOn||V.sign==='hides'?1:0,dt,quiet?99:5)
     V.shy=ease(V.shy,V.warm>=.5?0:1-V.warm*1.5,dt,3);V.boop=Math.max(0,V.boop-dt*1.6)
     if(now>V.blinkAt){V.blink=1;if(now>V.blinkAt+110){V.blink=0;V.blinkAt=now+(Math.random()<.2?220:1800+Math.random()*3000)}}
     if(quiet)V.blink=0
-    if(ill(d)&&!V.swab&&now>V.coughAt&&!quiet){V.cough=1;V.coughAt=now+6500+Math.random()*3500}
+    if(ill(d)&&!V.hand&&!V.sign&&now>V.coughAt&&!quiet){V.cough=1;V.coughAt=now+6500+Math.random()*3500}
     V.cough=Math.max(0,V.cough-dt*1.15);V.doze=ease(V.doze||0,asleep?1:ill(d)?.24:0,dt,2)
     if(now>V.gazeAt){V.gazeAt=now+1400+Math.random()*2600;V.look=[Math.random()*1.6-.8,Math.random()*.9-.4];V.tiltTo=Math.random()<.4?(Math.random()<.5?-1:1)*.13:0}
-    const scale=z*(1-V.home*.04),sleepy=Math.round(V.home)*78*z,bob=quiet?0:Math.sin(now/780)*1.6,hide=V.shy*(1-V.home)*122*z // a shy dog hides behind the table, not in its bed
-    const hx=200-V.owner*46,hy=T-188*scale+sleepy+hide+bob+(V.cough>0?Math.abs(Math.sin(V.cough*9.4))*12:0)
-    const to=V.swab?[(V.swab.x-hx)/120,(V.swab.y-hy)/140]:V.finger?[(V.finger[0]-hx)/110,(V.finger[1]-hy)/120]:V.ownerOn?[.9,-.1]:quiet?[0,0]:V.look
+    // act: what the dog does now. A sign from the exam, or its hello
+    const act=quiet?null:V.sign||(now<V.greet&&!V.hand&&!petting?GREET[d.breed]:null),pulse=act==='barks'?Math.max(0,Math.sin(now/130))*(now%1500<820?1:0):0
+    V.bark=pulse;V.howl=ease(V.howl||0,act==='howls'&&now%2600<1900?1:0,dt,5);V.up=ease(V.up,V.hand&&TOOLS[V.hand.kind].up?1:0,dt,6);V.low=ease(V.low||0,act==='low'?1:act==='still'?.5:0,dt,5);V.away=ease(V.away||0,act==='reserved'?1:0,dt,3);V.behind=ease(V.behind||0,V.sign==='hides'?1:0,dt,4)
+    if(act==='still')V.doze=ease(V.doze,.6,dt,8)
+    if(act==='joy')V.joy=ease(V.joy,.8,dt,5)
+    if(act==='tilt')V.tiltTo=.2
+    if(act&&now>(V.bitAt||0)&&['sheds','howls','barks'].includes(act)){V.bitAt=now+(act==='sheds'?170:act==='howls'?520:750);V.bits.push(act==='sheds'?{x:120+Math.random()*160,y:T-Math.random()*130*z,t:0,kind:'fur'}:{x:290,y:T-190*z,t:0,kind:act==='howls'?'♪':'!'})}
+    const scale=z*(1-V.home*.04)*(1-V.away*.12),sleepy=Math.round(V.home)*78*z*(1-V.up)+V.low*58*z+V.behind*34*z,bob=quiet?0:Math.sin(now/780)*1.6,hide=V.shy*(1-V.home)*(1-V.up)*122*z // a shy dog hides behind the table, not in its bed
+    const hx=200-V.owner*46*(1-V.behind)+V.behind*56-V.away*44+(act==='wiggle'?Math.sin(now/75)*9:0),hy=T-188*scale+sleepy+hide+bob-V.howl*16*z-V.bark*9*z+(act==='still'?16*z:0)+(V.cough>0?Math.abs(Math.sin(V.cough*9.4))*12:0)
+    const to=V.hand&&!V.hand.used?[(V.hand.x-hx)/120,(V.hand.y-hy)/140]:act==='reserved'||act==='no_treat'?[-1,-.5]:act==='still'?[0,1]:act==='howls'?[.2,-1]:V.behind>.5?[-.5,.2]:V.finger?[(V.finger[0]-hx)/110,(V.finger[1]-hy)/120]:V.ownerOn?[.9,-.1]:quiet?[0,0]:V.look
     V.gaze=V.gaze.map((v,i)=>ease(v,clamp(to[i],-1,1),dt,7))
     V.lean=ease(V.lean,petting?clamp((V.finger[0]-hx)/110,-1,1):0,dt,5);V.tilt=ease(V.tilt,quiet?0:V.ownerOn?.12:V.tiltTo,dt,4)
-    V.ears=ease(V.ears||0,petting?.34:V.shy>.4?.42:ill(d)?.24:-.04,dt,6)
-    V.wag=ease(V.wag,V.home>.5?petting?.5:0:petting?1:V.warm>.5?ill(d)?.18:.4:0,dt,3);V.tail=quiet?0:Math.sin(now/(115+60*(1-V.wag)))*.42*V.wag+(V.shy>.4?.5:0)
+    V.ears=ease(V.ears||0,petting?.34:V.shy>.4||act==='reserved'||V.behind>.5?.42:ill(d)?.24:-.04,dt,6)
+    V.wag=ease(V.wag,V.sign&&V.sign!=='sheds'&&V.sign!=='low'?0:act==='joy'||act==='wiggle'?1:V.home>.5?petting?.5:0:petting?1:V.warm>.5?ill(d)?.18:.4:0,dt,3);V.tail=quiet?0:Math.sin(now/(115+60*(1-V.wag)))*.42*V.wag+(V.shy>.4?.5:0)
     const B=CLOSE[d.breed],young=d.age==='puppy'?.84:1,coat=LOOK[d.breed].coats[Math.floor(d.id/6)%3],C={coat:coat[0],light:coat[1],dark:mix(coat[0],'#1c1420',.36),lit:mix(coat[0],'#ffffff',.14),tan:mix(coat[0],'#e8b070',.55),ear:mix(coat[0],'#f0a8a0',.55),crease:'#dcd6e2',ink:'#26202b',shadow:mix(coat[0],'#3a2018',.2),edge:mix(coat[0],'#5b4a66',.2),dots:mix(coat[1],'#6b5a55',.4),scarf:SCARF[scarf(d)]}
     // Picture
     Q.setTransform(D*k,0,0,D*k,0,0);const inBed=V.home>.5
     inBed?homeRoom(H,T):clinicRoom(H,T)
-    if(V.owner>.02)person(d,400+90-V.owner*150,T-52,now<V.talk,now)
+    const owner=()=>{if(V.owner>.02)person(d,400+90-V.owner*150,T-52,now<V.talk,now)}
+    if(V.behind<.02)owner()
     if(inBed)bedBack(T)
     Q.save();Q.beginPath();Q.rect(-50,-50,500,(inBed?T+30:T+2)+50);Q.clip()
     Q.save();Q.translate(hx,T+hide+sleepy);Q.scale(scale,scale);Q.scale(young,1);dogBody(B,C,now);neckerchief(C);Q.restore()
-    Q.save();Q.translate(hx+V.lean*12,hy+V.joy*4);Q.rotate((V.tilt*(1-V.shy)+V.lean*.13+(inBed&&asleep?.1:0)));Q.scale(scale,scale);dogHead(B,C,now);Q.restore();Q.restore()
+    Q.save();Q.translate(hx+V.lean*12,hy+V.joy*4);Q.rotate((V.tilt*(1-V.shy)-V.howl*.16-(act==='no_treat'?.12:0)+V.lean*.13+(inBed&&asleep?.1:0)));Q.scale(scale,scale);dogHead(B,C,now);Q.restore();if(V.behind>=.02)owner();Q.restore()
     if(inBed)bedFront(T,H);else table(T,H)
     const px_=inBed?64:56,py=inBed?T+4:T+2;for(const s of [-1,1]){Q.save();Q.translate(hx+s*px_*z*young,py);Q.scale(z*.92*young,z*.92*young);paw(0,0,B.mask==='soft'?coat[0]:C.light,B.mask==='soft'?C.edge:C.crease);Q.restore()}
+    if(act==='no_treat')bone(hx+6,T-4,1.2)
     V.nosePoint=[hx+V.lean*12+V.at.nose[0]*scale,hy+V.joy*4+V.at.nose[1]*scale];V.headPoint=[hx,hy,z]
-    // Swab
-    const W=V.swab
+    const low=T+hide+sleepy,side=(x,y)=>[[hx-x*scale,y],[hx+x*scale,y]]
+    V.points={nose:[V.nosePoint],mouth:[[V.nosePoint[0],V.nosePoint[1]+38*scale]],chest:[[hx,low-26*scale]],ear:side(62*B.w+12,hy-46*scale),shoulder:side(96*B.body*young,low-58*scale),head:[[hx,hy-66*scale]],chin:[[hx,hy+82*scale]]}
+    // The tool in the hand
+    const W=V.hand
     if(W){
+        const K=TOOLS[W.kind],all=V.points[K.at],R=30*z
         if(W.free){const u=quiet?0:Math.sin(now/420)*5;W.x=306;W.y=T-150*z+u} // waits beside the dog
-        if(W.kept){W.x=V.nosePoint[0]+W.kept[0];W.y=V.nosePoint[1]+W.kept[1]} // after a tap it stays on the nose, also when the dog moves
-        const near=Math.hypot(W.x-V.nosePoint[0],W.y-V.nosePoint[1])<42*z
-        if(W.free||!near)W.hold=0;else W.hold+=dt
-        const turn=-.5;if(near){const u=quiet?0:Math.sin(now/60)*3;glove(W.x+u,W.y,turn)}else glove(W.x,W.y,turn)
-        if(!near){Q.setLineDash([6,8]);Q.beginPath();Q.ellipse(...V.nosePoint,30*z,30*z,0,0,7);Q.lineWidth=4;Q.strokeStyle='#ff9d00';Q.lineDashOffset=-now/40;Q.stroke();Q.setLineDash([])}
-        else{Q.beginPath();Q.arc(...V.nosePoint,30*z,-1.57,-1.57+6.28*Math.min(1,W.hold/.6));Q.lineWidth=6;Q.strokeStyle='#2fa866';Q.stroke()}
-        if(W.hold>.6){V.swab=null;V.boop=1;V.finger=null;W.done()}
+        const at=W.on?all[W.on-1]:all.reduce((a,b)=>Math.hypot(W.x-b[0],W.y-b[1])<Math.hypot(W.x-a[0],W.y-a[1])?b:a)
+        if(W.kept){W.x=at[0]+W.kept[0];W.y=at[1]+W.kept[1]} // after a tap it stays there, also when the dog moves
+        const near=!W.free&&Math.hypot(W.x-at[0],W.y-at[1])<42*z
+        if(!near)W.hold=0;else if(!W.used)W.hold+=dt
+        const u=near&&!W.used&&!quiet?Math.sin(now/60)*(W.kind==='swab'?3:1):0;W.x+=u;glove(W,W.kind==='needle'||W.kind==='thermo'?(at[0]<hx?.6:-.6):W.kind==='treat'?-.3:-.5,now);W.x-=u
+        if(!near){Q.setLineDash([6,8]);for(const p of all){Q.beginPath();Q.ellipse(...p,R,R,0,0,7);Q.lineWidth=4;Q.strokeStyle='#ff9d00';Q.lineDashOffset=-now/40;Q.stroke()}Q.setLineDash([])}
+        else if(!W.used){Q.beginPath();Q.arc(...at,R,-1.57,-1.57+6.28*Math.min(1,W.hold/K.time));Q.lineWidth=6;Q.strokeStyle='#2fa866';Q.stroke()}
+        if(W.hold>K.time&&!W.used){
+            V.finger=null;if(W.kind==='swab')V.boop=1
+            if(K.at==='nose'&&W.kind==='light'||W.kind==='scope'||W.kind==='thermo'){W.used=true;W.on=all.indexOf(at)+1;W.kept=[W.x-at[0],W.y-at[1]]}else V.hand=null
+            W.done(W)
+        }
+        if(W.result)reading(W,now)
+        if(W.until&&now>W.until)V.hand=null
     }
     // Hearts, sleep and stars
     if(petting&&V.warm>.5&&V.stroke>90){V.stroke=0;V.bits.push({x:V.finger[0]+Math.random()*40-20,y:V.finger[1]-34,t:0,kind:'heart'})}
     if(inBed&&asleep&&!quiet&&now>(V.zAt||0)){V.zAt=now+1500;V.bits.push({x:hx+70*z,y:hy-60*z,t:0,kind:'z'})}
-    V.bits=V.bits.filter(b=>(b.t+=dt)<1.7);for(const b of V.bits){Q.globalAlpha=Math.min(1,(1.7-b.t)*1.4);const x=b.x+Math.sin(b.t*4)*7,y=b.y-b.t*46;if(b.kind==='heart')heart(x,y,1.1+b.t*.3,'#ef5a78');else{Q.fillStyle='#6a55ab';Q.font=`700 ${16+b.t*9}px sans-serif`;Q.fillText('z',x,y)}Q.globalAlpha=1}
+    V.bits=V.bits.filter(b=>(b.t+=dt)<1.7);for(const b of V.bits){Q.globalAlpha=Math.min(1,(1.7-b.t)*1.4);const x=b.x+Math.sin(b.t*4)*7,y=b.y-b.t*46;if(b.kind==='heart')heart(x,y,1.1+b.t*.3,'#ef5a78');else if(b.kind==='fur'){line(3,C.edge,[x-9,y],[x,y-9,x+9,y]);line(3,C.coat,[x-7,y+3],[x,y-5,x+7,y+3])}else{Q.fillStyle='#6a55ab';Q.font=`700 ${(b.kind==='z'?16:30)+b.t*9}px sans-serif`;Q.fillText(b.kind,x,y)}Q.globalAlpha=1}
     const fade=Math.sin(Math.PI*V.home);if(fade>.01&&V.home<1&&V.home>0){Q.globalAlpha=Math.min(1,fade*1.25);slab(0,0,400,H,0,'#fff8ec');Q.globalAlpha=1}
 }
 
@@ -231,21 +282,28 @@ const onDog=p=>{const [x,y,z]=V.headPoint;return Math.abs(p[0]-x)<128*z&&p[1]>y-
 scene.onpointerdown=e=>{
     if(!V?.headPoint)return
     const p=spot(e);scene.setPointerCapture?.(e.pointerId)
-    if(V.swab){V.swab.free=false;V.swab.kept=null;moveSwab(p);return}
+    if(V.hand){if(!V.hand.used){V.hand.free=false;V.hand.kept=null;V.hand.on=0;moveTool(p)}return}
     V.finger=p;V.down=p
     if(Math.hypot(p[0]-V.nosePoint[0],p[1]-V.nosePoint[1])<26*V.headPoint[2]&&V.shy<.3)V.boop=1
     if(onDog(p))stroke(12)
 }
-const moveSwab=p=>{V.swab.x=p[0];V.swab.y=p[1]-(p[1]-V.nosePoint[1]>0?26*V.headPoint[2]:0)} // the tip stays above the finger, and a tap inside the ring still counts
+const moveTool=p=>{const W=V.hand,at=V.points[TOOLS[W.kind].at];W.x=p[0];W.y=p[1]-(p[1]-at[0][1]>0?26*V.headPoint[2]:0)} // the tip stays above the finger, and a tap inside the ring still counts
 scene.onpointermove=e=>{
     if(!V?.headPoint)return
     const p=spot(e)
-    if(V.swab){if(!V.swab.free)moveSwab(p);return}
+    if(V.hand){if(!V.hand.free&&!V.hand.used)moveTool(p);return}
     if(!V.finger)return
     const far=Math.hypot(p[0]-V.finger[0],p[1]-V.finger[1]);V.finger=p;if(onDog(p))stroke(far)
 }
-scene.onpointerup=scene.onpointercancel=()=>{if(!V)return;V.finger=null;const W=V.swab;if(W&&!W.free){const at=[W.x-V.nosePoint[0],W.y-V.nosePoint[1]];if(Math.hypot(...at)<42*V.headPoint[2])W.kept=at;else W.free=true}}
+scene.onpointerup=scene.onpointercancel=()=>{if(!V)return;V.finger=null;const W=V.hand
+    if(W&&!W.free&&!W.used){
+        const all=V.points[TOOLS[W.kind].at],n=all.findIndex(p=>Math.hypot(W.x-p[0],W.y-p[1])<42*V.headPoint[2])
+        if(n<0)W.free=true;else{W.on=n+1;W.kept=[W.x-all[n][0],W.y-all[n][1]]}
+    }
+}
 function stroke(far){
-    const before=V.warm;V.rub=.7;V.stroke+=far;V.warm=Math.min(1,V.warm+far/900);friends.set(V.id,V.warm)
+    const before=V.warm,best=V.points[FAVOR[V.dog.breed]].some(p=>Math.hypot(V.finger[0]-p[0],V.finger[1]-p[1])<46*V.headPoint[2])
+    if(best&&before>=.5){far*=2;V.fav+=far;if(V.fav>240&&!V.knows){V.knows=true;visitMood()}} // its favourite place
+    V.rub=.7;V.stroke+=far;V.warm=Math.min(1,V.warm+far/900);friends.set(V.id,V.warm)
     if(before<.5&&V.warm>=.5){for(let i=0;i<5;i++)V.bits.push({x:V.headPoint[0]-70+i*35,y:V.headPoint[1]-60-Math.random()*40,t:-i*.12,kind:'heart'});visitMood()}
 }

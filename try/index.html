@@ -89,6 +89,7 @@ ul{margin:8px 0 0;padding:0;list-style:none}li{padding:4px 0}
 li+li{border-top:1px solid #eeecf6}
 .link{border:0;padding:0;background:none;color:var(--violet);text-decoration:underline}
 .swap{float:right;font-size:14px;padding:4px 12px}
+.signq{background:#f3f0fb;border-radius:10px;padding:8px 12px;margin-top:8px}.signq .seg{margin-top:6px}
 .close{float:right;border:0;font-size:20px;line-height:1;padding:4px 8px}
 dialog{border:0;border-radius:16px;padding:26px 30px;color:var(--ink);width:min(660px,94vw);max-height:92vh;overflow:auto}
 dialog::backdrop{background:#232c4a99}
@@ -135,14 +136,16 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
     #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     #leave{position:absolute;left:8px;top:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a33}
     #who{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:58%}#who b{font:20px var(--title);background:#ffffffe6;border-radius:12px;padding:5px 14px}#who .tag{box-shadow:0 1px 5px #232c4a22}
-    #tray{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 4px 8px}
-    #tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:2px 1px;border-radius:14px;font-size:13px;line-height:1.15;color:#fff;font-weight:600;text-shadow:0 1px 3px #1d3a45}#tray svg{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #1f4f5c55,0 4px 10px #1f4f5c44;padding:9px}#tray button:active:not(:disabled) svg{transform:translateY(3px)}#tray button:disabled{opacity:1}#tray button:disabled svg{opacity:.45}#tray .on svg{background:var(--yellow)}
-    #tray .cost{margin:0;color:#fff}#tray .loss{color:#fff;background:#b3263f;border-radius:7px;padding:1px 6px;text-shadow:none}#tray .glow{box-shadow:none;animation:none}#tray .glow svg{box-shadow:0 0 0 5px #ff9d00}.home #tray button{text-shadow:0 1px 3px #6b3f1c}
-    #mood{position:absolute;left:8px;top:60px;max-width:46%;background:#ffffffe0;border-radius:12px;padding:5px 11px;font-size:14px;line-height:1.35;font-weight:600;pointer-events:none}
-    #bubble{position:absolute;z-index:2;left:8px;right:8px;top:8px;background:#fff;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px #232c4a44;display:none}#bubble.show{display:block;animation:pop .3s ease-out}#bubble.owner:after{content:'';position:absolute;right:64px;top:100%;border:12px solid transparent;border-top-color:#fff;border-right-width:0}#visit:has(#bubble.show) #mood,#visit:has(#bubble.show) .tag,.notes #who .tag{display:none}
+    #tray{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:1px;padding:6px 3px 8px}
+    #tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:2px 1px;border-radius:14px;font-size:13px;line-height:1.15;color:#fff;font-weight:600;text-shadow:0 1px 3px #1d3a45}#tray svg{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;box-shadow:0 3px 0 #1f4f5c55,0 4px 10px #1f4f5c44;padding:9px}#tray button:active:not(:disabled) svg{transform:translateY(3px)}#tray button:disabled{opacity:1}#tray button:disabled svg{opacity:.45}#tray .on svg{background:var(--yellow)}
+    #tray .cost{margin:0;color:#fff}#tray .loss{color:#fff;background:#b3263f;border-radius:7px;padding:1px 4px;text-shadow:none}#tray .glow{box-shadow:none;animation:none}#tray .glow svg{box-shadow:0 0 0 5px #ff9d00}.home #tray button{text-shadow:0 1px 3px #6b3f1c}
+    #mood{position:absolute;left:8px;right:8px;width:fit-content;margin:auto;text-align:center;background:#ffffffe0;border-radius:12px;padding:2px 11px;font-size:14px;line-height:1.35;font-weight:600;pointer-events:none}#mood:empty{display:none}
+    #bubble{position:absolute;z-index:2;left:8px;right:8px;top:8px;background:#fff;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 4px 14px #232c4a44;display:none}#bubble.show{display:block;animation:pop .3s ease-out}#bubble.owner:after{content:'';position:absolute;right:64px;top:100%;border:12px solid transparent;border-top-color:#fff;border-right-width:0}#visit:has(#bubble.show) .tag,.notes #who .tag{display:none}
     .visiting #coach .step,.visiting #coach .quiet,.visiting #coach .main:not(.elsewhere){display:none}.visiting #coach p{grid-column:1}
-    #tray:has([data-act=test].on){pointer-events:none}#tray:has([data-act=test].on) button:not([data-act=test]){opacity:.3}#tray [data-act=test].on{pointer-events:auto} /* the hand may start over the tools */
-    #shut{display:none}.visiting.notes #shut{display:block;position:absolute;right:8px;bottom:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a44}.visiting.notes #file{display:flex!important;max-height:62%}.visiting #file .close{display:none}.visiting.notes #tray,.visiting.notes #mood,.visiting.notes #bubble,.visiting #file .acts,.visiting #file .who canvas{display:none}
+    #tray:has(.hold){pointer-events:none}#tray:has(.hold) button:not(.hold){opacity:.3}#tray .hold{pointer-events:auto} /* the hand may start over the tools */
+    #tray.ask{display:block;margin:0 8px 8px;padding:10px 12px;background:#fff;border-radius:16px;box-shadow:0 3px 14px #1f4f5c55}#tray.ask p{font-size:15px;line-height:1.4}#tray .two{display:flex;gap:6px;margin-top:8px}#tray.ask button{flex:1;display:block;min-height:44px;padding:4px 8px;font-size:15px;color:var(--ink);text-shadow:none;border:1px solid var(--line);background:#fff;border-radius:10px}#tray.ask .go{background:var(--violet);color:#fff}#tray.ask .plain{flex:none;border:0;color:var(--soft);text-decoration:underline;font-size:14px}
+    #tray.exam{grid-template-columns:repeat(4,minmax(0,1fr))}#tray .seen svg{box-shadow:0 0 0 4px #5fd394}
+    #shut{display:none}.visiting.notes #shut{display:block;position:absolute;right:8px;bottom:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a44}.visiting.notes #file{display:flex!important;max-height:62%}.visiting #file .close{display:none}.visiting.notes #tray,.visiting.notes #mood,.visiting.notes #bubble,.visiting #file .acts button:not([data-act=suspect]),.visiting #file .signq,.visiting #file .who canvas{display:none}
 }
 @media(max-width:640px) and (max-height:600px){#mapbox{min-height:94px}#file,#board,#places{max-height:64%}.panel{padding:6px 12px}#coach{padding:3px 10px}#coach p{line-height:1.35}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
@@ -157,7 +160,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=b7aa2b36"></script><script src="text.js?v=b7aa2b36"></script><script src="art.js?v=b7aa2b36"></script><script src="engine.js?v=b7aa2b36"></script><script src="visit.js?v=b7aa2b36"></script>
+<script src="check.js?v=75b5176f"></script><script src="text.js?v=75b5176f"></script><script src="art.js?v=75b5176f"></script><script src="engine.js?v=75b5176f"></script><script src="visit.js?v=75b5176f"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -190,6 +193,8 @@ async function send(action,target){ // a player's action. If it is refused, find
 const dog=i=>S.dogs[i],isPos=d=>d.tests.some(x=>x[1]),isHome=d=>d.until!==null||d.place==='ward'
 const cleared=d=>lastNeg(d)!==null&&(d.cough===null||lastNeg(d)>=d.cough) // the last test came after the cough began
 const lastNeg=d=>!isPos(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
+const testCost=d=>d.test_cost??S.cost.test,examined=d=>!!d.exam&&d.exam.day===S.day,asking=d=>examined(d)&&!!d.exam.sign&&d.exam.answer===null&&!S.over // asking: the player can still say if the dog's sign is normal
+const degrees=f=>lang==='zh'?`${((f-32)/1.8).toFixed(1)} °C`:`${f.toFixed(1)} °F`,isHot=f=>f>102.5
 function links(){ // dogs known to have met a confirmed dog, and how often
     const met={}
     const add=(who,day,other)=>{(met[who]??=new Set).add(day+'/'+other)}
@@ -203,9 +208,9 @@ function links(){ // dogs known to have met a confirmed dog, and how often
 // ---------- Words that explain themselves. In a text, {isolated|stay home} is a word to select. ----------
 const rich=x=>x.replace(/\{(\w+)\|([^}]+)\}/g,(_,k,w)=>`<button class="term" data-term="${k}">${w}</button>`)
 function explain(b){
-    const [name,plain,more,from]=t('terms')[b.dataset.term],el=$('term'),r=b.getBoundingClientRect()
+    const k=b.dataset.term,[name,plain,more,from]=k.startsWith('breed')?t('breedCards')[k[5]]:t('terms')[k],el=$('term'),r=b.getBoundingClientRect()
     ;(b.closest('dialog')||document.body).append(el)
-    el.innerHTML=`<h3>${name}</h3><p>${plain}</p>${more?`<details><summary>${t('more')}</summary><p>${more}${from?` (<a href="${SOURCES[from][0]}" target="_blank">${SOURCES[from][1]}</a>)`:''}</p></details>`:''}`
+    el.innerHTML=`<h3>${name}</h3><p>${plain}</p>${k.startsWith('breed')?`<p style="margin-top:6px">${more}</p><p class="muted" style="margin-top:6px">${t('cardEnd')}</p>`:more?`<details><summary>${t('more')}</summary><p>${more}${from?` (<a href="${SOURCES[from][0]}" target="_blank">${SOURCES[from][1]}</a>)`:''}</p></details>`:''}`
     if(!el.matches(':popover-open'))el.showPopover()
     const put=()=>{const h=el.offsetHeight;el.style.left=Math.max(10,Math.min(r.left,innerWidth-el.offsetWidth-10))+'px';el.style.top=(r.bottom+8+h<innerHeight?r.bottom+8:Math.max(10,r.top-8-h))+'px'}
     put();el.querySelector('details')?.addEventListener('toggle',put)
@@ -223,7 +228,7 @@ function lesson(){ // the next step of the guided start, or null when the player
     if(d.report&&!sawDay)return mine?['days','.days',2,n]:['open',open,2,n]
     if(loose(d)&&S.hours>=S.cost.isolate)return mine?['isolate','#file [data-act=isolate]',3,n]:['open',open,3,n]
     const near=links().filter(([o])=>loose(o)&&!o.waiting)
-    if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?[dog(chosen).cough===null?'test':'testCough','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
+    if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?S.cost.exam&&!examined(dog(chosen))&&S.hours>S.cost.exam?['exam','#file [data-act=exam]',4,dog(chosen).name]:[dog(chosen).cough===null?'test':'testCough','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
     if(S.hours>0&&Object.keys(S.rules).every(p=>S.rules[p]===S.today[p]))return ['place','#places',5]
     return ['next','#next',6]
 }
@@ -256,6 +261,8 @@ function coach(){
     let away=false // visiting: the next step is somewhere else
     const there=at=>{ // where a step is during a visit
         if(!visiting||!at)return at
+        if(V?.mode)return V.mode==='exam'?`[data-do=${['light','scope','thermo'].find(k=>!V.seen[k])||'finish'}]`:null // the tools at the bottom say what to do
+        if(at.endsWith('=suspect]'))return document.body.classList.contains('notes')?at:'#tray [data-notes]'
         if(at.startsWith('#file [data-act'))return document.body.classList.contains('notes')?'#shut':at.replace('#file','#tray')
         if(at==='.days')return document.body.classList.contains('notes')?at:'#tray [data-notes]'
         away=true;return '#coach .main'
@@ -269,10 +276,11 @@ function coach(){
         if(at!==glowAt)setTimeout(()=>e.isConnected&&e.scrollIntoView({block:tall&&host&&e.offsetHeight>$(host).clientHeight-90?'start':tall&&host?'nearest':block})) // on a phone it can be far below
         glowing=at
     }
-    const mark=(at,words,on)=>{at=there(at);if(away)words='';if(at==='#shut')words=t('visit').close;document.querySelector(at)?.classList.add('aim');$('tip').textContent=words||'';aimed=on;placeTip()}
+    const mark=(at,words,on)=>{at=there(at);if(away)words='';if(at==='#shut')words=t('visit').close;if(!at||V?.mode)return $('tip').textContent='';document.querySelector(at)?.classList.add('aim');$('tip').textContent=words||'';aimed=on;placeTip()}
     const step=hints&&lesson()
     const bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
-    if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
+    if(hints&&visiting&&V?.mode){el.innerHTML=`${bulb}<p>${t('visit').coach[V.mode]}</p>`;glow('.days')}
+    else if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
     else if(!hints)el.innerHTML=`<p class="muted">${t('hintsAreOff')}</p><button class="quiet" data-coach="on">${t('hintsOn')}</button>`
     else if(step){
         const [k,at,n,name]=step
@@ -295,15 +303,22 @@ function say(text,prize=false){
     const el=$('say');el.innerHTML=text;el.className='show'+(prize?' prize':'');clearTimeout(sayEnd)
     sayEnd=setTimeout(()=>el.classList.remove('show'),prize?6000:4500)
 }
+const examText=d=>{const e=d.exam;const F=t('findings');return `${degrees(e.temp)} · ${F[isHot(e.temp)?'fever':'noFever']} · ${F.nose[e.nose]} · ${F.chest[e.chest]}${isPos(d)?'':`${lang==='zh'?'。':'. '}<b>${F.reading[e.reading]}</b>`}`} // a confirmed dog needs no guess
+function answerText(d){ // praise at once, or explain kindly
+    const A=t('answer'),e=d.exam,ok=e.answer==='right'
+    return `<b>${ok?A.right[d.id%3]:A.wrong}</b> ${A[e.sign](d.name,d.social<1)}${ok?' '+A.trust:''}${e.since!=null?`<br>${A.since(d.name,e.since)}`:''}`
+}
 const fresh=before=>(S.badges||[]).filter(b=>!(before.badges||[]).some(o=>o[1]===b[1])&&t('badges')[b[1]])
 function react(before,action,target){
     const F=t('did'),d=typeof target==='number'?dog(target):null,lost=before.trust-S.trust,won=fresh(before)
     let text
     if(action==='ask'){const met=[...new Set(d.report.log.flatMap(x=>x[2]))].map(dog);text=F.ask(d.name,met.length,met.filter(o=>o.cough!==null||isPos(o)).length)}
     else if(action==='isolate')text=F.isolate(d.name,d.until>S.days?0:d.until,lost)
+    else if(action==='exam')text=examText(d)
+    else if(action==='usual'||action==='change')text=answerText(d)
     else if(d)text=F[action](d.name)
     else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
-    did={at:d?target:action,text,owner:action==='ask'};spent=before.hours-S.hours
+    did={at:d?target:action,text,owner:action==='ask'||!!d&&!!d.exam?.since&&action==='change'};spent=before.hours-S.hours
     if(won.length&&tall)setTimeout(()=>prize(won),300)
     if(won.length&&!tall)prize(won)
     else setTimeout(()=>{ // a phone has no room to say it twice: the map says it only when the line beside the button is out of view
@@ -375,10 +390,10 @@ function drawFile(){
     if(d.waiting)tags.push(['',t('waiting'),'test'])
     if(d.place==='ward')tags.push(['bad',t('inward'),'ward'])
     else if(d.until!==null)tags.push(['',t(d.until>S.days?'isoEndless':'iso',d.until),'isolated'])
-    tags.push(['',t(d.vax?'vax':'novax'),'vax'])
+    tags.push(['',d.shot?t('shotOn',d.shot):t(d.vax?'vax':'novax'),'vax'])
     let h=`<button class="close" data-close aria-label="×">×</button><div class="who"><canvas id="face" width="208" height="168"></canvas><div><h2>${d.name}${tags.length>1?` <span class="tag state ${tags[0][0]}">${tags[0][1]}</span>`:''}</h2><p>${t('desc',t('breeds')[d.breed],t('ages')[d.age],t('social')[d.social],t('scarves')[scarf(d)])}</p></div></div><div class="tags">${tags.map(([c,x,k])=>`<button class="tag term ${c}" data-term="${k}">${x}</button>`).join('')}</div>`
     if(d.place!=='gone'){
-        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${act(t('test'),t(pos?'testDone':'testInfo'),'test',S.cost.test,pos||d.waiting)}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div>${did&&did.at===d.id?result():''}<p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
+        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${S.cost.exam?act(t('exam'),t(examined(d)?'examDone':'examInfo'),'exam',S.cost.exam,examined(d)):''}${act(t('test'),t(pos?'testDone':'testInfo'),'test',testCost(d),pos||d.waiting)}${S.cost.vaccinate&&!d.vax?act(t('vaccinate'),t(d.shot?'shotDone':d.can_shot?'shotInfo':'shotNo'),'vaccinate',S.cost.vaccinate,!d.can_shot):''}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div>${did&&did.at===d.id?result():''}${asking(d)?`<div class="signq"><p>${t('sign')[d.exam.sign](d.name)} <b>${t('normalQ',d.name)}</b></p><div class="seg"><button data-act="usual">${t('usual')}</button><button data-act="change">${t('change')}</button><button class="tag term" data-term="breed${d.breed}">${t('about',t('breeds')[d.breed])}</button></div></div>`:''}${d.exam?`<h3 style="margin-top:10px">${t('examDay',d.exam.day)}</h3><p>${examText(d)}</p>${d.exam.sign?`<p class="muted">${t('sign')[d.exam.sign](d.name)}${d.exam.since!=null?' '+t('answer').since(d.name,d.exam.since):''}</p>`:''}`:''}<p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
     }
     if(r){
         const log=picked===null?r.log:r.log.filter(x=>x[0]===picked),count={}
@@ -412,6 +427,11 @@ function setVisit(on){
     else if(!$('say').classList.contains('prize'))$('say').classList.remove('show') // a message from the street
 }
 const ICON={
+    exam:'<path d="M12 5v11a9 9 0 0018 0V5" fill="none" stroke="#3d4663" stroke-width="4" stroke-linecap="round"/><path d="M21 25v7a8 8 0 0016 0v-5" fill="none" stroke="#3d4663" stroke-width="4"/><circle cx="37" cy="22" r="6" fill="#dfe5ec" stroke="#6fb7dd" stroke-width="3.5"/>',
+    vaccinate:'<path d="M5 41l9-9" stroke="#8b95a8" stroke-width="3" stroke-linecap="round"/><path d="M12 26L26 12l8 8-14 14z" fill="#8fd0b0" stroke="#3d7f66" stroke-width="2.5"/><path d="M30 16l7-7M32 4l10 10" stroke="#3d7f66" stroke-width="4" stroke-linecap="round"/>',
+    light:'<path d="M27 5l14 14-6 4L23 11z" fill="#5d6890"/><path d="M22 12l12 12L16 42a5 5 0 01-8 0 5 5 0 010-8z" fill="#454f70" transform="translate(0 -2)"/><circle cx="36" cy="10" r="7" fill="#ffd24a"/>',
+    thermo:'<rect x="17" y="4" width="12" height="30" rx="6" fill="#fff" stroke="#8b95a8" stroke-width="3"/><circle cx="23" cy="35" r="8" fill="#e8574a"/><path d="M23 34V16" stroke="#e8574a" stroke-width="5" stroke-linecap="round"/>',
+    done:'<path d="M9 24l10 10 19-22" fill="none" stroke="#2fa866" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
     ask:'<circle cx="17" cy="15" r="8" fill="#e8b48c"/><path d="M3 40c0-11 6-16 14-16s14 5 14 16z" fill="#5b7fc4"/><path d="M24 4h18v13H33l-6 5v-5h-3z" fill="#ffd24a"/>',
     test:'<path d="M10 38L34 10" stroke="#c9b99b" stroke-width="4" stroke-linecap="round"/><ellipse cx="36" cy="8" rx="5" ry="8" transform="rotate(40 36 8)" fill="#6fb7dd"/><rect x="24" y="24" width="12" height="20" rx="5" fill="#dff1e8" stroke="#2fa866" stroke-width="2.5"/>',
     isolate:'<path d="M4 20L23 5l19 15v22H4z" fill="#f2c9a5"/><path d="M1 22L23 4l22 18" fill="none" stroke="#c4604c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="23" cy="36" rx="14" ry="6" fill="#8d78cf"/><circle cx="19" cy="31" r="5" fill="#7a4a30"/>',
@@ -420,8 +440,13 @@ const ICON={
     notes:'<rect x="8" y="7" width="30" height="35" rx="4" fill="#c98f62"/><rect x="12" y="12" width="22" height="26" rx="2" fill="#fff"/><rect x="16" y="3" width="14" height="8" rx="3" fill="#7d8799"/><path d="M16 20h14M16 26h14M16 32h9" stroke="#8b93ab" stroke-width="2.5" stroke-linecap="round"/>'}
 function drawTray(){ // the vet's tools
     const d=dog(chosen),pos=isPos(d),kept=d.until!==null&&d.place!=='ward',T=t('visit')
-    const tool=(k,name,cost_,done,loss='')=>`<button data-act="${k}" class="${k==='test'&&V.swab||k==='suspect'&&S.suspect===d.id?'on':''}" ${done||S.over||cost_>S.hours?'disabled':''}><svg viewBox="0 0 46 46" aria-hidden="true">${ICON[k]}</svg>${name}${cost_&&!done?cost(cost_):''}${loss}</button>`
-    $('tray').innerHTML=tool('ask',t('ask'),S.cost.ask,d.report?.day===S.day)+tool('test',T.test(pos,d.waiting),S.cost.test,pos||d.waiting)+(kept?tool('release',t('release'),S.cost.release):tool('isolate',t('isolate'),S.cost.isolate,isHome(d),d.upset?`<span class="loss">${d.upset>=S.trust?t('isoEnd',d.upset):T.trust(d.upset)}</span>`:''))+tool('suspect',T.first,0)+`<button data-notes><svg viewBox="0 0 46 46" aria-hidden="true">${ICON.notes}</svg>${T.notes}</button>`
+    const icon=k=>`<svg viewBox="0 0 46 46" aria-hidden="true">${ICON[k]}</svg>`,held=V.hand&&{swab:'test',needle:'vaccinate'}[V.hand.kind],el=$('tray')
+    const tool=(k,name,cost_,done,loss='')=>`<button data-act="${k}" class="${held===k?'on hold':k==='suspect'&&S.suspect===d.id?'on':''}" ${done||S.over||cost_>S.hours?'disabled':''}>${icon(k)}${name}${cost_&&!done?`<span class="cost">${'<i></i>'.repeat(cost_)}${T.h(cost_)}</span>`:''}${loss}</button>`
+    const more=!!S.cost.exam,seen=examined(d),quiz=asking(d);el.className=V.mode==='exam'?'exam':V.mode?'ask':'';el.style.setProperty('--n',more?6:5)
+    if(V.mode==='exam')el.innerHTML=['light','scope','thermo'].map(k=>`<button data-do="${k}" class="${V.hand?.kind===k?'on':''} ${V.seen[k]?'seen':''}">${icon(k==='scope'?'exam':k)}${T.tools[k]}</button>`).join('')+`<button data-do="finish">${icon('done')}${T.finish}</button>`
+    else if(V.mode==='sign')el.innerHTML=`<p>${t('sign')[d.exam.sign](d.name)} <b>${t('normalQ',d.name)}</b></p><div class="two"><button data-act="usual">${t('usual')}</button><button data-act="change">${t('change')}</button></div><div class="two"><button class="plain" data-term="breed${d.breed}">${t('about',t('breeds')[d.breed])}</button><button class="plain" data-do="close">${t('unsure')}</button></div>`
+    else if(V.mode==='shot')el.innerHTML=`<p>${T.shotAsk(d.name)}</p><div class="two"><button class="go" data-do="needle">${T.shotGo}</button><button data-do="close">${T.shotNo}</button></div>`
+    else el.innerHTML=tool('ask',t('ask'),S.cost.ask,d.report?.day===S.day)+(more?tool('exam',T.exam(seen,quiz),seen?0:S.cost.exam,seen&&!quiz):'')+tool('test',T.test(pos,d.waiting),testCost(d),pos||d.waiting,more&&!testCost(d)&&!pos&&!d.waiting?cost(0):'')+(more?tool('vaccinate',T.shotName(d.vax||d.shot),S.cost.vaccinate,!d.can_shot):'')+(kept?tool('release',t('release'),S.cost.release):tool('isolate',t('isolate'),S.cost.isolate,isHome(d),d.upset?`<span class="loss">${d.upset>=S.trust?t('isoEnd',d.upset):T.trust(d.upset)}</span>`:''))+(more?'':tool('suspect',T.first,0))+`<button data-notes>${icon('notes')}${T.notes}</button>`
     const tag=pos?['bad',t('positive'),'confirmed']:d.waiting?['',t('waiting'),'test']:lastNeg(d)!==null?['ok',t('negative',lastNeg(d)),'negative']:null
     $('who').innerHTML=`<b>${d.name}</b>${tag?`<button class="tag term ${tag[0]}" data-term="${tag[2]}">${tag[1]}</button>`:''}${d.cough!==null?`<button class="tag term warn" data-term="cough">${T.cough}</button>`:''}`
     $('leave').textContent='‹ '+T.street;$('shut').textContent=T.close;document.body.classList.toggle('home',d.until!==null)
@@ -429,7 +454,36 @@ function drawTray(){ // the vet's tools
 }
 function visitMood(){
     if(!V)return
-    const T=t('visit'),n=V.dog.name;$('mood').textContent=V.swab?T.swab(n):V.warm<.5?T.shy(n):V.dog.until!==null?T.rest(n):T.pet(n)
+    const T=t('visit'),n=V.dog.name;$('mood').textContent=V.mode==='sign'||V.mode==='shot'?'':V.hand?V.hand.used?'':V.hand.kind==='swab'?T.swab(n):T.hold[V.hand.kind](n):V.mode==='exam'?T.examStart(n):V.knows?T.fav(n,FAVOR[V.dog.breed]):V.warm<.5?T.shy(n):V.dog.until!==null?T.rest(n):T.pet(n)
+}
+// ---------- The exam and the shot, by hand ----------
+function useTool(k){ // one part of the exam. The first one asks Mesa for the whole exam: that is when the hour is used
+    const v=V,again=v.hand?.kind===k
+    if(v.hand?.used&&!v.hand.result)return // Mesa is still answering
+    if(again){v.hand=null;return drawTray()}
+    if(k==='scope')sound()
+    holdTool(k,async W=>{
+        const before=S
+        if(!examined(dog(v.id))&&!await send('exam',v.id)){if(V===v){v.hand=null;drawTray()}return}
+        spent=before.hours-S.hours;if(V!==v)return draw()
+        const T=t('visit'),e=dog(v.id).exam,n=v.dog.name,zh=lang==='zh',hot=isHot(e.temp),C=f=>zh?(f-32)/1.8:f
+        v.seen[k]=true;W.shown=performance.now();W.until=W.shown+2600
+        W.result={rough:e.chest==='crackles',hot,from:C(97),value:C(e.temp),unit:zh?'°C':'°F'}
+        if(k==='light')v.drip=e.nose==='clean'?null:e.nose
+        if(k==='scope')listen(W.result.rough)
+        draw();visitSay(k==='light'?T.noseSay[e.nose](n):k==='scope'?T.chestSay[e.chest](n):T.tempSay(n,degrees(e.temp),hot))
+        if(v.seen.light&&v.seen.scope&&v.seen.thermo)setTimeout(()=>{if(V===v&&v.mode==='exam')finishExam()},3000)
+    })
+    $('bubble').className='';drawTray();coach()
+}
+function finishExam(){
+    const d=dog(V.id);V.hand=null;V.mode=null
+    if(examined(d)){visitSay(examText(d));if(asking(d))askNormal(d)}
+    drawTray();coach()
+}
+function askNormal(d){V.mode='sign';V.sign=d.exam.sign;V.finger=null}
+function giveTreat(){ // after the shot. Mesa needs nothing from this
+    const v=V;holdTool('treat',()=>{v.warm=1;friends.set(v.id,1);v.joy=1;v.rub=1.5;for(let i=0;i<6;i++)v.bits.push({x:v.headPoint[0]-80+i*32,y:v.headPoint[1]-50,t:-i*.1,kind:'heart'});visitSay(t('visit').yum(v.dog.name));visitMood()})
 }
 function visitSay(text,owner){const e=$('bubble');e.innerHTML=text;e.className='show'+(owner?' owner':'');clearTimeout(sayEnd);sayEnd=setTimeout(e.onclick=()=>{e.className='';if(V)callOwner(false)},owner?7000:5000)} // a tap closes it
 function openPanel(p){
@@ -710,6 +764,17 @@ c.onclick=e=>{ // a tap on empty ground keeps the open file
     if(i!==null){choose(i);toFile()}
     else if(small){const [x,y]=point(e);focus={x,y,k:Math.max(.95,view.k*2)};document.body.classList.add('known')} // zoom in first
 }
+async function work(a,who){ // send a choice about a dog to Mesa and show what it did
+    const before=S;if(!await send(a,who))return
+    const answer=a==='usual'||a==='change',v=V;showMe=false
+    if(v){v.mode=v.sign=null;if(answer&&dog(who).exam.answer==='right'){v.rub=1.2;v.joy=1;for(let i=0;i<5;i++)v.bits.push({x:v.headPoint[0]-70+i*35,y:v.headPoint[1]-60,t:-i*.12,kind:'heart'})}}
+    if(!S.over)react(before,a,who)
+    if(visiting)callOwner(did.owner&&!S.over)
+    if(v&&a==='vaccinate'&&!still)giveTreat()
+    if(v&&a==='exam'&&asking(dog(who)))askNormal(dog(who))
+    draw();if(!tall&&a==='exam')$('file').querySelector('.signq')?.scrollIntoView({block:'nearest'})
+    if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK)
+}
 document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||!S)return
     const area=b.closest('#file,#board,#places,#coach')?.id,same=Object.entries(b.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join('')
@@ -732,11 +797,24 @@ document.addEventListener('click',async e=>{
     else if('leave' in b.dataset||'close' in b.dataset&&!visiting)choose(null)
     else if('close' in b.dataset||'notes' in b.dataset){document.body.classList.toggle('notes');$('file').scrollTop=0;coach()}
     else if(b.dataset.day){const n=+b.dataset.day;picked=picked===n?null:n;sawDay=true;const at=picked!==null&&MID[dog(chosen).report.log.find(x=>x[0]===n)[1]];focus=at?{place:dog(chosen).report.log.find(x=>x[0]===n)[1]}:null;drawFile();coach();$('file').querySelector('#mates+*')?.scrollIntoView({block:'nearest'})}
+    else if(b.dataset.do){
+        const k=b.dataset.do
+        if(k==='finish')finishExam()
+        else if(k==='close'){V.mode=V.sign=null;$('bubble').className='';drawTray();coach()}
+        else if(k==='needle'){V.mode=null;holdTool('needle',()=>work('vaccinate',V.id));drawTray();coach()}
+        else useTool(k)
+    }
     else if(b.dataset.act){
-        const a=b.dataset.act,who=chosen;if(V?.swab&&a!=='test')V.swab=null
-        const work=async()=>{const before=S;if(await send(a,who)){showMe=false;if(visiting)callOwner(a==='ask');if(!S.over)react(before,a,who);draw();if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK)}}
-        if(visiting&&a==='test'&&!still){holdSwab(work);callOwner(false);$('bubble').className='';drawTray();coach()} // the player takes the sample
-        else await work()
+        const a=b.dataset.act,who=chosen,byHand=visiting&&!still,again=V?.hand&&(V.hand.kind==='swab'&&a==='test'||V.hand.kind==='needle'&&a==='vaccinate');if(V)V.hand=null
+        if(byHand&&['test','exam','vaccinate'].includes(a)||visiting&&a==='exam'&&asking(dog(who))){
+            callOwner(false);$('bubble').className=''
+            if(again); // put away
+            else if(a==='test')holdTool('swab',()=>work(a,who)) // the player takes the sample
+            else if(a==='vaccinate')V.mode='shot'
+            else if(asking(dog(who)))askNormal(dog(who))
+            else V.mode='exam'
+            drawTray();coach()
+        }else await work(a,who)
     }
     else if(b.dataset.rule){const before=S;if(await send(b.dataset.rule,b.dataset.value)){showMe=false;react(before,b.dataset.rule,b.dataset.value);draw()}}
     if(area&&!b.isConnected&&document.activeElement===document.body) // the panel was drawn again: keep the keyboard where it was

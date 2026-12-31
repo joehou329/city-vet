@@ -6,6 +6,7 @@ just like a real investigator who knows the same things.
 from collections import Counter
 
 RETEST = 3      # ASSUMED: days before a dog with a negative test is worth testing again
+SHOT_DAY = 3    # ASSUMED: the first days are for the outbreak
 LOW_TRUST = 20  # ASSUMED: time to give the owners some relief
 
 
@@ -39,8 +40,11 @@ def hint(s):
             if not d['report'] and d['place'] != 'gone':
                 return step('ask', d['id'], 'quiet')
     ready = lambda group: [d for d in group if not d['waiting']]
-    if can('test') and ready(coughing):  # before the rules: the result takes a day, and it opens the next clue
-        return step('test', ready(coughing)[0]['id'], 'coughs')
+    for d in ready(coughing):  # before the rules: the result takes a day, and it opens the next clue
+        if can('exam') and (not d['exam'] or d['exam']['day'] < s['day']) and s['hours'] >= cost['test']:
+            return step('exam', d['id'], 'coughs')  # first look, then swab
+        if s['hours'] >= d['test_cost']:
+            return step('test', d['id'], 'coughs')
     if can('clinic') and rules['clinic'] == 'open':
         return step('clinic', 'car', 'places')
     if can('daycare'):
@@ -52,6 +56,10 @@ def hint(s):
         never = lambda group: [d for d in ready(group) if not d['tests']]
         older = [d for d in ready(contacts) if d['tests'] and s['day'] - d['tests'][-1][0] >= RETEST]
         others = sorted(never(free), key=lambda d: -d['social'])
+        if not never(contacts) and s['day'] >= SHOT_DAY and not any(d['shot'] for d in dogs):  # once a game
+            for d in others:
+                if d['can_shot'] and d not in contacts:
+                    return step('vaccinate', d['id'], 'prevent')
         for group, why in ((never(contacts), 'linked'), (older, 'again'), (others, 'unchecked')):
             if group:
                 return step('test', group[0]['id'], why)
