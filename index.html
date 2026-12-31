@@ -23,7 +23,7 @@ header button:not(.term){background:none;border-color:#ffffff55;padding:3px 11px
 main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;padding:12px 20px;max-width:1720px;margin:auto}
 #mapbox{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe0e6,#e4efe0);max-width:calc((100vh - 320px)*1.935);margin:auto}
 #map{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
-#whole,#tabs{display:none}
+#whole,#tabs,#zoomtip{display:none}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font:26px var(--title);padding:12px 26px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.show{opacity:.94}
 #say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#fff;border:2px solid var(--violet);border-radius:12px;padding:7px 14px;box-shadow:0 4px 14px #232c4a33;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -124,7 +124,8 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
     #file,#board,#places{display:none;flex:0 1 auto;max-height:54%;overflow:auto;overscroll-behavior:contain}[data-panel=file] #file,[data-panel=board] #board{display:block}[data-panel=places] #places{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
     .panel{padding:10px 14px}.glow{scroll-margin:60px 0 12px}
     #tabs{flex:none;display:flex;gap:6px;padding:6px 128px 6px 8px;background:var(--card);border-top:1px solid var(--line)}#tabs button{flex:1;min-width:0;min-height:44px;padding:2px;font-size:14px}#tabs .on{background:var(--ink);color:#fff}
-    #next{position:fixed;right:8px;bottom:6px;z-index:4;width:112px;min-height:44px;padding:2px;font-size:17px}#tree svg{min-width:1040px}#error{bottom:56px}#toast{font-size:20px;padding:8px 18px;white-space:nowrap}
+    #next{position:fixed;right:8px;bottom:6px;z-index:4;width:112px;min-height:44px;padding:2px;font-size:17px}#tree svg{min-width:1040px}#error{bottom:56px}#tip{max-width:calc(100vw - 24px)}#say{top:8px;bottom:auto}
+    #zoomtip{display:block;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;border-radius:9px;background:#232c4acc;color:#fff;font-size:13px;pointer-events:none}.zoomed #zoomtip,.known #zoomtip{display:none}#toast{font-size:20px;padding:8px 18px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
 </style></head><body>
@@ -134,11 +135,11 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <div class="gauge"><button class="term" data-term="trust" data-t="trust"></button><span class="bar" id="trustbar"><i></i></span><b id="trust"></b></div>
 <button id="help" data-t="help"></button><button id="lang"></button><button id="next" data-t="next"></button></header>
 <div id="tip" role="status"></div>
-<main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><canvas id="map" width="2400" height="1240" role="img"></canvas><button id="whole"></button><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
+<main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><canvas id="map" width="2400" height="1240" role="img"></canvas><button id="whole"></button><div id="zoomtip"></div><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=5d6b7770"></script><script src="text.js?v=5d6b7770"></script><script src="art.js?v=5d6b7770"></script><script src="engine.js?v=5d6b7770"></script>
+<script src="check.js?v=b23efe5b"></script><script src="text.js?v=b23efe5b"></script><script src="art.js?v=b23efe5b"></script><script src="engine.js?v=b23efe5b"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -277,7 +278,10 @@ function react(before,action,target){
     else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
     did={at:d?target:action,text};spent=before.hours-S.hours
     if(won.length)prize(won)
-    else setTimeout(()=>{if(!tall||!document.querySelector('.did')?.offsetHeight)say(text)}) // a phone has no room to say it twice
+    else setTimeout(()=>{ // a phone has no room to say it twice: the map says it only when the line beside the button is out of view
+        const e=tall&&document.querySelector('.did'),r=e&&e.getBoundingClientRect(),q=r&&e.closest('.panel,#places').getBoundingClientRect(),o=$('tip').getBoundingClientRect()
+        if(!r||!r.height||r.top<q.top||r.bottom>q.bottom||o.height&&o.top<r.bottom&&o.bottom>r.top)say(text)
+    },tall?120:0)
 }
 const prize=won=>say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b><br>${t('badges')[k][2]}`).join('<br>'),true)
 function changes(){ // the morning report
@@ -368,10 +372,10 @@ function drawPlaces(){
 }
 // ---------- An upright phone shows one panel at a time ----------
 let panel=null,focus=null // focus: what the phone map shows: null for the whole street, a dog, a place or a point
-function openPanel(p){panel=p;document.body.dataset.panel=p||'';drawTabs()}
+function openPanel(p){const fresh=p&&p!==panel;panel=p;document.body.dataset.panel=p||'';if(fresh)$(p).scrollTop=0;drawTabs()} // a hidden panel keeps its old scroll
 const drawTabs=()=>{
     $('tabs').innerHTML=['file','places','board'].map(p=>`<button data-tab="${p}" class="${p===panel&&(p!=='file'||chosen===null)?'on':''}">${t('tabs')[p]}</button>`).join('')
-    $('whole').textContent='‹ '+t('wholeMap')
+    $('whole').textContent='‹ '+t('wholeMap');$('zoomtip').textContent=t('zoomTip')
 }
 function drawHours(){
     $('hours').innerHTML=Array.from({length:S.max_hours},(_,i)=>i).map(i=>`<i class="${i<S.hours?'on':i<S.hours+spent?'gone':''}"></i>`).join('');$('hours').title=S.hours
@@ -519,11 +523,14 @@ function camera(){
 }
 const px=()=>1/(tall?view.k||1:(c.clientWidth||MAP.w)/MAP.w)
 const edges=()=>tall?[view.x-c.clientWidth/2/view.k,view.y-c.clientHeight/2/view.k,view.x+c.clientWidth/2/view.k,view.y+c.clientHeight/2/view.k]:[0,0,MAP.w,MAP.h]
-function label(text,x,y,back='#232c4a',size=13,ink='#fff'){
+let boxes=[] // the labels on the map now
+function label(text,x,y,back='#232c4a',size=13,ink='#fff',must=true){ // must: draw it even over another label
     const u=px();X.font=`600 ${size*u}px -apple-system,"PingFang SC",sans-serif`;X.textAlign='center'
     const w=X.measureText(text).width+12*u,h=(size+7)*u,[left,high,right,low]=edges()
     if(tall&&(x<left-20*u||x>right+20*u||y<high-8*u||y>low+h))return [0,0,0,0] // its place is out of view
     x=Math.min(right-w/2-3,Math.max(left+w/2+3,x));y=Math.max(high+h+2,y)
+    if(!must&&boxes.some(([l,t,r,b])=>x-w/2<r&&x+w/2>l&&y-h<b&&y>t))return [0,0,0,0]
+    boxes.push([x-w/2,y-h,x+w/2,y])
     box(X,x-w/2,y-h,w,h,back,5*u);X.fillStyle=ink;X.fillText(text,x,y-h/2+size*.36*u)
     return [x-w/2,y-h,x+w/2,y]
 }
@@ -580,10 +587,11 @@ function frame(now){
         X.beginPath();for(const [dx,dy] of [[0,22],[-20,-4],[-8,-4],[-8,-34],[8,-34],[8,-4],[20,-4]])X.lineTo(x+dx*big,y+(22+(dy-22)*big)*v);X.closePath()
         X.fillStyle='#f08a00';X.fill();X.strokeStyle='#fff';X.lineWidth=3;X.lineJoin='round';X.stroke()
     }
+    boxes=[]
     for(const p in SIGN){
         const at=screen(...SIGN[p]),days=log.filter(x=>x[1]===p||p==='clinic'&&x[1]==='ward').map(x=>S.day-x[0]),shut=S.today[p]==='closed'
         label(t(p)+(shut?' · '+t('rules')[p].closed:''),at[0],at[1],shut?'#c9304a':TONE[p],14)
-        if(days.length)label(t('agoList',days),at[0],at[1]-23*u,'#5f4aa3',13)
+        if(days.length)label(t('agoList',days),at[0],at[1]+(tall?23:-23)*u,'#5f4aa3',13)
     }
     const rest=log.filter(x=>x[1]==='home').map(x=>S.day-x[0])
     const resting=rest.length?`${t('home')} · ${t('agoList',rest)}`:'',isIn=resting&&dog(chosen).place==='home'
@@ -592,10 +600,10 @@ function frame(now){
     if(hover!==null)names.add(hover)
     if(chosen!==null){names.delete(chosen);names.add(chosen)} // drawn last, on top
     tags=[]
-    for(const i of names){
+    for(const i of tall?[...names].reverse():names){
         const d=dog(i);if(d.place==='gone')continue
         const a=actors[i]
-        tags.push([i,...label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen||innerWidth<=900?13:12)])
+        tags.push([i,...label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen||innerWidth<=900?13:12,'#fff',!tall||i===chosen||i===aimed)])
     }
 }
 const point=e=>{const r=c.getBoundingClientRect(),u=px(),[l,top]=edges();return [l+(e.clientX-r.left)*u,top+(e.clientY-r.top)*u]}
@@ -611,18 +619,32 @@ function under(e,far){ // far: the dogs are small, so only one with a name, a si
 c.onmousemove=e=>{if(S&&!tall)hover=under(e)}
 c.onmouseleave=()=>hover=null
 const toFile=()=>{if(chosen!==null&&innerWidth<=900&&!tall)$('file').scrollIntoView({block:'nearest'})} // on small screens the file is below the map
-let drag=null // a finger that moves the zoomed phone map
-c.onpointerdown=e=>drag={x:e.clientX,y:e.clientY,far:false}
+let drag=null;const fingers=new Map // drag: a finger that moves the zoomed phone map. Two fingers zoom it.
+c.onpointerdown=e=>{fingers.set(e.pointerId,e);drag={x:e.clientX,y:e.clientY,far:fingers.size>1}}
 c.onpointermove=e=>{
-    if(!tall||!drag||!e.buttons||!drag.far&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return
-    if(view.k>whole()*1.05){focus={x:view.x-(e.clientX-drag.x)/view.k,y:view.y-(e.clientY-drag.y)/view.k,k:view.k};view.x=focus.x;view.y=focus.y}
+    if(!tall||!drag||!fingers.has(e.pointerId))return
+    const old=[...fingers.values()];fingers.set(e.pointerId,e)
+    const now=[...fingers.values()],mid=f=>({clientX:(f[0].clientX+f[1].clientX)/2,clientY:(f[0].clientY+f[1].clientY)/2}),gap=f=>Math.hypot(f[0].clientX-f[1].clientX,f[0].clientY-f[1].clientY)
+    if(now.length===2){
+        const [x,y]=point(mid(old)),k=Math.max(whole(),Math.min(2,view.k*gap(now)/Math.max(1,gap(old)))),q=mid(now),b=c.getBoundingClientRect()
+        focus={x:x-(q.clientX-b.left-b.width/2)/k,y:y-(q.clientY-b.top-b.height/2)/k,k}
+    }else{
+        if(!drag.far&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return
+        if(view.k>whole()*1.05)focus={x:view.x-(e.clientX-drag.x)/view.k,y:view.y-(e.clientY-drag.y)/view.k,k:view.k}
+    }
+    if(focus?.k)Object.assign(view,focus)
     drag={x:e.clientX,y:e.clientY,far:true}
+}
+c.onpointerup=c.onpointercancel=e=>{
+    fingers.delete(e.pointerId);const f=[...fingers.values()][0]
+    if(f)drag={x:f.clientX,y:f.clientY,far:true}
+    else if(focus?.k){if(focus.k<whole()*1.1)focus=null;else document.body.classList.add('known')}
 }
 c.onclick=e=>{ // a tap on empty ground keeps the open file
     if(!S||tall&&drag?.far)return
     const small=tall&&view.k<whole()*1.3&&view.k<.8,i=under(e,small)
     if(i!==null){choose(i);toFile()}
-    else if(small){const [x,y]=point(e);focus={x,y,k:Math.max(.95,view.k*2)}} // zoom in first
+    else if(small){const [x,y]=point(e);focus={x,y,k:Math.max(.95,view.k*2)};document.body.classList.add('known')} // zoom in first
 }
 document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||!S)return
