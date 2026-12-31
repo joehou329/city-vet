@@ -122,7 +122,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
     #mapbox{flex:1 1 0;min-height:120px;width:100%;margin:0}#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     #whole{position:absolute;left:8px;bottom:8px;min-height:44px;font-size:14px;font-weight:600;box-shadow:0 2px 8px #232c4a44}.zoomed #whole{display:block}
     #file,#board,#places{display:none;flex:0 1 auto;max-height:58%;overflow:auto;overscroll-behavior:contain}[data-panel=board] #board{display:block}
-    [data-panel=file] #file{display:flex;flex-direction:column;align-items:stretch}#file>*{flex:none}#file .close{position:absolute;right:12px;align-self:flex-end} /* a dog's file: name, buttons and result first */
+    [data-panel=file] #file{position:relative;display:flex;flex-direction:column;align-items:stretch}#file>*{flex:none}#file .close{position:absolute;right:12px;align-self:flex-end} /* a dog's file: name, buttons and result first */
     #file .who{order:-4;gap:8px;margin:0 44px 6px 0}#face{width:52px;height:42px}#file .who h2{font-size:17px}#file .who p{font-size:13px;line-height:1.3}.state{display:inline-block;font-family:-apple-system,"PingFang SC",sans-serif;font-weight:400}#file .acts{order:-3;gap:6px}#file .acts button{padding:4px 8px;font-size:14px;line-height:1.3}#file .acts .cost{line-height:18px;margin-left:2px}#file .did{order:-2}#file .tags{order:-1}
    [data-panel=places] #places{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
     .panel{padding:10px 14px}.glow{scroll-margin:60px 0 12px}
@@ -281,14 +281,18 @@ function react(before,action,target){
     else if(d)text=F[action](d.name)
     else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
     did={at:d?target:action,text};spent=before.hours-S.hours
-    if(won.length)prize(won)
+    if(won.length&&tall)setTimeout(()=>prize(won),300)
+    if(won.length&&!tall)prize(won)
     else setTimeout(()=>{ // a phone has no room to say it twice: the map says it only when the line beside the button is out of view
         const e=tall&&document.querySelector('.did'),r=e&&e.getBoundingClientRect(),q=r&&e.closest('.panel,#places').getBoundingClientRect(),o=$('tip').getBoundingClientRect()
         if(!r||!r.height||r.top<q.top||r.bottom+8 /* it is still sliding down */>q.bottom||o.height&&o.top<r.bottom&&o.bottom>r.top)say(text)
-        else $('say').classList.remove('show') // an older message
+        else if(!$('say').classList.contains('prize'))$('say').classList.remove('show') // an older message
     },tall?120:0)
 }
-const prize=won=>say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b><br>${t('badges')[k][2]}`).join('<br>'),true)
+function prize(won){
+    if(tall&&$('say').classList.contains('show')&&!$('say').classList.contains('prize'))return setTimeout(()=>prize(won),400) // let the player read the result first
+    say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b>${tall&&won.length>1?'':`<br>${t('badges')[k][2]}`}`).join('<br>'),true) // two do not fit on a short map: the clue board explains them
+}
 function changes(){ // the morning report
     const list=[],T=t('morning'),safe=S.dogs.filter(d=>isPos(d)&&isHome(d)).length
     if(was&&was.day===S.day-1){
@@ -596,7 +600,8 @@ function frame(now){
     for(const p in SIGN){
         const at=screen(...SIGN[p]),days=log.filter(x=>x[1]===p||p==='clinic'&&x[1]==='ward').map(x=>S.day-x[0]),shut=S.today[p]==='closed'
         label(t(p)+(shut?' · '+t('rules')[p].closed:''),at[0],at[1],shut?'#c9304a':TONE[p],14)
-        if(days.length)label(t('agoList',days),at[0],at[1]+(tall?23:-23)*u,'#5f4aa3',13)
+        if(days.length&&!(tall&&c.clientHeight<130))label( // a very short map leaves the days to the boxes below
+            t('agoList',days),at[0],at[1]+(tall?23:-23)*u,'#5f4aa3',13)
     }
     const rest=log.filter(x=>x[1]==='home').map(x=>S.day-x[0])
     const resting=rest.length?`${t('home')} · ${t('agoList',rest)}`:'',isIn=resting&&dog(chosen).place==='home'
