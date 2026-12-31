@@ -1,0 +1,571 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>City Vet Investigator</title>
+<style>
+:root{--ink:#232c4a;--soft:#626a86;--bg:#e9e7f3;--card:#fff;--line:#d9d6e8;--violet:#5f4aa3;--yellow:#ffd24a;--red:#c9304a;--orange:#c25e0b;--green:#23734f;--title:"Arial Rounded MT Bold","Yuanti SC","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px}
+button:hover:not(:disabled){border-color:var(--violet)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+h1,h2,h3{font-family:var(--title);margin:0;line-height:1.25}
+h1{font-size:22px}h2{font-size:19px}h3{font-size:15px}
+p{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:9px 20px;background:var(--ink);color:#fff}
+header h1{margin-right:auto}
+.gauge{display:flex;align-items:center;gap:9px}
+.pips i{display:inline-block;width:13px;height:18px;margin-right:3px;border-radius:3px;background:#ffffff2b}
+.pips i.on{background:var(--yellow)}
+.bar{width:110px;height:12px;border-radius:6px;background:#ffffff2b;overflow:hidden}
+.bar i{display:block;height:100%;background:#7fd6a8;transition:width .5s}
+.bar.low i{background:#ff8a7a}
+header button:not(.term){background:none;border-color:#ffffff55;padding:3px 11px}
+#next{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font:18px var(--title);padding:7px 20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;padding:12px 20px;max-width:1720px;margin:auto}
+#mapbox{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe0e6,#e4efe0);max-width:calc((100vh - 320px)*1.935);margin:auto}
+#map{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font:26px var(--title);padding:12px 26px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:.94}
+#say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#fff;border:2px solid var(--violet);border-radius:12px;padding:7px 14px;box-shadow:0 4px 14px #232c4a33;opacity:0;transition:opacity .25s;pointer-events:none}
+#say.show{opacity:1}#say.prize{border-color:#e0a800;background:#fff7d9}
+.changes{list-style:none;padding:0;margin:8px 0 0}.changes li{display:grid;grid-template-columns:24px 1fr;padding:6px 0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.badge{display:flex;align-items:center;gap:6px;border:1px solid #efd98a;background:#fff7d9;border-radius:9px;padding:4px 10px;font-size:14px}.badge small{display:block;color:var(--soft)}.badge.todo{background:none;border:1px dashed var(--line);color:var(--soft)}.badge.todo span{filter:grayscale(1);opacity:.5}
+.stars{font-size:26px;letter-spacing:3px;color:#e0a800;line-height:1}
+.review{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}.review>div{border-radius:12px;padding:10px 14px;background:#dff1e8}.review>div+div{background:#eeecf6}.review ul{margin:4px 0 0}.review li{border:0;padding:2px 0}
+@media(max-width:640px){.review{grid-template-columns:1fr}}
+#coach{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#fff7d9;border:1px solid #efd98a;border-radius:12px;padding:7px 12px;margin-bottom:10px;min-height:52px}
+#coach p{flex:1 1 300px;line-height:1.4}#coach .bulb{font-size:20px;line-height:1}#coach .step{font-size:12px;color:#7a5b00;font-weight:600;display:block}
+#coach button:not(.term){padding:5px 11px;font-size:14px;min-height:34px}#coach .main{background:var(--violet);border-color:var(--violet);color:#fff}#coach .quiet{border:0;background:none;color:var(--soft);text-decoration:underline;padding:5px 4px}
+#coach.off{background:none;border-color:var(--line);min-height:0;padding:3px 12px}
+.glow{animation:glow 1.3s ease-in-out infinite alternate;border-radius:10px}
+@keyframes glow{from{box-shadow:0 0 0 3px #ffb70055}to{box-shadow:0 0 0 5px #ffb700}}
+button.term{border:0;padding:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted 1.5px;text-underline-offset:3px}
+button.tag.term{padding:2px 8px;border-radius:6px;font-size:13px}button.tag.term{background:#eeecf6}button.tag.term.bad{background:#fbe3e7}button.tag.term.warn{background:#fdecd9}button.tag.term.ok{background:#dff1e8}
+#term{position:fixed;inset:auto;margin:0;width:min(330px,calc(100vw - 20px));border:2px solid var(--violet);border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink);box-shadow:0 8px 30px #232c4a44;font-size:15px}
+#term h3{margin-bottom:4px}#term details{margin-top:8px;font-size:14px;color:var(--soft)}#term summary{color:var(--violet);cursor:pointer}
+.starts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}.starts button{flex:1 1 220px;text-align:left;padding:10px 16px}.starts small{display:block;font-size:13px;opacity:.85}
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.place{background:var(--card);border-radius:12px;padding:8px 12px 10px;border-top:5px solid var(--tone)}
+.place h3{display:flex;align-items:center;gap:8px}.place h3 span:last-child{margin-left:auto}
+.place p{font-size:13px;line-height:1.4;color:var(--soft);margin:3px 0 7px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:4px 10px;font-size:14px}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff;opacity:1}
+.place .seg button{flex:1 1 0;min-width:0;line-height:1.3;padding:4px 2px}.place small{display:block;font-size:12px;color:var(--soft)}.place small.loss{color:#a01f38;white-space:normal}.seg .on small{color:#c9cee6}.place .on small.loss{color:#ffb3bf}
+.cost{font:13px/1 -apple-system,"PingFang SC",sans-serif;color:var(--soft);white-space:nowrap}
+.cost i{display:inline-block;width:8px;height:12px;border-radius:2px;background:#e0a800;margin-right:2px;vertical-align:-1px}
+.loss{color:#a01f38;font-size:13px;font-weight:600;white-space:nowrap}
+.soon{font:12px/1 -apple-system,"PingFang SC",sans-serif;background:#fdecd9;color:#93450a;border-radius:5px;padding:4px 6px}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--card);border-radius:14px;padding:14px 16px}
+@media(min-width:901px){aside{position:sticky;top:12px;height:calc(100vh - 84px);min-height:560px}.panel{overflow:auto;background:linear-gradient(#fff,#fff) bottom/100% 22px no-repeat local,linear-gradient(#fff,#cfcbe4) bottom/100% 14px no-repeat scroll,#fff}#file{flex:1 1 0}#board{flex:0 1 auto;max-height:34%}}
+.who{display:flex;gap:12px;align-items:center}
+.who canvas{width:104px;height:84px;background:#f0eef8;border-radius:10px;flex:none}
+.muted{color:var(--soft);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;border-radius:6px;padding:2px 8px;background:#eeecf6}
+.tag.bad{background:#fbe3e7;color:#a01f38}.tag.warn{background:#fdecd9;color:#93450a}.tag.ok{background:#dff1e8;color:#1b5f41}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{text-align:left;padding:6px 10px}
+.acts .cost{float:right;margin-left:6px;line-height:22px}
+.acts small{display:block;clear:both;white-space:normal;color:var(--soft)}.acts small.loss{color:#a01f38}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:6px 0 8px}
+.days button{position:relative;text-align:center;font-size:10.5px;letter-spacing:-.4px;white-space:nowrap;line-height:1.35;border:2px solid transparent;border-radius:7px;padding:4px 0;background:#eeedf2;min-height:44px}
+.days .daycare{background:#ffe08a}.days .park{background:#bfe3b4}.days .clinic,.days .ward{background:#b9dfe6}
+.days .on{border-color:var(--violet)}
+.days em{position:absolute;right:-3px;top:-6px;width:16px;height:16px;border-radius:8px;background:#d8700f;color:#fff;font:bold 12px/16px sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 9px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:7px 0}.row h3{font-size:14px;margin-right:2px}
+.chip{padding:2px 9px;font-size:14px;border-radius:14px}
+.chip.bad{border-color:var(--red);background:#fbe3e7}.chip.warn{border-color:var(--orange);background:#fdecd9}.chip.ok{border-color:#8cc5aa}
+.chip.home{border-style:dashed}
+ul{margin:8px 0 0;padding:0;list-style:none}li{padding:4px 0}
+li+li{border-top:1px solid #eeecf6}
+.link{border:0;padding:0;background:none;color:var(--violet);text-decoration:underline}
+.swap{float:right;font-size:14px;padding:4px 12px}
+.close{float:right;border:0;font-size:20px;line-height:1;padding:4px 8px}
+dialog{border:0;border-radius:16px;padding:26px 30px;color:var(--ink);width:min(660px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#232c4a99}
+dialog h2{font-size:26px;margin-bottom:10px}
+dialog p,dialog ol,dialog .src{margin:0 0 12px}
+dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src li{border:0;padding:3px 0}
+#end{width:min(1020px,96vw)}
+.go{background:var(--violet);border-color:var(--violet);color:#fff;font-size:17px;padding:9px 20px}
+.compare{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;margin:14px 0}
+.compare i{display:block;height:20px;border-radius:4px;background:#a9a6bd;min-width:3px}.compare i.you{background:var(--violet)}
+#tree{width:100%;overflow-x:auto;margin:6px 0 14px}
+#tree svg{display:block;min-width:760px;width:100%}
+#error{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;padding:10px;z-index:9}
+@media(max-width:1200px){header{gap:8px 14px;padding:8px 12px}header h1{font-size:17px}.bar{width:52px}.pips i{width:8px}#next{padding:7px 14px}main{grid-template-columns:minmax(0,1fr) 340px;gap:10px;padding:10px 12px}.place{padding:7px 9px 9px}.places{grid-template-columns:1.3fr 1fr 1fr}.days button{font-size:10px}.days b{white-space:nowrap}.place .seg{gap:4px}.place .seg button{font-size:13px}.place small{font-size:11px}}
+@media(max-width:900px){main>section{display:contents}#coach{position:sticky;top:0;z-index:3}.glow{scroll-margin:150px 0 16px}header h1{display:none}main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}#mapbox{max-width:none}}
+@media(max-width:640px){.compare{grid-template-columns:1fr max-content}.compare span{grid-column:1/-1}.places,aside{grid-template-columns:1fr}aside{display:flex;align-items:stretch}}
+@media(pointer:coarse){.chip,.seg button,header button:not(.term){min-height:40px}.close{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
+</style></head><body>
+<header><h1 data-t="title"></h1>
+<div class="gauge"><span id="day"></span></div>
+<div class="gauge"><button class="term" data-term="hours" data-t="hours"></button><span class="pips" id="hours"></span></div>
+<div class="gauge"><button class="term" data-term="trust" data-t="trust"></button><span class="bar" id="trustbar"><i></i></span><b id="trust"></b></div>
+<button id="help" data-t="help"></button><button id="lang"></button><button id="next" data-t="next"></button></header>
+<main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><canvas id="map" width="2400" height="1240" role="img"></canvas><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
+<aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
+<dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
+<script src="text.js"></script><script src="art.js"></script><script src="engine.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+let lang=localStorage.getItem('cityvet-lang')||'en'
+const t=(k,...a)=>{const v=TEXT[lang][k];return typeof v==='function'?v(...a):v}
+
+// ---------- Game state from the server ----------
+const oldId=sessionStorage.getItem('cityvet-id'),id=oldId||String(crypto.getRandomValues(new Uint32Array(3)));sessionStorage.setItem('cityvet-id',id)
+let S=null,chosen=null,hover=null,picked=null,busy=false // picked: one day of the chosen dog's log
+async function play(action,target,extra){
+    if(busy)return
+    busy=true
+    try{
+        const r=await (window.engine||fetch)('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,target,...extra})})
+        if(r.status===400)return false
+        if(!r.ok)throw 0
+        S=await r.json();$('error').hidden=true
+        return true
+    }catch(e){$('error').textContent=t('error');$('error').hidden=false;return false}
+    finally{busy=false}
+}
+async function send(action,target){ // a player's action. If it is refused, find out whether the server still has this game.
+    if(busy)return false
+    if(await play(action,target))return true
+    if($('error').hidden){
+        if(await play('look'))draw()
+        else if($('error').hidden){$('error').textContent=t('lost');$('error').hidden=false}
+    }
+    return false
+}
+const dog=i=>S.dogs[i],isPos=d=>d.tests.some(x=>x[1]),isHome=d=>d.until!==null||d.place==='ward'
+const lastNeg=d=>!isPos(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
+function links(){ // dogs known to have met a confirmed dog, and how often
+    const met={}
+    const add=(who,day,other)=>{(met[who]??=new Set).add(day+'/'+other)}
+    for(const d of S.dogs)if(d.report)for(const [day,,c] of d.report.log)for(const o of c){
+        if(isPos(d))add(o,day,d.id)
+        if(isPos(dog(o)))add(d.id,day,o)
+    }
+    return Object.entries(met).map(([k,v])=>[dog(+k),v.size]).filter(([d])=>!isPos(d)&&d.place!=='gone').sort((a,b)=>b[1]-a[1])
+}
+
+// ---------- Words that explain themselves. In a text, {isolated|stay home} is a word to select. ----------
+const rich=x=>x.replace(/\{(\w+)\|([^}]+)\}/g,(_,k,w)=>`<button class="term" data-term="${k}">${w}</button>`)
+function explain(b){
+    const [name,plain,more,from]=t('terms')[b.dataset.term],el=$('term'),r=b.getBoundingClientRect()
+    ;(b.closest('dialog')||document.body).append(el)
+    el.innerHTML=`<h3>${name}</h3><p>${plain}</p>${more?`<details><summary>${t('more')}</summary><p>${more}${from?` (<a href="${SOURCES[from][0]}" target="_blank">${SOURCES[from][1]}</a>)`:''}</p></details>`:''}`
+    if(!el.matches(':popover-open'))el.showPopover()
+    const put=()=>{const h=el.offsetHeight;el.style.left=Math.max(10,Math.min(r.left,innerWidth-el.offsetWidth-10))+'px';el.style.top=(r.bottom+8+h<innerHeight?r.bottom+8:Math.max(10,r.top-8-h))+'px'}
+    put();el.querySelector('details')?.addEventListener('toggle',put)
+}
+
+// ---------- Guide for the first day, and hints. They read only what the player can see. ----------
+let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,hintAt=-1,showMe=false,glowing=null // glowing: what the page points at now
+const loose=d=>!isHome(d)&&d.place!=='gone'
+function lesson(){ // the next step of the guided start, or null when the player is on their own
+    if(!guide||S.over)return null
+    if(S.day===2&&S.hours===S.max_hours)return ['morning','',7]
+    const d=S.dogs.find(isPos),mine=chosen===d.id,n=d.name,open=`#board [data-dog="${d.id}"]`
+    if(S.day>1)return null
+    if(!d.report&&S.hours>=S.cost.ask)return mine?['ask','#file [data-act=ask]',1,n]:['open',open,1,n]
+    if(d.report&&!sawDay)return mine?['days','.days',2,n]:['open',open,2,n]
+    if(loose(d)&&S.hours>=S.cost.isolate)return mine?['isolate','#file [data-act=isolate]',3,n]:['open',open,3,n]
+    const near=links().filter(([o])=>loose(o)&&!o.waiting)
+    if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?['test','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
+    if(S.hours>0&&Object.keys(S.rules).every(p=>S.rules[p]===S.today[p]))return ['place','#places',5]
+    return ['next','#next',6]
+}
+function clues(){ // useful questions for now, most urgent first
+    const all=[],add=(k,at,...a)=>all.push([t('hints')[k](...a),at]),pos=S.dogs.filter(isPos),l=links()
+    if(S.trust<35)add('trust','#places')
+    if(!S.hours)add('hours','#next')
+    const out=pos.filter(loose),quiet=pos.filter(d=>!d.report&&d.place!=='gone'),coughs=S.dogs.filter(d=>d.cough!==null&&!isPos(d)&&loose(d)&&!d.waiting&&lastNeg(d)===null)
+    if(out.length)add('out','#known',out[0].name)
+    if(quiet.length)add('quiet','#known',quiet[0].name)
+    if(coughs.length)add('coughs','#coughs',coughs.length)
+    if(l.some(([d])=>loose(d)&&!d.tests.length&&!d.waiting))add('linked','#linked')
+    if(pos.filter(d=>d.report).length&&Object.values(S.rules).every(r=>r==='open'))add('places','#places')
+    if(S.suspect===null&&S.day>2)add('first','#board')
+    if(l.some(([d])=>lastNeg(d)!==null))add('again','#linked')
+    add('silent','#board')
+    const h=S.hint // chosen by Mesa from what the player can see. Older states do not have it.
+    if(h){
+        const own=!(h.why==='coughs'&&h.action==='test')&&t('hints')[h.why],text=own||t('hintFor')[h.action],n=typeof h.target==='number'?h.target:null
+        const at=h.action==='next'?'#next':n===null?'#places':chosen===n?`#file [data-act=${h.action}]`:`#board [data-dog="${n}"]`
+        if(text){const said=text(own&&h.why==='coughs'?coughs.length||1:n===null?'':dog(n).name);return [[said,at],...all.filter(a=>a[0]!==said)]}
+    }
+    return all
+}
+const nextHint=()=>{hintAt=Math.min(hintAt,0);showMe=false} // after a choice, an open hint bar shows the next hint
+function coach(){
+    document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'))
+    const glowAt=glowing;glowing=null
+    const el=$('coach');el.className=hints?'':'off'
+    const glow=at=>{
+        const e=at&&document.querySelector(at);if(!e)return
+        e.classList.add('glow')
+        if(at!==glowAt)setTimeout(()=>e.isConnected&&e.scrollIntoView({block:'nearest'})) // on a phone it can be far below
+        glowing=at
+    }
+    const step=hints&&lesson(),bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
+    if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
+    else if(!hints)el.innerHTML=`<p class="muted">${t('hintsAreOff')}</p><button class="quiet" data-coach="on">${t('hintsOn')}</button>`
+    else if(step){
+        const [k,at,n,name]=step
+        el.innerHTML=`${bulb}<p>${n<7?`<span class="step">${t('stepOf',n,6)}</span>`:''}${rich(t('guide')[k](name))}</p>${k==='morning'?`<button class="main" data-coach="skip">${t('gotIt')}</button>`:`<button class="quiet" data-coach="skip">${t('skip')}</button>`}`
+        glow(at)
+    }else if(hintAt<0)el.innerHTML=`${bulb}<p>${t('stuck')}</p><button class="main" data-coach="hint">${t('getHint')}</button>${off}`
+    else{
+        const all=clues(),[text,at]=all[hintAt%all.length]
+        el.innerHTML=`${bulb}<p>${rich(text)}</p><button class="main" data-coach="show">${t('showMe')}</button>${all.length>1?`<button data-coach="hint">${t('otherHint')}</button>`:''}<button class="quiet" data-coach="close">${t('hideHint')}</button>`
+        if(showMe)glow(at)
+    }
+}
+
+// ---------- Feedback: what a choice did, from the state before and after it ----------
+let was=null,sayEnd=0 // was: the state at the end of yesterday
+function say(text,prize=false){
+    const el=$('say');el.innerHTML=text;el.className='show'+(prize?' prize':'');clearTimeout(sayEnd)
+    sayEnd=setTimeout(()=>el.classList.remove('show'),prize?6000:4500)
+}
+const fresh=before=>(S.badges||[]).filter(b=>!(before.badges||[]).some(o=>o[1]===b[1])&&t('badges')[b[1]])
+function react(before,action,target){
+    const F=t('did'),d=typeof target==='number'?dog(target):null,lost=before.trust-S.trust,won=fresh(before)
+    let text
+    if(action==='ask'){const met=[...new Set(d.report.log.flatMap(x=>x[2]))].map(dog);text=F.ask(d.name,met.length,met.filter(o=>o.cough!==null||isPos(o)).length)}
+    else if(action==='isolate')text=F.isolate(d.name,d.until,lost)
+    else if(d)text=F[action](d.name)
+    else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
+    if(won.length)prize(won);else say(text)
+}
+const prize=won=>say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b><br>${t('badges')[k][2]}`).join('<br>'),true)
+function changes(){ // the morning report
+    const list=[],T=t('morning'),safe=S.dogs.filter(d=>isPos(d)&&isHome(d)).length
+    if(was&&was.day===S.day-1){
+        const why=Object.entries(S.today).filter(([p,r])=>S.upset[p][r]).map(([p,r])=>`${t(p)}: ${t('rules')[p][r]} −${S.upset[p][r]}`),gap=S.trust-was.trust
+        list.push([gap<0?'💔':'💛',gap<0?T.down(was.trust,S.trust,why.join(', ')):gap?T.up(was.trust,S.trust):T.same(S.trust)])
+    }
+    const link=(n,text)=>`<button class="link" data-dog="${n}">${text}</button>`,today=S.events.filter(e=>e[0]===S.day),clean=today.filter(e=>e[1]==='negative')
+    for(const [,k,n] of today)if(k!=='negative')list.push([{positive:'🔎',cough:'💨',severe:'🏥',recovering:'🏠',died:'🌈',released:'🐕'}[k]||'•',link(n,t('ev')[k](dog(n).name))+(T[k]?' '+T[k]:'')])
+    if(clean.length)list.push(['✅',`${T.negative} ${clean.map(e=>link(e[2],dog(e[2]).name)).join(', ')}`])
+    if(safe)list.push(['🏠',T.safe(safe)])
+    if(S.day>2&&S.suspect===null&&!S.over)list.push(['🧭',T.guess])
+    return list
+}
+function badgeList(all){
+    const got=new Set((S.badges||[]).map(b=>b[1])),B=t('badges')
+    return `<div class="badges">${Object.keys(B).filter(k=>all||got.has(k)).map(k=>`<div class="badge ${got.has(k)?'':'todo'}"><span>${B[k][0]}</span><div>${B[k][1]}<small>${B[k][got.has(k)?2:3]}</small></div></div>`).join('')}</div>`
+}
+function review(T){ // what went well, and one thing to try next. Only after the game, from the truth Mesa sends
+    const R=t('review'),well=[],less=Math.round(T.nothing-T.new),late=T.cases.filter(c=>c.day>1&&c.where),count={}
+    if(S.over==='contained')well.push(R.chain(S.day,S.days))
+    if(less>0)well.push(R.less(less))
+    if(S.suspect===T.zero)well.push(R.zero(dog(T.zero).name))
+    const found=T.cases.filter(c=>c.found).length,asked=S.dogs.filter(d=>d.report).length
+    if(found>1)well.push(R.found(found))
+    if(!T.dead)well.push(R.alive)
+    if(!well.length||asked>2)well.push(R.asked(asked))
+    late.forEach(c=>count[c.where]=(count[c.where]||0)+1)
+    const [place,n]=Object.entries(count).sort((a,b)=>b[1]-a[1])[0]||[null,0],missed=T.cases.filter(c=>!c.signs&&!c.found).length
+    const next=S.over==='trust'?t('trustEnd'):n>2?R.place(t(place),n,late.length):missed>1?R.silent(missed):S.suspect===null?R.guess:S.level==='easy'?R.hard:R.fresh
+    return `<div class="review"><div><h3>${R.well}</h3><ul>${well.slice(0,3).map(x=>`<li>✓ ${x}</li>`).join('')}</ul></div><div><h3>${R.next}</h3><p style="margin:4px 0 0">${next}</p></div></div>`
+}
+
+// ---------- Panels ----------
+function chip(d,extra=''){
+    const c=isPos(d)?'bad':d.cough!==null?'warn':lastNeg(d)!==null?'ok':''
+    return `<button class="chip ${c} ${isHome(d)?'home':''}" data-dog="${d.id}">${d.name}${extra}</button>`
+}
+const chips=a=>a.length?`<div class="chips">${a.join('')}</div>`:`<p class="muted chips">${t('none')}</p>`
+const cost=n=>n?`<span class="cost">${'<i></i>'.repeat(n)}${t('cost',n)}</span>`:`<span class="cost">${t('free')}</span>`
+function act(name,info,action,price,off,loss){
+    const short=price>S.hours&&!off
+    return `<button data-act="${action}" ${off||S.over||short?'disabled':''}>${name} ${cost(price)}<small class="${loss&&!short?'loss':''}">${short?t('nohours'):info}</small></button>`
+}
+function drawFile(){
+    const el=$('file')
+    if(chosen===null){
+        const now=changes(),old=S.events.filter(e=>e[0]>=S.day-2&&e[0]<S.day).reverse()
+        el.innerHTML=`<h2>${S.day>1?t('changed',Math.min(S.day,S.days)):t('pick')}</h2>${now.length?`<ul class="changes">${now.map(([i,x])=>`<li><span aria-hidden="true">${i}</span><div>${x}</div></li>`).join('')}</ul>`:''}<p class="muted" style="margin-top:8px">${rich(t('pickInfo'))}</p>${old.length?`<h3 style="margin-top:12px">${t('news')}</h3><ul>${old.map(([d,k,n])=>`<li><span class="muted">${d>0?t('dayToast',d):t('before')}</span> <button class="link" data-dog="${n}">${t('ev')[k](dog(n).name)}</button></li>`).join('')}</ul>`:''}`
+        return
+    }
+    const d=dog(chosen),pos=isPos(d),neg=lastNeg(d),r=d.report,tags=[]
+    if(pos)tags.push(['bad',t('positive'),'confirmed'])
+    if(d.cough!==null)tags.push(['warn',d.cough>0?t('coughing',d.cough):t('coughEarly'),'cough'])
+    if(neg!==null)tags.push(['ok',t('negative',neg),'negative'])
+    if(d.waiting)tags.push(['',t('waiting'),'test'])
+    if(d.place==='ward')tags.push(['bad',t('inward'),'ward'])
+    else if(d.until!==null)tags.push(['',t('iso',d.until),'isolated'])
+    tags.push(['',t(d.vax?'vax':'novax'),'vax'])
+    let h=`<button class="close" data-close aria-label="×">×</button><div class="who"><canvas id="face" width="208" height="168"></canvas><div><h2>${d.name}</h2><p>${t('desc',t('breeds')[d.breed],t('ages')[d.age],t('social')[d.social],t('scarves')[scarf(d)])}</p></div></div><div class="tags">${tags.map(([c,x,k])=>`<button class="tag term ${c}" data-term="${k}">${x}</button>`).join('')}</div>`
+    if(d.place!=='gone'){
+        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${act(t('test'),t(pos?'testDone':'testInfo'),'test',S.cost.test,pos||d.waiting)}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div><p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
+    }
+    if(r){
+        const log=picked===null?r.log:r.log.filter(x=>x[0]===picked),count={}
+        log.forEach(x=>x[2].forEach(o=>count[o]=(count[o]||0)+1))
+        const mates=Object.entries(count).map(([k,n])=>[dog(+k),n]).sort((a,b)=>isPos(b[0])-isPos(a[0])||b[1]-a[1])
+        h+=`<h3 style="margin-top:10px">${t('log')} <span class="muted" style="font-weight:400">${t('asked',r.day)}</span></h3><div class="days">${r.log.map(([day,p])=>`<button class="${p} ${day===picked?'on':''}" data-day="${day}" aria-pressed="${day===picked}"><b>${t('ago',S.day-day)}</b><br>${t(p)}${day===d.cough?`<em title="${t('coughDay')}">!</em>`:''}</button>`).join('')}</div>${r.travel?`<p class="tag warn">${rich(t('travel'))}</p>`:''}<h3 id="mates" style="margin-top:8px">${picked===null?t('mates'):t('matesOn',t('ago',S.day-picked),t(log[0][1]))}</h3>${mates.length?chips(mates.map(([o,n])=>chip(o,n>1?' ×'+n:''))):`<p class="muted">${t('nomates')}</p>`}${log.some(x=>x[1]==='park')?`<p class="muted">${t('parkNote')}</p>`:''}${r.travel?'':`<p class="muted">${t('notravel')}</p>`}`
+    }else if(d.place!=='gone')h+=`<p class="muted" style="margin-top:12px">${t('askFirst')}</p>`
+    el.innerHTML=h
+    const g=$('face').getContext('2d');g.scale(2,2);drawDog(g,46,62,d,1.75,0,0,false)
+}
+let allOpen=false
+function drawBoard(){
+    const alive=S.dogs.filter(d=>d.place!=='gone'),l=links()
+    const row=(at,name,all,none=t('none'))=>`<div class="row" id="${at}"><h3>${name}</h3>${all.length?all.join(''):`<span class="muted">${none}</span>`}</div>`
+    $('board').innerHTML=`<h2>${t('board')}</h2>${row('known',t('known'),S.dogs.filter(isPos).map(d=>chip(d)))}${row('coughs',t('coughs'),alive.filter(d=>d.cough!==null&&!isPos(d)).map(d=>chip(d)))}${row('linked',t('linked'),l.map(([d,n])=>chip(d,n>1?' ×'+n:'')),t('linkedHint'))}${S.badges?.length?`<h3>${t('myBadges')}</h3>${badgeList(false)}`:''}<p class="muted">${t('legend')}</p><details ${allOpen?'open':''}><summary>${t('all')}</summary><div class="chips">${alive.map(d=>chip(d)).join('')}</div></details>`
+    $('board').querySelector('details').ontoggle=e=>allOpen=e.target.open
+}
+function drawPlaces(){
+    const tone={daycare:'#f2b92c',park:'#63ab5a',clinic:'#3f9fb0'}
+    $('places').innerHTML=Object.entries(S.rules).map(([p,now])=>{
+        const info=t('ruleInfo')[p][now],short=S.hours<S.cost[p]
+        return `<div class="place" style="--tone:${tone[p]}"><h3>${t(p)}${now!==S.today[p]?`<span class="soon">${t('soon')}</span>`:''}<span title="${t('ruleCost')}">${cost(S.cost[p])}</span></h3><p>${info}</p><div class="seg">${Object.entries(t('rules')[p]).map(([k,v])=>`<button data-rule="${p}" data-value="${k}" class="${k===now?'on':''}" aria-pressed="${k===now}" ${k===now||S.over||short?'disabled':''}>${v}<small class="${S.upset[p][k]?'loss':''}">${S.upset[p][k]?t('perDay',S.upset[p][k]):t('noLoss')}</small></button>`).join('')}</div></div>`
+    }).join('')
+}
+function draw(){
+    document.documentElement.lang=lang
+    document.title=lang==='zh'?t('title')+' · City Vet Investigator':t('title')
+    document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))
+    $('lang').textContent=t('lang')
+    $('map').setAttribute('aria-label',t('pick'))
+    $('day').textContent=t('day',Math.min(S.day,S.days),S.days)
+    $('hours').innerHTML=Array.from({length:S.max_hours},(_,i)=>i).map(i=>`<i class="${i<S.hours?'on':''}"></i>`).join('');$('hours').title=S.hours
+    $('trust').textContent=S.trust;$('trustbar').className='bar'+(S.trust<35?' low':'');$('trustbar').firstChild.style.width=S.trust+'%'
+    if(S.over)$('next').textContent=t('result')
+    drawFile();drawBoard();drawPlaces();paintGround();coach()
+}
+function choose(i){if(i!==chosen){picked=null;$('file').scrollTop=0}chosen=i;drawFile();coach()}
+
+// ---------- Dialogs ----------
+function showIntro(first){
+    const index=S.dogs.find(isPos)
+    const more=`<details style="margin-top:14px"><summary>${t('srcTitle')}</summary><ul class="src">${t('src').map(s=>`<li>${s.replace('{days}',S.days)}</li>`).join('')}</ul></details><p class="muted">${t('disclaimer')}</p>`
+    $('intro').innerHTML=`<button class="swap" data-swap>${t('lang')}</button><h2>${t('introTitle')}</h2>`+(first
+        ?`${t('intro',index.name,S.days).map(p=>`<p>${rich(p)}</p>`).join('')}<div class="starts"><button class="go" data-hints="on" ${hints?'autofocus':''}>${t('startHints')}<small>${t('startHintsInfo')}</small></button><button data-hints="off" ${hints?'':'autofocus'}>${t('startAlone')}<small>${t('startAloneInfo')}</small></button></div>${more}`
+        :`<ol>${t('steps').map(s=>`<li>${rich(s)}</li>`).join('')}</ol><h3>${t('wordList')}</h3><p>${Object.entries(t('terms')).map(([k,v])=>`<button class="term" data-term="${k}">${v[0]}</button>`).join(' · ')}</p><button class="go" data-hints="" autofocus>${t('back')}</button>${more}`)
+    $('intro').querySelectorAll('[data-hints]').forEach(b=>b.onclick=async()=>{
+        $('intro').close()
+        if(!first)return
+        hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=hints;sawDay=false;hintAt=-1
+        const level=hints?'easy':'hard'
+        if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
+        choose(S.dogs.find(isPos).id)
+    })
+    $('intro').querySelector('[data-swap]').onclick=()=>{swap();showIntro(first)}
+    if(!$('intro').open)$('intro').showModal()
+}
+function tree(T){
+    const place={daycare:'#d99a00',park:'#3f8a3a',clinic:'#2c8596'},kids={},info={}
+    T.cases.forEach(c=>{info[c.id]=c;(kids[c.source]??=[]).push(c)})
+    const rows=[];(function walk(c){rows.push(c);(kids[c.id]||[]).forEach(walk)})(info[T.zero])
+    const first=info[T.zero].day,last=Math.max(S.day,first+1),W=960,H=rows.length*25+44,x=d=>60+(d-first)/(last-first)*780,y=c=>42+rows.indexOf(c)*25
+    let s=`<line x1="${x(1)}" x2="${x(1)}" y1="18" y2="${H}" stroke="#b9b6cc" stroke-width="2"/>`
+    for(let d=first;d<=last;d++)if(d===first||d===1||d%5===0&&d>0)s+=`<text x="${x(d)}" y="13" text-anchor="middle" font-size="12" fill="#626a86">${d===first?t('before'):d}</text>`
+    for(const c of rows)if(c.source!==null){const p=info[c.source];s+=`<path d="M${x(p.day)} ${y(p)+7}V${y(c)}H${x(c.day)-7}" fill="none" stroke="${place[c.where]}" stroke-width="2.5"/>`}
+    for(const c of rows)s+=`<circle cx="${x(c.day)}" cy="${y(c)}" r="7" fill="${c.signs?'#c9304a':'#fff'}" stroke="#c9304a" stroke-width="2.5"/><text x="${x(c.day)+13}" y="${y(c)+5}" font-size="14" fill="#232c4a" stroke="#fff" stroke-width="4" paint-order="stroke" font-weight="${c.id===T.zero?700:400}">${dog(c.id).name}${c.found?' ✓':''}</text>`
+    const key=Object.entries(place).map(([k,v])=>`<span class="tag"><i style="display:inline-block;width:18px;height:4px;background:${v};vertical-align:middle;margin-right:6px"></i>${t(k)}</span>`).join('')
+    return `<div class="tags">${key}</div><div id="tree"><svg viewBox="0 0 ${W} ${H}">${s}</svg></div>`
+}
+function showEnd(){
+    const T=S.truth,most=Math.max(T.nothing,T.new,1),g=S.suspect===null?null:dog(S.suspect).name,z=dog(T.zero).name
+    $('end').innerHTML=`<h2>${t('end')[S.over](S.days)}</h2><p><span class="stars" role="img" aria-label="${T.grade}/3">${'★'.repeat(T.grade)}${'☆'.repeat(3-T.grade)}</span> <b>${S.over==='trust'?t('trustGrade'):t('grades')[T.grade]}</b></p>${review(T)}${S.badges?`<h3>${t('myBadges')}</h3>${badgeList(true)}`:''}<p>${t('endInfo',T.before,T.new,T.dead)}</p><div class="compare"><span>${t('you')}</span><i class="you" style="width:${T.new/most*100}%"></i><b>${t('dogs',T.new)}</b><span>${t('nothing')}</span><i style="width:${T.nothing/most*100}%"></i><b>${t('dogs',T.nothing.toFixed(1))}</b></div><p>${S.suspect===T.zero?t('zeroYes',z):t('zeroNo',z,g)}</p><h3>${t('tree')}</h3><p class="muted">${t('treeInfo')}</p>${tree(T)}<div class="seg"><button class="go" data-new="same">${t('again')}</button><button data-new="fresh">${t('fresh')}</button><button data-new="">${t('look')}</button></div>`
+    $('end').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{$('end').close();if(b.dataset.new)start(b.dataset.new==='same'?S.seed:undefined)})
+    if(!$('end').open)$('end').showModal()
+    $('end').scrollTop=0
+}
+
+// ---------- Map. Dogs walk on the flat street plan; art.js turns the plan into the picture. ----------
+const box=(g,x,y,w,h,f,r=0)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+const blob=(g,x,y,w,h,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+const c=$('map'),X=c.getContext('2d');X.scale(2,2)
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Where each dog stands today, and the way it walks there
+const spots=S=>{
+    const used=[];seed=S.day*97+S.seed%1000+500
+    let ward=0,car=0
+    return S.dogs.map(d=>{
+        if(d.place==='home'||d.place==='gone')return [homeX(d.id),homeY(d.id)]
+        if(d.place==='ward')return SPOT.ward(ward++)
+        if(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null)return SPOT.car(car++)
+        const area=d.place==='daycare'&&S.today.daycare==='groups'?SPOT.rooms[d.id%4]:SPOT[d.place],[px,py,pw,ph]=SPOT.pond
+        let best=null,score=-1
+        for(let i=0;i<40;i++){
+            const p=[area[0]+rand()*area[2],area[1]+rand()*area[3]]
+            if(d.place==='park'&&((p[0]-px)/(pw+20))**2+((p[1]-py)/(ph+8))**2<1)continue
+            const near=Math.min(99,...used.map(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*1.5)))
+            if(near>score){score=near;best=p}
+        }
+        used.push(best);return best
+    })
+}
+const inYard=p=>p[0]<395&&p[1]>300&&p[1]<556
+const road=y=>y<130?155:591
+function route(a,b){
+    if(Math.hypot(a[0]-b[0],a[1]-b[1])<4)return [a,b]
+    const out=p=>inYard(p)?[p,[SPOT.gate[0],520],[SPOT.gate[0],591]]:[p,[p[0],road(p[1])]] // the daycare has one gate
+    const p=out(a),q=out(b).reverse(),r1=p[p.length-1],r2=q[0]
+    if(r1[1]!==r2[1]){const v=Math.abs(a[0]+b[0]-830)<Math.abs(a[0]+b[0]-1730)?415:865;p.push([v,r1[1]],[v,r2[1]])}
+    return p.concat(q)
+}
+let actors=[]
+function place(instant){
+    const to=spots(S)
+    actors=S.dogs.map((d,i)=>{
+        const from=actors[i]?[actors[i].x,actors[i].y]:to[i],path=instant?[to[i],to[i]]:route(from,to[i])
+        const parts=path.slice(1).map((p,j)=>Math.hypot(p[0]-path[j][0],p[1]-path[j][1]))
+        return {x:from[0],y:from[1],path,parts,total:parts.reduce((a,b)=>a+b,0),start:performance.now()+(instant?0:(i*37%11)*50),head:actors[i]?.head??i%2}
+    })
+}
+const WALK=2300
+function move(a,now){
+    const u=still?1:Math.min(1,Math.max(0,(now-a.start)/WALK));let left=a.total*u*u*(3-2*u)
+    a.walking=u>0&&u<1&&a.total>4
+    for(let i=0;i<a.parts.length;i++){
+        if(left<=a.parts[i]||i===a.parts.length-1){const f=a.parts[i]?Math.min(1,left/a.parts[i]):1,p=a.path[i],q=a.path[i+1];const dx=q[0]-p[0],dy=q[1]-p[1];if(a.walking)a.head=Math.abs(dx)>=Math.abs(dy)?dx>0?0:1:dy>0?2:3;else if(a.head>1)a.head-=2;a.x=p[0]+(q[0]-p[0])*f;a.y=p[1]+(q[1]-p[1])*f;return}
+        left-=a.parts[i]
+    }
+}
+function badge(x,y,col,mark){
+    blob(X,x,y,9.5,9.5,'#fff');blob(X,x,y,8,8,col);X.strokeStyle='#fff';X.lineWidth=2;X.lineCap='round';X.beginPath()
+    if(mark==='+'){X.moveTo(x-3.5,y);X.lineTo(x+3.5,y);X.moveTo(x,y-3.5);X.lineTo(x,y+3.5)}
+    if(mark==='ok'){X.moveTo(x-3.5,y);X.lineTo(x-1,y+3);X.lineTo(x+4,y-3)}
+    if(mark==='...')for(const o of [-3.2,0,3.2]){X.moveTo(x+o,y);X.lineTo(x+o+.01,y)}
+    if(mark==='!'){X.moveTo(x,y-3.7);X.lineTo(x,y+.6);X.moveTo(x,y+3.6);X.lineTo(x,y+3.7)}
+    X.stroke()
+}
+// Labels keep the same size on screen however small the map gets
+const px=()=>MAP.w/(c.clientWidth||MAP.w)
+function label(text,x,y,back='#232c4a',size=13,ink='#fff'){
+    const u=px();X.font=`600 ${size*u}px -apple-system,"PingFang SC",sans-serif`;X.textAlign='center'
+    const w=X.measureText(text).width+12*u,h=(size+7)*u;x=Math.min(MAP.w-w/2-3,Math.max(w/2+3,x));y=Math.max(h+2,y)
+    box(X,x-w/2,y-h,w,h,back,5*u);X.fillStyle=ink;X.fillText(text,x,y-h/2+size*.36*u)
+}
+const TONE={daycare:'#8f3a1d',park:'#2f6b3c',clinic:'#1f6572',home:'#4a4f6b'}
+const shown=()=>{ // the part of the chosen dog's log that the map explains
+    const r=chosen===null?null:dog(chosen).report
+    return r?picked===null?r.log:r.log.filter(x=>x[0]===picked):[]
+}
+function arrow(a,b){
+    const u=px(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(70,Math.hypot(b[0]-a[0],b[1]-a[1])*.22),n=Math.atan2(b[1]-my,b[0]-mx),k=9*u
+    for(const [w,col] of [[6.5*u,'#fff'],[3.2*u,'#5f4aa3']]){
+        X.strokeStyle=X.fillStyle=col;X.lineWidth=w;X.lineCap=X.lineJoin='round';X.beginPath();X.moveTo(...a);X.quadraticCurveTo(mx,my,...b);X.stroke()
+        X.beginPath();X.moveTo(b[0]-k*Math.cos(n-.5),b[1]-k*Math.sin(n-.5));X.lineTo(...b);X.lineTo(b[0]-k*Math.cos(n+.5),b[1]-k*Math.sin(n+.5));X.stroke()
+    }
+}
+function trail(){ // where the chosen dog has been, from place to place
+    const log=dog(chosen).report.log,at=p=>p==='home'?screen(homeX(chosen),homeY(chosen)):screen(...MID[p==='ward'?'clinic':p]),done=new Set
+    for(let i=1;i<log.length;i++){
+        const a=log[i-1][1],b=log[i][1]
+        if(a===b||done.has(a+b)||picked!==null&&log[i][0]!==picked)continue
+        done.add(a+b);const p=at(a),q=at(b),side=a<b?9:-9;arrow([p[0]+side,p[1]+side],[q[0]+side,q[1]+side])
+    }
+}
+function frame(now){
+    requestAnimationFrame(frame)
+    if(!S||!actors.length)return
+    const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2]))
+    X.clearRect(0,0,MAP.w,MAP.h);X.drawImage(ground,0,0,MAP.w,MAP.h)
+    actors.forEach(a=>{move(a,now);[a.sx,a.sy]=screen(a.x,a.y)})
+    const order=S.dogs.filter(d=>d.place!=='gone').sort((a,b)=>actors[a.id].sy-actors[b.id].sy)
+    for(const d of order){
+        const a=actors[d.id],s=d.place==='ward'?.72:1,x=a.sx,y=a.sy-(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null&&!a.walking?12:0),idle=still||a.walking?0:Math.sin(now/600+d.id*2)*.5
+        if(d.id===chosen||d.id===hover||mates.has(d.id)){
+            X.beginPath();X.ellipse(x,y,31*s,14*s,0,0,7);X.fillStyle=d.id===chosen?'#5f4aa366':mates.has(d.id)?'#ffe45caa':'#ffffff77';X.fill()
+            X.strokeStyle=d.id===chosen?'#5f4aa3':'#fff';X.lineWidth=(d.id===chosen?3:1.8)*u;X.stroke()
+        }
+        drawDog(X,x,y+idle,d,s,a.walking?1+now/110+d.id:0,a.head)
+        if(d.until!==null&&!a.walking){X.strokeStyle='#fffdf5';X.lineWidth=2.6;X.lineCap='round';for(let i=-2;i<=2;i++){X.beginPath();X.moveTo(x+i*13,y+13);X.lineTo(x+i*13,y+1);X.stroke()}for(const o of [4,9]){X.beginPath();X.moveTo(x-29,y+o);X.lineTo(x+29,y+o);X.stroke()}}
+        if(d.cough!==null){const p=((still?300:now)+d.id*431)%1900/1900,f=a.head===1?-1:1;if(p<.45)for(const o of [-5,1,6])blob(X,x+f*(30+p*26),y-20+o*(.5+p),2.5+p*6,2.5+p*5,`rgba(255,255,255,${.95-p*2})`)}
+        const f=a.head===1?-1:1,top=y-(d.age==='puppy'?42:52)*s
+        if(isPos(d))badge(x+12*f,top,'#c9304a','+')
+        else if(d.waiting)badge(x+12*f,top,'#5f4aa3','...')
+        else if(d.cough!==null)badge(x+12*f,top,'#d8700f','!')
+        else if(lastNeg(d)!==null)badge(x+12*f,top,'#23734f','ok')
+    }
+    if(log.length)trail()
+    for(const p in SIGN){
+        const at=screen(...SIGN[p]),days=log.filter(x=>x[1]===p||p==='clinic'&&x[1]==='ward').map(x=>S.day-x[0]),shut=S.today[p]==='closed'
+        label(t(p)+(shut?' · '+t('rules')[p].closed:''),at[0],at[1],shut?'#c9304a':TONE[p],14)
+        if(days.length)label(t('agoList',days),at[0],at[1]-23*u,'#5f4aa3',13)
+    }
+    const rest=log.filter(x=>x[1]==='home').map(x=>S.day-x[0])
+    const resting=rest.length?`${t('home')} · ${t('agoList',rest)}`:'',isIn=resting&&dog(chosen).place==='home'
+    if(resting&&!isIn){const at=screen(homeX(chosen),homeY(chosen),62);label(resting,at[0],at[1],'#5f4aa3',13)}
+    const names=new Set(picked===null?S.dogs.filter(isPos).map(d=>d.id):mates)
+    if(hover!==null)names.add(hover)
+    if(chosen!==null){names.delete(chosen);names.add(chosen)} // drawn last, on top
+    for(const i of names){
+        const d=dog(i);if(d.place==='gone')continue
+        const a=actors[i]
+        label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen?13:12)
+    }
+}
+function under(e){
+    const r=c.getBoundingClientRect(),u=MAP.w/r.width,x=(e.clientX-r.left)*u,y=(e.clientY-r.top)*u
+    let best=null,min=Math.max(34,26*u)
+    S.dogs.forEach(d=>{if(d.place==='gone')return;const a=actors[d.id],q=Math.hypot(a.sx-x,a.sy-18-y);if(q<min){min=q;best=d.id}})
+    return best
+}
+
+// ---------- Controls ----------
+c.onmousemove=e=>{if(S)hover=under(e)}
+c.onmouseleave=()=>hover=null
+const toFile=()=>{if(chosen!==null&&innerWidth<=900)$('file').scrollIntoView({block:'nearest'})} // on small screens the file is below the map
+c.onclick=e=>{if(S){choose(under(e));toFile()}}
+document.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b||!S)return
+    const area=b.closest('#file,#board,#places,#coach')?.id,same=Object.entries(b.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join('')
+    if(b.dataset.term)explain(b)
+    else if(b.dataset.coach){
+        const k=b.dataset.coach
+        if(k==='on'||k==='off'){hints=k==='on';localStorage.setItem('cityvet-hints',k);hintAt=-1}
+        if(k==='skip')guide=false
+        if(k==='hint'){hintAt++;showMe=false}
+        if(k==='show'){showMe=true;glowing=null}
+        if(k==='close')hintAt=-1
+        coach()
+    }
+    else if(b.dataset.dog){choose(+b.dataset.dog);toFile()}
+    else if('close' in b.dataset)choose(null)
+    else if(b.dataset.day){const n=+b.dataset.day;picked=picked===n?null:n;sawDay=true;drawFile();coach();$('file').querySelector('#mates+*')?.scrollIntoView({block:'nearest'})}
+    else if(b.dataset.act){const a=b.dataset.act,who=chosen,before=S;if(await send(a,who)){nextHint();draw();if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK);else react(before,a,who)}}
+    else if(b.dataset.rule){const before=S;if(await send(b.dataset.rule,b.dataset.value)){nextHint();draw();react(before,b.dataset.rule,b.dataset.value)}}
+    if(area&&!b.isConnected&&document.activeElement===document.body) // the panel was drawn again: keep the keyboard where it was
+        (document.querySelector(`#${area} ${same}:not(:disabled)`)||document.querySelector(`#${area} button:not(:disabled):not(.close):not(.term)`))?.focus({preventScroll:true})
+})
+$('next').onclick=async()=>{
+    if(!S)return
+    if(S.over)return showEnd()
+    $('next').disabled=true // the last day takes a moment: Mesa also runs the no-action comparison
+    const before=S,went=await send('next')
+    setTimeout(()=>{$('next').disabled=false;if(document.activeElement===document.body)$('next').focus({preventScroll:true})},went?600:0) // a quick second click must not skip a day
+    if(!went)return
+    hintAt=-1;was=before;$('say').classList.remove('show')
+    hover=null
+    picked=null
+    chosen=null;$('file').scrollTop=0
+    draw();place()
+    if(!S.over){$('toast').textContent=t('dayToast',S.day);$('toast').classList.add('show')}setTimeout(()=>$('toast').classList.remove('show'),1000)
+    const won=fresh(before);if(won.length&&!S.over)setTimeout(()=>prize(won),still?0:1100)
+    if(S.over)setTimeout(showEnd,still?0:WALK+500)
+}
+$('help').onclick=()=>showIntro(false)
+const swap=()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('cityvet-lang',lang);draw()}
+$('lang').onclick=swap
+async function start(seed){
+    const game={seed:seed??Math.floor(Math.random()*9999)+1}
+    if(!await play('new',undefined,{...game,level:hints?'easy':'hard'})&&!await play('new',undefined,game))return // a simulation without levels refuses the first
+    chosen=picked=was=null;actors=[];draw();place(true);showIntro(true)
+}
+(async()=>{
+    const q=new URLSearchParams(location.search).get('seed')
+    if(oldId&&q===null&&await play('look')){draw();place(true)}
+    else if($('error').hidden)await start(q===null?undefined:+q)
+    requestAnimationFrame(frame)
+})()
+</script></body></html>
