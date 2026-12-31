@@ -1,25 +1,36 @@
 // ---------- Look of the game: small block models. To change the art style, change only this file. ----------
-// index.html works on a flat street plan of 1200 x 740. This file turns the plan into a picture:
+// index.html works on a flat street plan. This file turns the plan into a picture:
+//   arrange(tall) picks the plan: wide (1200 x 740), or tall (748 x 1174) for an upright phone
 //   MAP          size of the picture
 //   screen()     plan position (and height) to picture position
 //   SPOT, SIGN   where dogs may stand, and where each name sign hangs
 //   paintGround  the street, painted into `ground`
 //   drawDog      one dog. heading: 0 right, 1 left, 2 toward the viewer, 3 away
 // Drawing may read the state S. It never decides anything.
-const MAP={w:1200,h:620}
+const MAP={w:0,h:0}
 let seed=5;const rand=()=>(seed=seed*16807%2147483647)/2147483647
-const homeX=i=>37+(i%18)*66.2,homeY=i=>i<18?122:724
-const SPOT={
+let tall=false,SPOT,SIGN,MID,ZONE,SHIFT // SHIFT: how far each place moves from the wide plan
+const homeX=i=>!tall?37+(i%18)*66.2:i<24?36+(i%12)*61.5:512+(i%4)*66,homeY=i=>!tall?i<18?122:724:i<12?122:i<24?1158:700+(Math.floor(i/4)-6)*125
+const WIDE={ // the wide plan
     daycare:[62,335,292,192],rooms:[[62,332,112,66],[242,332,112,66],[62,462,112,66],[242,462,112,66]],
     park:[474,330,336,205],clinic:[922,362,226,82],ward:i=>[1106+(i%3)*28,310],car:i=>[942+(i%4)*68,508],
     pond:[738,470,84,52],gate:[208,556]}
-const SIGN={daycare:[208,240,84],park:[642,232,96],clinic:[944,240,66]}
-const MID={daycare:[208,430],park:[610,420],clinic:[1010,410]}
+function arrange(up){
+    tall=up;yaw(up?.05:.12);[MAP.w,MAP.h]=up?[760,838]:[1200,620];corner=up?[62,14]:[92,14]
+    SHIFT=up?{daycare:[0,0],park:[-416,434],clinic:[-448,0]}:{daycare:[0,0],park:[0,0],clinic:[0,0]}
+    const by=(p,a)=>[a[0]+SHIFT[p][0],a[1]+SHIFT[p][1],...a.slice(2)],W=WIDE
+    SPOT={daycare:W.daycare,rooms:W.rooms,gate:W.gate,park:by('park',W.park),pond:by('park',W.pond),clinic:by('clinic',W.clinic),ward:i=>by('clinic',W.ward(i)),car:i=>by('clinic',W.car(i))}
+    SIGN={daycare:[208,240,84],park:by('park',[642,232,96]),clinic:by('clinic',[944,240,66])}
+    MID={daycare:[208,430],park:by('park',[610,420]),clinic:by('clinic',[1010,410])}
+    ZONE={daycare:[24,192,366,370],park:by('park',[440,186,404,376]),clinic:by('clinic',[890,192,292,370])}
+    ground.width=MAP.w*2;ground.height=MAP.h*2;G.scale(2,2);painted='';sprites.clear()
+}
 
 // ---------- A very small 3D renderer ----------
-const YAW=.12,PITCH=.8,ZOOM=.925,cosY=Math.cos(YAW),sinY=Math.sin(YAW),cosP=Math.cos(PITCH),sinP=Math.sin(PITCH)
+let cosY,sinY,corner
+const yaw=a=>{cosY=Math.cos(a);sinY=Math.sin(a)},PITCH=.8,ZOOM=.925,cosP=Math.cos(PITCH),sinP=Math.sin(PITCH)
 const tilt=(x,y,z)=>[(x*cosY-y*sinY)*ZOOM,((x*sinY+y*cosY)*sinP-z*cosP)*ZOOM]
-const screen=(x,y,z=0)=>{const p=tilt(x,y,z);return [p[0]+92,p[1]+14]}
+const screen=(x,y,z=0)=>{const p=tilt(x,y,z);return [p[0]+corner[0],p[1]+corner[1]]}
 const LIGHT=[-.45,.35,.82],mixed={}
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
 function mix(a,b,u){
@@ -58,12 +69,14 @@ function ball(x,y,z,r,c){
 }
 
 // ---------- The street ----------
-const ground=document.createElement('canvas');ground.width=MAP.w*2;ground.height=MAP.h*2
-const G=ground.getContext('2d');G.scale(2,2)
-const flat=(points,c)=>{G.fillStyle=c;G.beginPath();points.forEach((p,i)=>G[i?'lineTo':'moveTo'](...screen(...p)));G.closePath();G.fill()}
+const ground=document.createElement('canvas'),G=ground.getContext('2d')
+let put=[0,0] // where the place that is being painted moves to
+const moved=faces=>faces.map(f=>({...f,v:f.v.map(([x,y,z])=>[x+put[0],y+put[1],z]),o:[f.o[0]+put[0],f.o[1]+put[1],f.o[2]]}))
+const here=([x,y,z])=>screen(x+put[0],y+put[1],z)
+const flat=(points,c)=>{G.fillStyle=c;G.beginPath();points.forEach((p,i)=>G[i?'lineTo':'moveTo'](...here(p)));G.closePath();G.fill()}
 const area=(x,y,w,h,c)=>flat([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c)
 const round=(x,y,w,h,c)=>flat(Array.from({length:28},(_,i)=>[x+Math.cos(i/28*6.283)*w,y+Math.sin(i/28*6.283)*h]),c)
-const lines=(points,w,c)=>{G.strokeStyle=c;G.lineWidth=w;G.lineCap=G.lineJoin='round';G.beginPath();points.forEach((p,i)=>G[i?'lineTo':'moveTo'](...screen(...p)));G.stroke()}
+const lines=(points,w,c)=>{G.strokeStyle=c;G.lineWidth=w;G.lineCap=G.lineJoin='round';G.beginPath();points.forEach((p,i)=>G[i?'lineTo':'moveTo'](...here(p)));G.stroke()}
 const WALLS=['#f0b7a4','#f3dca2','#b9d8cf','#c9c3e6','#f2c6cf','#dfe3c0'],ROOFS=['#c4604c','#8877b0','#4f8a86','#c98545']
 function fence(x1,y1,x2,y2,c='#fffdf5'){
     const n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/26))
@@ -74,23 +87,26 @@ let painted=''
 function paintGround(){
     const R=S.today,key=Object.values(R).join()
     if(key===painted)return
-    painted=key;seed=77;G.clearRect(0,0,MAP.w,MAP.h)
-    solid(G,block(-2,2,-20,1204,746,20,'#b9c98f'));area(-2,2,1204,746,'#bfd49a')
-    for(let i=0;i<260;i++){const x=rand()*1190,y=4+rand()*730,s=5+rand()*9;flat([[x,y],[x+s,y+2],[x+s*.5,y+s*.6]],i%2?'#b1c98a':'#cbddaa')}
-    for(const y of [136,572]){area(-2,y-5,1204,48,'#e6e3e4');area(-2,y,1204,38,'#9a9fb0');for(let x=8;x<1190;x+=34)area(x,y+18,17,2.5,'#fff0bd')}
-    for(const x of [401,851]){area(x-5,174,38,398,'#e6e3e4');area(x,170,28,408,'#9a9fb0')}
+    painted=key;seed=77;put=[0,0];const [PW,PH]=tall?[748,1174]:[1200,740];G.clearRect(0,0,MAP.w,MAP.h)
+    solid(G,block(-2,2,-20,PW+4,PH+6,20,'#b9c98f'));area(-2,2,PW+4,PH+6,'#bfd49a')
+    for(let i=0;i<260;i++){const x=rand()*(PW-10),y=4+rand()*(PH-10),s=5+rand()*9;flat([[x,y],[x+s,y+2],[x+s*.5,y+s*.6]],i%2?'#b1c98a':'#cbddaa')}
+    for(const y of tall?[136,572,1006]:[136,572]){area(-2,y-5,PW+4,48,'#e6e3e4');area(-2,y,PW+4,38,'#9a9fb0');for(let x=8;x<PW-10;x+=34)area(x,y+18,17,2.5,'#fff0bd')}
+    for(const [x,y] of tall?[[401,0],[440,434]]:[[401,0],[851,0]]){area(x-5,174+y,38,398,'#e6e3e4');area(x,170+y,28,408,'#9a9fb0')}
     // Daycare
     area(24,192,366,370,'#ecd49a');for(let i=0;i<60;i++){const x=34+rand()*340,y=300+rand()*250;flat([[x,y],[x+9,y+2],[x+4,y+6]],i%2?'#e2c684':'#f4e0b0')}
     // Park
+    put=SHIFT.park
     area(440,186,404,376,'#8fca78');for(let i=0;i<110;i++){const x=446+rand()*380,y=192+rand()*360;flat([[x,y],[x+11,y+2],[x+6,y+8]],i%2?'#7fbd69':'#a2d68c')}
     G.save();lines([[446,540],[520,520],[560,460],[590,400],[650,362],[730,340],[838,322]],20,'#eddcb4');G.restore()
-    const P=SPOT.pond;round(P[0],P[1],P[2],P[3],'#dcefe6');round(P[0],P[1],P[2]-8,P[3]-7,'#62bdd2');round(P[0]-16,P[1]-12,38,16,'#9adbe6')
+    const P=WIDE.pond;round(P[0],P[1],P[2],P[3],'#dcefe6');round(P[0],P[1],P[2]-8,P[3]-7,'#62bdd2');round(P[0]-16,P[1]-12,38,16,'#9adbe6')
     // Clinic
+    put=SHIFT.clinic
     area(890,192,292,370,'#dfe6ea');area(1094,290,80,34,'#d8d0f0');for(let i=0;i<5;i++)area(908+i*68,474,3,80,'#ffffff')
-    const things=[],add=(x,y,faces)=>things.push([x*sinY+y*cosY,faces])
+    const things=[],add=(x,y,faces)=>things.push([(x+put[0])*sinY+(y+put[1])*cosY,moved(faces)])
     const shadow=(x,y,w,h)=>round(x,y,w,h,'#2b345a2e')
+    put=[0,0]
     for(let i=0;i<36;i++){
-        const x=homeX(i),y=i<18?100:702,b=y-32
+        const x=homeX(i),y=homeY(i)-22,b=y-32
         shadow(x+8,y-10,32,16)
         add(x,y,block(x-25,b,0,50,32,30,WALLS[i*5%6]));add(x,y+.1,[...block(x-6,y,0,12,1,19,'#7a5a48'),...block(x-20,y,11,9,1,10,'#e8f6fb'),...block(x+11,y,11,9,1,10,'#e8f6fb')])
         add(x,y+.2,roof(x-30,b-6,30,60,44,24,ROOFS[i*7%4],.2))
@@ -101,20 +117,22 @@ function paintGround(){
     fence(30,300,30,556);fence(386,300,386,556)
     if(R.daycare==='groups'){fence(208,312,208,528,'#e2574c');fence(36,430,380,430,'#e2574c')}
     for(const [x,y,c] of [[76,540,'#e2574c'],[340,322,'#4d8fd6'],[182,452,'#5fae6b']]){shadow(x+2,y+2,9,6);solid(G,ball(x,y,8,8,c))}
+    put=SHIFT.park
     const tree=(x,y,s,c)=>{shadow(x+10,y+6,34*s,20*s);add(x,y,[...block(x-4,y-4,0,8,8,42*s,'#7b5a49'),...ball(x,y,66*s,32*s,c),...ball(x+20*s,y+3,50*s,20*s,mix(c,'#ffffff',.14))])}
     tree(484,232,1,'#8d75cf');tree(548,218,.85,'#8d75cf');tree(740,214,.9,'#6fae5c');tree(804,246,1.05,'#8d75cf');tree(464,296,.7,'#6fae5c')
     shadow(596,302,34,12);add(592,300,[...block(562,292,9,58,12,4,'#b9783f'),...block(565,294,0,5,8,9,'#6b4a35'),...block(612,294,0,5,8,9,'#6b4a35'),...block(562,289,16,58,3,9,'#c98a50')])
+    put=SHIFT.clinic
     shadow(1004,262,102,46);add(994,284,block(904,206,0,180,78,52,'#f4fafb'));add(994,284.1,[...block(982,284,0,26,2,38,'#2c7787'),...block(916,284,18,48,2,22,'#bfe6ee'),...block(1026,284,18,48,2,22,'#bfe6ee')])
     add(994,284.2,block(898,200,52,192,92,9,'#3f9fb0'));add(994,284.3,[...block(988,246,61,12,8,36,'#d8394f'),...block(976,246,73,36,8,12,'#d8394f')])
     add(1132,284,block(1094,206,0,78,78,40,'#f1eefb'));add(1132,284.1,block(1106,284,14,54,2,18,'#cfc7ee'));add(1132,284.2,block(1090,200,40,86,90,8,'#8d75cf'))
     for(const x of [930,990,1050])add(x,340,[...block(x,336,7,42,10,3,'#3f9fb0'),...block(x+3,338,0,4,6,7,'#2c5d68'),...block(x+35,338,0,4,6,7,'#2c5d68')])
     if(R.clinic==='car')for(let i=0;i<4;i++){
-        const x=SPOT.car(i)[0]-30,y=488,c=['#d95d4e','#4d8fd6','#efb93a','#6aa96f'][i];shadow(x+30,y+18,36,18)
+        const x=WIDE.car(i)[0]-30,y=488,c=['#d95d4e','#4d8fd6','#efb93a','#6aa96f'][i];shadow(x+30,y+18,36,18)
         add(x,y+30,[...block(x,y,6,60,30,14,c),...block(x+8,y+30,0,12,2,12,'#2b3040'),...block(x+42,y+30,0,12,2,12,'#2b3040')])
     }
     things.sort((a,b)=>a[0]-b[0]).forEach(o=>solid(G,o[1]))
-    const [gx]=SPOT.gate;fence(30,556,gx-22,556);if(open)fence(gx+22,556,386,556);else fence(gx-22,556,386,556,'#e2574c')
-    if(R.park==='closed'){fence(446,560,838,560,'#e2574c');fence(446,316,838,316,'#e2574c')}
+    put=[0,0];const [gx]=SPOT.gate;fence(30,556,gx-22,556);if(open)fence(gx+22,556,386,556);else fence(gx-22,556,386,556,'#e2574c')
+    put=SHIFT.park;if(R.park==='closed'){fence(446,560,838,560,'#e2574c');fence(446,316,838,316,'#e2574c')}
 }
 
 // ---------- Dogs. Breed gives the shape. Coat and scarf together make every dog different. ----------
@@ -162,3 +180,4 @@ function drawDog(g,x,y,d,s,walk,heading,shadow=true){
     if(shadow){g.fillStyle='#2b345a3a';g.beginPath();g.ellipse(x+2,y+1,(heading>1?.6:1)*k*LOOK[d.breed].len*.8,k*(heading>1?.75:.42),.08,0,7);g.fill()}
     g.drawImage(im,x-W/2,y-H*.66,W,H)
 }
+arrange(false)
