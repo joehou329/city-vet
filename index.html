@@ -130,7 +130,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><div id="views"></div><div id="slide"><canvas id="map" width="2400" height="1240" role="img"></canvas></div><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=5b104e1b"></script><script src="text.js?v=5b104e1b"></script><script src="art.js?v=5b104e1b"></script><script src="engine.js?v=5b104e1b"></script>
+<script src="check.js?v=3e1a6229"></script><script src="text.js?v=3e1a6229"></script><script src="art.js?v=3e1a6229"></script><script src="engine.js?v=3e1a6229"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -161,6 +161,7 @@ async function send(action,target){ // a player's action. If it is refused, find
     return false
 }
 const dog=i=>S.dogs[i],isPos=d=>d.tests.some(x=>x[1]),isHome=d=>d.until!==null||d.place==='ward'
+const cleared=d=>lastNeg(d)!==null&&(d.cough===null||lastNeg(d)>=d.cough) // the last test came after the cough began
 const lastNeg=d=>!isPos(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
 function links(){ // dogs known to have met a confirmed dog, and how often
     const met={}
@@ -195,16 +196,17 @@ function lesson(){ // the next step of the guided start, or null when the player
     if(d.report&&!sawDay)return mine?['days','.days',2,n]:['open',open,2,n]
     if(loose(d)&&S.hours>=S.cost.isolate)return mine?['isolate','#file [data-act=isolate]',3,n]:['open',open,3,n]
     const near=links().filter(([o])=>loose(o)&&!o.waiting)
-    if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?['test','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
+    if(near.length&&S.hours>=S.cost.test&&!S.dogs.some(o=>o.waiting))return near.some(([o])=>o.id===chosen)?[dog(chosen).cough===null?'test':'testCough','#file [data-act=test]',4,dog(chosen).name]:['near','#linked',4,n]
     if(S.hours>0&&Object.keys(S.rules).every(p=>S.rules[p]===S.today[p]))return ['place','#places',5]
     return ['next','#next',6]
 }
 // The next step comes from Mesa, which picks it from what the player can see. h: action, target, why
 function advice(h){
     const T=t('next_')
-    if(h.action==='next')return T[S.hours?'done':'hours'](S.dogs.filter(d=>d.waiting).length)
+    if(h.action==='next')return T[S.hours?'done':'hours'](S.dogs.filter(d=>d.waiting).length)+(S.suspect===null&&S.dogs.filter(isPos).length>2?' '+T.first():'')
     if(typeof h.target!=='number'){const loss=S.upset[h.action][h.target];return `${T.why[h.why==='trust'?'trust':h.action]()} ${T.rule(t(h.action),t('rules')[h.action][h.target],loss)}`}
-    const n=dog(h.target).name;return `${(T.why[h.why]||(()=>''))(n)} ${T[h.action](n)}`
+    const n=dog(h.target).name;if(h.action==='test'&&h.why==='coughs'&&lastNeg(dog(h.target))!==null)return T.newCough(n)
+    return `${(T.why[h.why]||(()=>''))(n)} ${T[h.action](n)}`
 }
 function aim(h){ // [what to point at, what to say there]
     const T=t('tip');if(h.action==='next')return ['#next',T.next()]
@@ -298,7 +300,7 @@ function review(T){ // what went well, and one thing to try next. Only after the
 
 // ---------- Panels ----------
 function chip(d,extra=''){
-    const c=isPos(d)?'bad':d.cough!==null?'warn':lastNeg(d)!==null?'ok':''
+    const c=isPos(d)?'bad':cleared(d)?'ok':d.cough!==null?'warn':''
     return `<button class="chip ${c} ${isHome(d)?'home':''}" data-dog="${d.id}">${d.name}${extra}</button>`
 }
 const chips=a=>a.length?`<div class="chips">${a.join('')}</div>`:`<p class="muted chips">${t('none')}</p>`
@@ -331,7 +333,7 @@ function drawFile(){
         const log=picked===null?r.log:r.log.filter(x=>x[0]===picked),count={}
         log.forEach(x=>x[2].forEach(o=>count[o]=(count[o]||0)+1))
         const mates=Object.entries(count).map(([k,n])=>[dog(+k),n]).sort((a,b)=>isPos(b[0])-isPos(a[0])||b[1]-a[1])
-        h+=`<h3 style="margin-top:10px">${t('log')} <span class="muted" style="font-weight:400">${t('asked',r.day)}</span></h3><div class="days">${r.log.map(([day,p])=>`<button class="${p} ${day===picked?'on':''}" data-day="${day}" aria-pressed="${day===picked}"><b>${t('ago',S.day-day)}</b><br>${t(p)}${day===d.cough?`<em title="${t('coughDay')}">!</em>`:''}</button>`).join('')}</div>${r.travel?`<p class="tag warn">${rich(t('travel'))}</p>`:''}<h3 id="mates" style="margin-top:8px">${picked===null?t('mates'):t('matesOn',t('ago',S.day-picked),t(log[0][1]))}</h3>${mates.length?chips(mates.map(([o,n])=>chip(o,n>1?' ×'+n:''))):`<p class="muted">${t('nomates')}</p>`}${log.some(x=>x[1]==='park')?`<p class="muted">${t('parkNote')}</p>`:''}${r.travel?'':`<p class="muted">${t('notravel')}</p>`}`
+        h+=`<h3 style="margin-top:10px">${t('log')} <span class="muted" style="font-weight:400">${t('asked',r.day)}</span></h3><div class="days">${r.log.map(([day,p])=>`<button class="${p} ${day===picked?'on':''}" data-day="${day}" aria-pressed="${day===picked}"><b>${t('ago',S.day-day)}</b><br>${t(p)}${day===d.cough?`<em title="${t('coughDay')}">!</em>`:''}</button>`).join('')}</div>${r.log.some(x=>x[0]===d.cough)?`<p class="muted"><b style="color:#b8590a">!</b> ${t('coughDay')}</p>`:''}${r.travel?`<p class="tag warn">${rich(t('travel'))}</p>`:''}<h3 id="mates" style="margin-top:8px">${picked===null?t('mates'):t('matesOn',t('ago',S.day-picked),t(log[0][1]))}</h3>${mates.length?chips(mates.map(([o,n])=>chip(o,n>1?' ×'+n:''))):`<p class="muted">${t('nomates')}</p>`}${log.some(x=>x[1]==='park')?`<p class="muted">${t('parkNote')}</p>`:''}${r.travel?'':`<p class="muted">${t('notravel')}</p>`}`
     }else if(d.place!=='gone')h+=`<p class="muted" style="margin-top:12px">${t('askFirst')}</p>`
     el.innerHTML=h
     const g=$('face').getContext('2d');g.scale(2,2);drawDog(g,46,62,d,1.75,0,0,false)
@@ -513,8 +515,8 @@ function frame(now){
         const f=a.head===1?-1:1,top=y-(d.age==='puppy'?42:52)*s
         if(isPos(d))badge(x+12*f,top,'#c9304a','+')
         else if(d.waiting)badge(x+12*f,top,'#5f4aa3','...')
+        else if(cleared(d))badge(x+12*f,top,'#23734f','ok')
         else if(d.cough!==null)badge(x+12*f,top,'#d8700f','!')
-        else if(lastNeg(d)!==null)badge(x+12*f,top,'#23734f','ok')
     }
     if(log.length)trail()
     if(showMe)placeTip()
