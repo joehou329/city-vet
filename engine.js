@@ -1,5 +1,6 @@
 // Website only: answers the page's /play requests from Mesa in worker.js instead of from serve.py.
 {
+    const version = new URL(document.currentScript.src).search // set by build.py
     const words = {
         en: {load: ['Loading the simulation…', 'Loading Mesa…', 'Starting the game…'],
              info: 'The first time can take a minute on a phone. After that it is quicker.',
@@ -22,7 +23,7 @@
     show(say().load[0], say().info)
     document.body.append(box)
 
-    const worker = new Worker('worker.js', {type: 'module'}), waiting = {}
+    const worker = new Worker('worker.js' + version, {type: 'module'}), waiting = {}
     let n = 0, ready = false
     // A phone may drop the page while it is in the background. The same steps give the same game again.
     const saved = 'cityvet-steps'

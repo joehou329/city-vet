@@ -8,7 +8,7 @@ const boot = (async () => {
     postMessage({step: 1})
     const files = ['serve.py', 'sim/game.py', 'sim/hint.py']
     const get = async name => {
-        const r = await fetch(name)
+        const r = await fetch(name + self.location.search)
         if (!r.ok) throw Error(name)
         return r
     }
