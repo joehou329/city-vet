@@ -5,7 +5,6 @@
 //   openVisit()   the player opens a dog
 //   drawVisit()   one frame
 //   holdTool()    the player holds a tool. done() runs when it has been at the right place on the dog for a moment
-//   listen()      the sound of the dog's breath
 //   callOwner()   the owner comes in and talks
 const canVisit=d=>d.place!=='gone'
 const scene=document.getElementById('scene'),Q=scene.getContext('2d')
@@ -22,17 +21,9 @@ function openVisit(d){
 }
 // at: where the tool goes. time: seconds to hold it there. up: the dog has to sit up for it
 const TOOLS={swab:{at:'nose',time:.6},light:{at:'nose',time:.7},scope:{at:'chest',time:.7,up:1},touch:{at:'throat',time:1.1,up:1},thermo:{at:'ear',time:.8},needle:{at:'shoulder',time:1.1,up:1},treat:{at:'mouth',time:.3}}
-function holdTool(kind,done){clearTimeout(sayEnd);$('bubble').className='';callOwner(false);V.hand={kind,x:0,y:0,hold:0,free:true,done}} // the owner waits, and says the sentence again later
+function holdTool(kind,done){clearTimeout(sayEnd);$('bubble').className='';callOwner(false);V.hand={kind,x:0,y:0,hold:0,free:true,done:W=>{hear(kind);return done(W)}}} // the owner waits, and says the sentence again later
 const GREET=['wiggle','joy','tilt','barks','low','howls'] // how each breed says hello to someone it likes
 const FAVOR=['chest','head','ear','chin','ear','chest'] // where each breed likes a hand most
-let audio=null
-function sound(){try{audio??=new (window.AudioContext||webkitAudioContext)();audio.resume()}catch(e){}} // phones allow sound only after a tap
-function listen(rough){
-    if(!audio)return
-    const rate=audio.sampleRate,n=Math.round(rate*2.6),b=audio.createBuffer(1,n,rate),a=b.getChannelData(0);let low=0,pop=0
-    for(let i=0;i<n;i++){const air=Math.abs(Math.sin(i/rate*Math.PI/.65))**1.5;low+=(Math.random()*2-1-low)*.07;if(rough&&air>.4&&Math.random()<18/rate)pop=1;a[i]=low*air*1.3+pop*(Math.random()-.5)*.5;pop*=.985}
-    const out=audio.createBufferSource();out.buffer=b;out.connect(audio.destination);out.start()
-}
 function callOwner(on=true){V.ownerOn=on;V.talk=performance.now()+(on?3200:0)}
 
 // ---------- Drawing helpers ----------
@@ -224,7 +215,7 @@ function drawVisit(now){
     if(now>V.gazeAt){V.gazeAt=now+1400+Math.random()*2600;V.look=[Math.random()*1.6-.8,Math.random()*.9-.4];V.tiltTo=Math.random()<.4?(Math.random()<.5?-1:1)*.13:0}
     // act: what the dog does now. A sign from the exam, or its hello
     const act=quiet?null:V.sign||(now<V.greet&&!V.hand&&!petting?GREET[d.breed]:null),pulse=act==='barks'?Math.max(0,Math.sin(now/130))*(now%1500<820?1:0):0
-    V.bark=pulse;V.howl=ease(V.howl||0,act==='howls'&&now%2600<1900?1:0,dt,5);V.up=ease(V.up,V.hand&&TOOLS[V.hand.kind].up?1:0,dt,6);V.low=ease(V.low||0,act==='low'?1:act==='still'?.5:0,dt,5);V.away=ease(V.away||0,act==='reserved'?1:0,dt,3);V.behind=ease(V.behind||0,V.sign==='hides'?1:0,dt,4)
+    dogSounds(now,act);V.bark=pulse;V.howl=ease(V.howl||0,act==='howls'&&now%2600<1900?1:0,dt,5);V.up=ease(V.up,V.hand&&TOOLS[V.hand.kind].up?1:0,dt,6);V.low=ease(V.low||0,act==='low'?1:act==='still'?.5:0,dt,5);V.away=ease(V.away||0,act==='reserved'?1:0,dt,3);V.behind=ease(V.behind||0,V.sign==='hides'?1:0,dt,4)
     if(act==='still')V.doze=ease(V.doze,.6,dt,8)
     if(act==='joy')V.joy=ease(V.joy,.8,dt,5)
     if(act==='tilt')V.tiltTo=.2

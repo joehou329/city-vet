@@ -54,15 +54,10 @@ function film(done){
 const owner=(g,x,y)=>{solid(g,[...block(x-6,y-5,0,12,10,15,'#39456b'),...block(x-8,y-6,15,16,12,20,'#e07a5f'),...block(x-5,y-5,36,11,10,12,'#e8b48c'),...block(x-6,y-6,46,13,12,5,'#4a2f22')])}
 function filmSound(coughs){ // a light tune, which stops for the cough. Returns a way to end it
     sound();if(!audio)return ()=>{}
-    const out=audio.createGain(),t0=audio.currentTime+.05;out.gain.value=.5;out.connect(audio.destination)
-    const note=(at,f,len,v,type='triangle')=>{const o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(0,t0+at);a.gain.linearRampToValueAtTime(v,t0+at+.02);a.gain.exponentialRampToValueAtTime(.001,t0+at+len);o.connect(a).connect(out);o.start(t0+at);o.stop(t0+at+len)}
-    ;[523,659,784,659,880,784,659,587,523,659,784,1047,880,784,659,784].forEach((f,i)=>note(i*.25,f,.3,.16))
-    ;[[5.8,330],[6.4,294],[7.2,330],[7.8,392],[9.6,294],[12.9,392],[13.2,494],[13.5,587],[14.1,784]].forEach(([at,f])=>note(at,f,.9,.14))
-    for(const at of [10.1,10.25,10.4,11.1,11.25,11.4])note(at,1180,.12,.05,'square')
-    for(const c of coughs)for(const at of [c,c+.17]){
-        const n=Math.round(audio.sampleRate*.13),b=audio.createBuffer(1,n,audio.sampleRate),a=b.getChannelData(0),s=audio.createBufferSource(),q=audio.createBiquadFilter()
-        for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/n*5)
-        s.buffer=b;q.type='bandpass';q.frequency.value=720;q.Q.value=1.2;s.connect(q).connect(out);s.start(t0+at)
-    }
+    const out=audio.createGain(),t0=audio.currentTime+.05;out.gain.value=.5;out.connect(master)
+    ;[523,659,784,659,880,784,659,587,523,659,784,1047,880,784,659,784].forEach((f,i)=>tone(out,t0+i*.25,f,.3,.16))
+    ;[[5.8,330],[6.4,294],[7.2,330],[7.8,392],[9.6,294],[12.9,392],[13.2,494],[13.5,587],[14.1,784]].forEach(([at,f])=>tone(out,t0+at,f,.9,.14))
+    for(const at of [10.1,10.25,10.4,11.1,11.25,11.4])tone(out,t0+at,1180,.12,.05,'square')
+    for(const c of coughs)hack(out,t0+c)
     return ()=>out.disconnect()
 }

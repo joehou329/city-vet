@@ -36,10 +36,10 @@ function weekAim(h){
     const n=dog(h.target).name;return chosen===h.target?[`#file [data-act=${h.action}]`,t('week').tip[h.action](n)]:[`#board [data-dog="${h.target}"]`,t('tip').dog(n)]
 }
 const reminded=new Set // dogs the player left without a choice: said once a day
-function remind(){
+function remind(here){ // here: beside the dog, not on the map. true when it says something
     const d=week()&&!S.over&&visiting&&V?.mode!=='morning'&&chosen!==null?dog(chosen):null,key=d&&d.id+'/'+S.day
-    if(!d?.visited||d.until!==null||d.choice_today||d.waiting||!('home' in d.can)||reminded.has(key))return
-    reminded.add(key);setTimeout(()=>say(t('week')[isPos(d)?'stillOut':'undecided'](d.name)),400)
+    if(!d?.visited||d.until!==null||d.choice_today||d.waiting||!('home' in d.can)||reminded.has(key))return false
+    const text=t('week')[isPos(d)?'stillOut':'undecided'](d.name);reminded.add(key);here?visitSay(text):setTimeout(()=>say(text),400);return true
 }
 const BY_MAIL=['found','cleared','early','unsure'] // these are told after the envelopes are open
 function effectText(e){ // what yesterday's choice did
@@ -58,6 +58,7 @@ function weekEnd(T){ // the only place that knows how the game ends
         return `<li><span>${c.what==='play'?'🎾':'🏠'}</span><div><b>${W[c.what](c.day,n)}</b> ${paws(c)}<br>${W.truth[c.what][c.infected?'ill':'well'](n,c.passed)}${bad&&c.fair?` <i>${W.fair[c.what]}</i>`:''}</div></li>`
     }
     const out=(T.out||[]).map(dog),named=l=>{const n=l.slice(0,3).map(d=>d.name),c=lang==='zh'?'、':', ';return l.length>3?n.join(c)+W.more(l.length-3):n.length>1?n.slice(0,-1).join(c)+t('story').and+n.at(-1):n[0]}
-    const kind=[out.filter(isPos),out.filter(d=>!isPos(d)&&!d.choice),out.filter(d=>!isPos(d)&&d.choice)],k=kind.findIndex(l=>l.length) // why the game was lost: found but let out, never visited, or sent to play
-    return `<h2>${W.over[S.over]()}</h2>${S.over==='time'&&out.length?`<p>${W.out(named(out))}</p>`:''}<ul class="won">${star(s.won,W.won)}${star(s.few,W.few(T.new))}${star(s.happy,W.happy(T.happy))}</ul>${T.choices.length?`<h3>${W.choices}</h3><ul class="told">${T.choices.map(told).join('')}</ul>`:''}<div class="review"><div><h3>${t('nothing')}</h3><p>${W.compare(T.new,T.nothing.toFixed(1))}</p></div><div><h3>${t('review').next}</h3><p>${S.over==='time'&&k>=0?W.why[k](named(kind[k])):W.next[S.over==='trust'?'trust':!s.won?'win':!s.few?'few':!s.happy?'happy':'more']}</p></div></div>${S.badges?.length?`<h3>${t('myBadges')}</h3>${badgeList(false)}`:''}<p>${W.first(dog(T.zero).name)}</p><h3>${t('tree')}</h3>${treeWords(T)}${tree(T)}<p class="muted">${W.real}</p>`
+    const kind=[out.filter(isPos),out.filter(d=>!isPos(d)&&!d.choice&&d.exam),out.filter(d=>!isPos(d)&&d.choice),out.filter(d=>!isPos(d)&&!d.choice&&!d.exam)],k=kind.findIndex(l=>l.length) // why the game was lost: found but let out, no choice, sent to play, or never visited
+    const plain=k>1&&kind[k].every(d=>d.cough===null&&!d.paws&&!['sleepy','picky'].includes(d.mood)),why=k<0?'':W.why[k](named(kind[k]))+(plain?W.luck:k>1&&kind[k].some(d=>d.paws)?W.prints:k===2?W.fine:'') // plain: nothing could be seen
+    return `<h2>${W.over[S.over]()}</h2>${S.over==='time'&&out.length?`<p>${W.out(named(out))}</p>`:S.over==='trust'?`<p>${W.tried}</p>`:''}<ul class="won">${star(s.won,W.won)}${star(s.few,W.few(T.new))}${star(s.happy,W.happy(T.happy))}</ul>${T.choices.length?`<h3>${W.choices}</h3><ul class="told">${T.choices.map(told).join('')}</ul>`:''}<div class="review"><div><h3>${t('nothing')}</h3><p>${W.compare(T.new,T.nothing.toFixed(1))}</p></div><div><h3>${t('review').next}</h3><p>${S.over==='time'&&why?why:W.next[S.over==='trust'?'trust':!s.won?'win':!s.few?'few':!s.happy?'happy':'more']}</p></div></div>${S.badges?.length?`<h3>${t('myBadges')}</h3>${badgeList(false)}`:''}<p>${W.first(dog(T.zero).name)}</p><h3>${t('tree')}</h3>${treeWords(T)}${tree(T)}<p class="muted">${W.real}</p>`
 }
