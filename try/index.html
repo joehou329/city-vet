@@ -103,7 +103,8 @@ dialog::backdrop{background:#232c4a99}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p,dialog ol,dialog .src{margin:0 0 12px}
 dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src li{border:0;padding:3px 0}
-dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 40px);margin:-16px -20px 14px;border-radius:12px;aspect-ratio:800/440;background:#dfe9ea}#end{width:min(1020px,96vw)}
+dialog h2:focus{outline:none}
+.cover{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:20px;background:#232c4ab8;overflow:auto}.cover[open]{display:flex}.cover>div{margin:auto;width:min(620px,100%);background:var(--card);border-radius:20px;padding:24px 28px;box-shadow:0 16px 50px #10162c66}.cover h1{clear:both;font-size:clamp(28px,5vw,40px);padding-top:10px;margin-bottom:12px}.cover h2{font-size:20px;margin:14px 0 0}.cover .starts{flex-direction:column}.cover .starts button{flex:none;font-size:18px;font-weight:800}.cover .starts small{font-weight:400}.cover p{font-size:17px;line-height:1.5}.cover .muted{font-size:13px;margin:12px 0 0}.cover .job{background:#f3f0fb;border-radius:12px;padding:10px 14px}.cover .go{width:100%;min-height:48px}.cover .back{float:left;margin:0}@media(max-width:640px){.cover{padding:10px}.cover>div{padding:16px}.cover p{font-size:16px;margin-bottom:9px}}#picture{display:block;width:calc(100% + 40px);margin:-16px -20px 14px;border-radius:12px;aspect-ratio:800/440;background:#dfe9ea}#end{width:min(1020px,96vw)}
 .go{background:var(--violet);border-color:var(--violet);color:#fff;font-size:17px;padding:9px 20px}
 .compare{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;margin:14px 0}
 .compare i{display:block;height:20px;border-radius:4px;background:#a9a6bd;min-width:3px}.compare i.you{background:var(--violet)}
@@ -170,7 +171,7 @@ dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 40px);marg
 }
 @media(min-width:641px) and (max-width:900px){.visiting #visit{height:540px}}
 @media(max-width:640px) and (max-height:600px){#mapbox{min-height:94px}#file,#board{max-height:64%}.panel{padding:6px 12px}#coach{padding:3px 10px}#coach p{line-height:1.35}}
-@media(max-width:350px){#say{font-size:13px;line-height:1.3;padding:5px 10px}header{gap:4px;padding:4px 5px;font-size:14px}#help,header button:not(.term){min-width:40px;padding:2px 5px}.pips i{width:5px}}
+@media(max-width:350px){.cover>div{padding:10px 12px}.cover h1{font-size:22px;padding-top:4px;margin-bottom:6px}.cover h2{margin:8px 0 0}.cover p{font-size:14px;line-height:1.4;margin-bottom:6px}.cover .starts{gap:6px;margin:6px 0 0}.cover .starts button{padding:6px 12px;font-size:16px}.cover .job{padding:6px 10px}.cover .muted{margin:6px 0 0}#say{font-size:13px;line-height:1.3;padding:5px 10px}header{gap:4px;padding:4px 5px;font-size:14px}#help,header button:not(.term){min-width:40px;padding:2px 5px}.pips i{width:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
 </style></head><body>
 <header><h1 data-t="title"></h1>
@@ -183,7 +184,7 @@ dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 40px);marg
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="wipe"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=edc992dc"></script><script src="text.js?v=edc992dc"></script><script src="sound.js?v=edc992dc"></script><script src="art.js?v=edc992dc"></script><script src="engine.js?v=edc992dc"></script><script src="visit.js?v=edc992dc"></script><script src="ending.js?v=edc992dc"></script><script src="lively.js?v=edc992dc"></script><script src="week.js?v=edc992dc"></script>
+<script src="check.js?v=de3c8e5d"></script><script src="text.js?v=de3c8e5d"></script><script src="sound.js?v=de3c8e5d"></script><script src="art.js?v=de3c8e5d"></script><script src="engine.js?v=de3c8e5d"></script><script src="visit.js?v=de3c8e5d"></script><script src="ending.js?v=de3c8e5d"></script><script src="lively.js?v=de3c8e5d"></script><script src="week.js?v=de3c8e5d"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -659,24 +660,34 @@ function choose(i,guest){if(i!==chosen)remind();if(!guest&&V?.mode==='morning')V
 }
 
 // ---------- Dialogs ----------
-function showIntro(first){
-    const more=`<details style="margin-top:14px"><summary>${t('srcTitle')}</summary><ul class="src">${t('src').map(s=>`<li>${s.replace('{days}',S.days)}</li>`).join('')}</ul></details><p class="muted">${t('disclaimer')}</p>`
-    $('intro').innerHTML=`<button class="swap" data-swap>${t('lang')}</button><button class="swap" data-sound></button><h2>${t('introTitle')}</h2>`+(first
-        ?`${t('intro').map(p=>`<p>${rich(p)}</p>`).join('')}<div class="starts">${S.morning?`<button class="go" data-hints="on" data-level="short" ${hints?'autofocus':''}>${t('startShort')}<small>${t('startShortInfo')}</small></button>`:''}<button class="${S.morning?'':'go'}" data-hints="on" data-level="easy" ${hints&&!S.morning?'autofocus':''}>${t('startHints')}<small>${t('startHintsInfo')}</small></button><button data-hints="off" ${hints?'':'autofocus'}>${t('startAlone')}<small>${t('startAloneInfo')}</small></button></div>${more}`
-        :`<ol>${(week()?t('week').steps:t('steps')).map(s=>`<li>${rich(s)}</li>`).join('')}</ol><h3>${t('wordList')}</h3><p>${Object.entries(t('terms')).map(([k,v])=>`<button class="term" data-term="${k}">${v[0]}</button>`).join(' · ')}</p><button class="go" data-hints="">${t('back')}</button>${more}`)
-    $('intro').querySelectorAll('[data-hints]').forEach(b=>b.onclick=async()=>{
-        $('intro').close()
-        if(!first)return
+const more=()=>`<details style="margin-top:14px"><summary>${t('srcTitle')}</summary><ul class="src">${t('src').map(s=>`<li>${s.replace('{days}',S.days)}</li>`).join('')}</ul></details><p class="muted">${t('disclaimer')}</p>`
+const swaps=()=>`<button class="swap" data-swap>${t('lang')}</button><button class="swap" data-sound></button>`
+function openIntro(html,cover,again){ // cover: the start page and the story fill the screen, and the help does not
+    const el=$('intro');el.className=cover?'cover':'';el.innerHTML=html;el.oncancel=cover?e=>e.preventDefault():null
+    soundSwitch();el.querySelector('[data-swap]').onclick=()=>{swap();again()}
+    if(!el.open)el.showModal();el.scrollTop=0
+}
+function showHelp(){
+    openIntro(`${swaps()}<h2 tabindex="-1" autofocus>${t('title')}</h2><ol>${(week()?t('week').steps:t('steps')).map(s=>`<li>${rich(s)}</li>`).join('')}</ol><h3>${t('wordList')}</h3><p>${Object.entries(t('terms')).map(([k,v])=>`<button class="term" data-term="${k}">${v[0]}</button>`).join(' · ')}</p><button class="go" data-hints="">${t('back')}</button>${more()}`,false,showHelp)
+    $('intro').querySelector('[data-hints]').onclick=()=>$('intro').close()
+}
+const ON='cityvet-on '+location.pathname // this tab has a game to go back to
+function showStart(saved){ // the first page on every load. saved: a game is waiting
+    const level=(k,on,name)=>`<button ${!saved&&k==='short'?'autofocus':''} data-level="${k}" data-hints="${on}">${t(name)}<small>${t(name+'Info')}</small></button>`
+    openIntro(`<div>${swaps()}<h1>${t('title')}</h1>${saved?`<button class="go" data-carry autofocus>${S.over?t('result'):t('carryOn',S.day)}</button>`:''}<h2>${t('pickLevel')}</h2><div class="starts">${level('short','on','startShort')}${level('easy','on','startHints')}${level('hard','off','startAlone')}</div><p class="muted">${t('disclaimer')}</p></div>`,true,()=>showStart(saved))
+    if(saved)$('intro').querySelector('[data-carry]').onclick=()=>{$('intro').close();if(S.over)showEnd()}
+    $('intro').querySelectorAll('[data-level]').forEach(b=>b.onclick=async()=>{
+        $('intro').close();const level=b.dataset.level
+        if((saved||S.level&&S.level!==level)&&!await newGame(saved?undefined:S.seed,level))return
         hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=greeting=hints;sawDay=false;showMe=false
-        const level=b.dataset.level||'hard'
-        if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
-        const start=()=>choose(innerWidth<=900?null:S.dogs.find(isPos).id) // a small screen starts with the whole street
-        start()
+        showStory()
     })
-    soundSwitch();$('intro').querySelector('[data-swap]').onclick=()=>{swap();showIntro(first)}
-    const top=$('intro').querySelector('h2');if(!first){top.tabIndex=-1;top.autofocus=true} // the help starts at the top
-    if(!$('intro').open)$('intro').showModal()
-    if(!first)$('intro').scrollTop=0
+}
+function showStory(){ // who you are and why you are here. The dog and the number come from day 1 of this game
+    const T=t('arrive'),pos=S.dogs.find(isPos),n=S.dogs.filter(d=>d.cough!==null&&d!==pos).length
+    openIntro(`<div>${swaps()}<button class="swap back" data-back>${t('toStart')}</button><h1>${T.title}</h1>${T.text(pos.name,n).map(p=>`<p>${rich(p)}</p>`).join('')}<p class="job">${rich(t('job'))}</p><button class="go" data-go autofocus>${T.go}</button></div>`,true,showStory)
+    $('intro').querySelector('[data-back]').onclick=()=>showStart()
+    $('intro').querySelector('[data-go]').onclick=()=>{$('intro').close();sessionStorage.setItem(ON,'1');choose(innerWidth<=900?null:pos.id)} // a small screen starts with the whole street
 }
 function treeWords(T){ // one line of the picture in words, then how to read the rest
     if(innerWidth<=860)return `<p class="muted">${t('treeList').info}</p>`
@@ -1034,20 +1045,21 @@ $('next').onclick=async()=>{
     if(!S.over){hear('dawn');$('toast').textContent=t('dayToast',S.day);$('toast').classList.add('show')}setTimeout(()=>$('toast').classList.remove('show'),1000)
     if(S.over)setTimeout(showEnd,still?0:WALK+500)
 }
-$('help').onclick=()=>showIntro(false)
+$('help').onclick=showHelp
 const swap=()=>{did=null;$('say').className=$('bubble').className='';lang=lang==='zh'?'en':'zh';localStorage.setItem('cityvet-lang',lang);draw()}
 $('lang').onclick=swap
-async function start(seed){
+async function start(seed){if(await newGame(seed))showStart()}
+async function newGame(seed,level=S?.level||(hints?'easy':'hard')){
     const game={seed:seed??Math.floor(Math.random()*9999)+1}
-    if(!await play('new',undefined,{...game,level:S?.level||(hints?'easy':'hard')})&&!await play('new',undefined,game))return // a simulation without levels refuses the first
-    setVisit(false);friends.clear();looked.clear();reminded.clear();sawRules=false;told.clear();heard.clear();sought.clear();aha.clear();dawn=null;chosen=picked=was=did=null;showMe=false;actors=[];draw();place(true);showIntro(true)
+    if(!await play('new',undefined,{...game,level})&&!await play('new',undefined,game))return // a simulation without levels refuses the first
+    setVisit(false);friends.clear();looked.clear();reminded.clear();sawRules=false;told.clear();heard.clear();sought.clear();aha.clear();dawn=null;chosen=picked=was=did=null;showMe=false;actors=[];sessionStorage.removeItem(ON);draw();place(true);return true
 }
 const upright=matchMedia('(max-width:640px)')
 const fit=()=>{setVisit(false);arrange(upright.matches);$(tall?'toast':'file').before($('visit'));view.k=0;focus=null;if(S){openPanel(null);paintGround();if(actors.length)place(true);coach()}}
 upright.onchange=fit;fit()
 ;(async()=>{
     const q=new URLSearchParams(location.search).get('seed')
-    if(oldId&&q===null&&await play('look')){draw();place(true)}
+    if(oldId&&sessionStorage.getItem(ON)&&await play('look')&&(q===null||S.seed===+q)){draw();place(true);showStart(true)}
     else if($('error').hidden)await start(q===null?undefined:+q)
     requestAnimationFrame(frame)
 })()
