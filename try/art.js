@@ -5,7 +5,7 @@
 //   screen()     plan position (and height) to picture position
 //   SPOT, SIGN   where dogs may stand, and where each name sign hangs
 //   paintGround  the street, painted into `ground`
-//   drawDog      one dog. heading: 0 right, 1 left, 2 toward the viewer, 3 away
+//   drawDog      one dog. heading: 0 right, 1 left, 2 toward the viewer, 3 away. lift: how high it jumps
 // Drawing may read the state S. It never decides anything.
 const MAP={w:0,h:0}
 let seed=5;const rand=()=>(seed=seed*16807%2147483647)/2147483647
@@ -167,7 +167,7 @@ function dogFaces(d,swing){
     return F
 }
 const TURN=[.42,Math.PI-.42,1.2,-1.1],sprites=new Map
-function drawDog(g,x,y,d,s,walk,heading,shadow=true){
+function drawDog(g,x,y,d,s,walk,heading,shadow=true,lift=0){
     const step=walk?1+Math.floor(walk)%4:0,k=24*s*(d.age==='puppy'?.72:1),W=108*s,H=96*s,key=[d.id,d.age,s,step,heading].join()
     let im=sprites.get(key)
     if(!im){
@@ -178,6 +178,6 @@ function drawDog(g,x,y,d,s,walk,heading,shadow=true){
         sprites.set(key,im)
     }
     if(shadow){g.fillStyle='#2b345a3a';g.beginPath();g.ellipse(x+2,y+1,(heading>1?.6:1)*k*LOOK[d.breed].len*.8,k*(heading>1?.75:.42),.08,0,7);g.fill()}
-    g.drawImage(im,x-W/2,y-H*.66,W,H)
+    g.drawImage(im,x-W/2,y-H*.66-lift,W,H)
 }
 arrange(false)

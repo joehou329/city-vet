@@ -283,6 +283,7 @@ function drawVisit(now){
     V.ears=ease(V.ears||0,petting?.34:V.shy>.4||act==='reserved'||V.behind>.5?.42:ill(d)?.24:-.04,dt,6)
     V.wag=ease(V.wag,V.sign&&V.sign!=='sheds'&&V.sign!=='low'?0:act==='joy'||act==='wiggle'?1:V.home>.5?petting?.5:0:petting?1:V.warm>.5?ill(d)?.18:.4:0,dt,3);V.tail=quiet?0:Math.sin(now/(115+60*(1-V.wag)))*.42*V.wag+(V.shy>.4?.5:0)
     const B=CLOSE[d.breed],young=d.age==='puppy'?.74:1,C=colors(d)
+    const up=hopUp(V,now,!quiet&&!petting&&!V.finger&&!V.hand&&!V.ball&&!V.brush&&!V.mode&&!act&&!ill(d)&&V.warm>.5&&V.shy<.1&&V.home<.01&&V.behind<.01&&!V.cough) // it jumps for joy
     // Picture
     Q.setTransform(D*k,0,0,D*k,0,0);const inBed=V.home>.5
     inBed?homeRoom(H,T):clinicRoom(H,T)
@@ -290,10 +291,10 @@ function drawVisit(now){
     if(V.behind<.02)owner()
     if(inBed)bedBack(T)
     Q.save();Q.beginPath();Q.rect(-50,-50,500,(inBed?T+30:T+2)+50);Q.clip()
-    Q.save();Q.translate(hx,T+hide+sleepy);Q.scale(scale,scale);Q.scale(young,1);dogBody(B,C,now);neckerchief(C);Q.restore()
-    Q.save();Q.translate(hx+V.lean*12,hy+V.joy*4);Q.rotate((V.tilt*(1-V.shy)-V.howl*.16-(act==='no_treat'?.12:0)+V.lean*.13+(inBed&&asleep?.1:0)));Q.scale(scale,scale);dogHead(B,C,now);Q.restore();if(V.behind>=.02)owner();Q.restore()
+    Q.save();Q.translate(hx,T+hide+sleepy-up);Q.scale(scale,scale);Q.scale(young,1);dogBody(B,C,now);neckerchief(C);Q.restore()
+    Q.save();Q.translate(hx+V.lean*12,hy+V.joy*4-up*1.12);Q.rotate((V.tilt*(1-V.shy)-V.howl*.16-(act==='no_treat'?.12:0)+V.lean*.13+(inBed&&asleep?.1:0)));Q.scale(scale,scale);dogHead(B,C,now);Q.restore();if(V.behind>=.02)owner();Q.restore()
     if(inBed)bedFront(T,H);else table(T,H)
-    const px_=inBed?64:56,py=inBed?T+4:T+2;for(const s of [-1,1]){Q.save();Q.translate(hx+s*px_*z*young,py);Q.scale(z*.92*young,z*.92*young);paw(0,0,B.mask==='soft'?C.coat:C.light,B.mask==='soft'?C.edge:C.crease);Q.restore()}
+    const px_=inBed?64:56,py=inBed?T+4:T+2;for(const s of [-1,1]){Q.save();Q.translate(hx+s*px_*z*young,py-up);Q.scale(z*.92*young,z*.92*young);paw(0,0,B.mask==='soft'?C.coat:C.light,B.mask==='soft'?C.edge:C.crease);Q.restore()}
     if(act==='no_treat')bone(hx+6,T-4,1.2)
     V.nosePoint=[hx+V.lean*12+V.at.nose[0]*scale,hy+V.joy*4+V.at.nose[1]*scale];V.headPoint=[hx,hy,z]
     const low=T+hide+sleepy,side=(x,y)=>[[hx-x*scale,y],[hx+x*scale,y]]

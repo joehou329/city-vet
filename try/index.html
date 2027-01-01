@@ -105,7 +105,7 @@ dialog::backdrop{background:#232c4a99}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p,dialog ol,dialog .src{margin:0 0 12px}
 dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src li{border:0;padding:3px 0}
-dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 60px);margin:-26px -30px 14px;aspect-ratio:800/440;background:#dfe9ea}#end{width:min(1020px,96vw)}
+dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 40px);margin:-16px -20px 14px;border-radius:12px;aspect-ratio:800/440;background:#dfe9ea}#end{width:min(1020px,96vw)}
 .go{background:var(--violet);border-color:var(--violet);color:#fff;font-size:17px;padding:9px 20px}
 .compare{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;margin:14px 0}
 .compare i{display:block;height:20px;border-radius:4px;background:#a9a6bd;min-width:3px}.compare i.you{background:var(--violet)}
@@ -172,7 +172,7 @@ dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 60px);marg
 }
 @media(min-width:641px) and (max-width:900px){.visiting #visit{height:540px}}
 @media(max-width:640px) and (max-height:600px){#mapbox{min-height:94px}#file,#board{max-height:64%}.panel{padding:6px 12px}#coach{padding:3px 10px}#coach p{line-height:1.35}}
-@media(max-width:350px){header{gap:4px;padding:4px 5px;font-size:14px}#help,header button:not(.term){min-width:40px;padding:2px 5px}.pips i{width:5px}}
+@media(max-width:350px){#say{font-size:13px;line-height:1.3;padding:5px 10px}header{gap:4px;padding:4px 5px;font-size:14px}#help,header button:not(.term){min-width:40px;padding:2px 5px}.pips i{width:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.glow{box-shadow:0 0 0 4px #ffb700}}
 </style></head><body>
 <header><h1 data-t="title"></h1>
@@ -185,7 +185,7 @@ dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 60px);marg
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
 <dialog id="intro"></dialog><dialog id="film"></dialog><dialog id="wipe"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=04dbce13"></script><script src="text.js?v=04dbce13"></script><script src="sound.js?v=04dbce13"></script><script src="art.js?v=04dbce13"></script><script src="engine.js?v=04dbce13"></script><script src="visit.js?v=04dbce13"></script><script src="film.js?v=04dbce13"></script><script src="ending.js?v=04dbce13"></script><script src="week.js?v=04dbce13"></script>
+<script src="check.js?v=b2c2259f"></script><script src="text.js?v=b2c2259f"></script><script src="sound.js?v=b2c2259f"></script><script src="art.js?v=b2c2259f"></script><script src="engine.js?v=b2c2259f"></script><script src="visit.js?v=b2c2259f"></script><script src="film.js?v=b2c2259f"></script><script src="ending.js?v=b2c2259f"></script><script src="lively.js?v=b2c2259f"></script><script src="week.js?v=b2c2259f"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -315,6 +315,7 @@ function coach(){
     if(hints&&visiting&&V?.mode){el.innerHTML=`${bulb}<p>${t('visit').coach[V.mode]}</p>`;glow('.days')}
     else if(hints&&visiting&&V?.story&&guide&&S.day===1&&!showMe&&told.get(V.id)[1]<3&&!V.hand&&!examined(dog(V.id))&&!dog(V.id).choice_today)el.innerHTML=`${bulb}<p>${t('visit').coach.listen(V.dog.name)}</p>`
     else if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
+    else if(newRules()&&!step&&S.hours>0&&S.hours<3&&!V?.mode&&!V?.hand){el.className='';el.innerHTML=`${bulb}<p>${t('lookNow',S.hours)}</p><button class="main elsewhere" data-coach="rules">${t('lookGo')}</button>`} // while there is still time to change one
     else if(!hints)el.innerHTML=`<p class="muted">${t('hintsAreOff')}</p><button class="quiet" data-coach="on">${t('hintsOn')}</button>`
     else if(step){
         const [k,at,n,name]=step
@@ -377,7 +378,7 @@ function whyHome(){const l=S.unhappy?.dogs||[];return l.length?[t('grumble').why
 function placeNews(){ // the first day of a new rule: what it changed
     const n=(s,p)=>s.dogs.filter(d=>d.place===p).length;return !was||week()||was.day!==S.day-1?[]:Object.entries(S.today).filter(([p,r])=>was.today[p]!==r).map(([p,r])=>t('placeNews')[r](t(p),n(was,p),n(S,p),S.dogs.filter(d=>d.place==='clinic'&&d.cough!==null).length))
 }
-const whyTrust=()=>Object.entries(S.today).filter(([p,r])=>S.upset[p]?.[r]).map(([p,r])=>`${t(p)}: ${t('rules')[p][r]} −${S.upset[p][r]}`).concat(S.dogs.filter(isOut).map(d=>t('outWhy',d.name,S.loose.cost)),whyHome()).join(', ')
+const whyTrust=()=>Object.entries(S.today).filter(([p,r])=>S.upset[p]?.[r]).map(([p,r])=>`${t(p)}${lang==='zh'?'：':': '}${t('rules')[p][r]} −${S.upset[p][r]}`).concat(S.dogs.filter(isOut).map(d=>t('outWhy',d.name,S.loose.cost)),whyHome()).join(lang==='zh'?'，':', ')
 function changes(){ // the morning report
     const list=[],T=t('morning'),M=week()?t('week').morning:T,safe=S.dogs.filter(d=>isPos(d)&&isHome(d)).length
     if(was&&was.day===S.day-1){
@@ -400,7 +401,7 @@ function badgeList(all){
     return `<div class="badges">${Object.keys(B).filter(k=>all||got.has(k)).map(k=>`<div class="badge ${got.has(k)?'':'todo'}"><span>${B[k][0]}</span><div>${B[k][1]}<small>${B[k][got.has(k)?2:3]}</small></div></div>`).join('')}</div>`
 }
 function review(T){ // what went well, and one thing to try next. Only after the game, from the truth Mesa sends
-    const R=t('review'),well=[],less=Math.round(T.nothing-T.new),late=T.cases.filter(c=>c.day>1&&c.where),count={}
+    const R=t('review'),well=[],less=Math.round(T.nothing-T.new),late=T.cases.filter(c=>c.day>1&&c.where||c.where==='table'),count={}
     if(S.over==='contained')well.push(R.chain(Math.min(S.day,S.days),S.days))
     if(less>0)well.push(R.less(less))
     if(S.suspect===T.zero)well.push(R.zero(dog(T.zero).name))
@@ -411,7 +412,7 @@ function review(T){ // what went well, and one thing to try next. Only after the
     late.forEach(c=>count[c.where]=(count[c.where]||0)+1)
     const [place,n]=Object.entries(count).sort((a,b)=>b[1]-a[1])[0]||[null,0],missed=T.cases.filter(c=>!c.signs&&!c.found).length
     const shut=T.used&&!T.used.includes('daycare')&&!T.used.includes('park')?Math.round(T.nothing-T.shut):0
-    const next=T.ending==='careless'?R.careless:S.over==='trust'?t('trustEnd'):S.over==='time'&&shut>0?R.shut(shut):place==='table'&&n>1?R.table(n):n>2?R.place(t(place),n,late.length):missed>1?R.silent(missed):S.suspect===null?R.guess:S.level==='short'?t('longer'):S.level==='easy'?R.hard:R.fresh
+    const next=T.ending==='careless'?R.careless:T.ending==='clinic'?R.table(T.table):endKey(T)==='kept'?R.kept:S.over==='trust'?t('trustEnd'):S.over==='time'&&shut>0?R.shut(shut):place==='table'&&n>1?R.table(n):n>2?R.place(t(place),n,late.length):missed>1?R.silent(missed):S.suspect===null?R.guess:S.level==='short'?t('longer'):S.level==='easy'?R.hard:R.fresh
     return `<div class="review"><div><h3>${R.well}</h3><ul>${well.slice(0,3).map(x=>`<li>✓ ${x}</li>`).join('')}</ul></div><div><h3>${R.next}</h3><p style="margin:4px 0 0">${next}</p></div></div>`
 }
 
@@ -627,6 +628,7 @@ function morningCard(){
     if(!lines.length&&!m.effect)lines.push(T.quiet);const [a,b]=m.trust;if(a!==b)lines.unshift(M[b<a?'down':'up'](a,b,whyTrust()));if(m.effect)lines.unshift(effectText(m.effect))
     return `${lines.map(x=>`<p style="margin-bottom:4px">${x}</p>`).join('')}<div class="two">${meet!==null?`<button class="go" data-dog="${meet}">${T.meet(dog(meet).name)}</button>`:''}<button class="${meet===null?'go':''}" data-leave>${T.street}</button></div>`
 }
+function showRules(){sawRules=true;if(tall)choose(null);openPanel('places');$('places').scrollIntoView({block:'nearest'});$('places').classList.add('look');setTimeout(()=>$('places').classList.remove('look'),6000);coach()}
 let sawRules=false // has the player looked at the rules for the places in this game?
 const newRules=()=>!week()&&!S.over&&S.day===1&&!sawRules&&Object.values(S.rules).every(r=>r==='open')
 function openPanel(p){
@@ -698,21 +700,22 @@ function tree(T){
     const key=Object.entries(place).map(([k,v])=>`<span class="tag"><i style="display:inline-block;width:18px;height:4px;background:${v};vertical-align:middle;margin-right:6px"></i>${t(k)}</span>`).join('')
     return `<div class="tags">${key}</div><div id="tree"><svg viewBox="0 0 ${W} ${H}">${s}</svg></div>`
 }
+const endKey=T=>T.ending==='strict'&&(T.spent?.home||0)>(T.spent?.places||0)?'kept':T.ending // trust ran out: too many dogs at home, or too much closed
 function endingWords(T){
     const lost=S.dogs.filter(d=>d.place==='gone').map(d=>d.name).join(t('story').and),less=Math.round(T.nothing-T.new)
     const before=(T.lost||[]).filter(l=>l.before).map(l=>dog(l.dog).name).join(t('story').and),gap=lang==='zh'?'':' '
-    return t('ending')[T.ending][1]({farewell:lost,clinic:T.table,spreading:less,almost:T.free}[T.ending])+(lost&&T.ending!=='farewell'?gap+t('gone',lost):'')+(before?gap+t('goneBefore',before):'')
+    return t('ending')[endKey(T)][1]({farewell:lost,clinic:T.table,spreading:less,almost:T.free}[T.ending],lost)+(lost&&T.ending!=='farewell'?gap+t('gone',lost):'')+(before?gap+t('goneBefore',before):'')
 }
 function nextTime(T){ // what the first shots are worth, and where the trust went
     const N=T.next,W=t('nextTime'),f=x=>x<.05?W.tiny:String(+x.toFixed(1)),pc=x=>x<.035?W.rare:Math.round(x*100)+'%',spent=Object.entries(T.spent||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${t('spentOn')[k]} −${n}`).join(lang==='zh'?'，':', '),extra=[]
-    if(N){const [a,b]=[N.none,N.now],l=N.shots.map(i=>dog(i).name);extra.push(`<h3>💉 ${W.title}</h3><p>${N.enough?W.all(l.length,f(a.sick),f(b.sick),f(a.ward),f(b.ward)):l.length===1?W.one(l[0],pc(a.own_sick),pc(b.own_sick)):W.own(l.length<4?l.slice(0,-1).join(lang==='zh'?'、':', ')+t('story').and+l.at(-1):W.some(l.length),f(a.own_sick),f(b.own_sick),f(a.own_ward),f(b.own_ward))} <span class="muted">${W.from}</span></p>`)}
+    if(N){/* null: no difference in these runs, or only luck */const gain=(k,f)=>{const a=f(N.none[k]),b=f(N.now[k]);return N.now[k]<N.none[k]&&a!==b?[a,b]:null},l=N.shots.map(i=>dog(i).name);extra.push(`<h3>💉 ${W.title}</h3><p>${N.enough?W.all(l.length,gain('sick',f),gain('ward',f)):l.length===1?W.one(l[0],gain('own_sick',pc)):W.own(l.length<4?l.slice(0,-1).join(lang==='zh'?'、':', ')+t('story').and+l.at(-1):W.some(l.length),gain('own_sick',f),gain('own_ward',f))} <span class="muted">${W.from}</span></p>`)}
     if(spent&&(S.over==='trust'||T.ending==='tired'))extra.push(`<p>${t('spent',spent)}</p>`)
     if(T.used&&S.over!=='time'&&!T.used.includes('daycare')&&!T.used.includes('park')&&Math.round(T.nothing-T.shut)>0)extra.push(`<p>${t('review').shut(Math.round(T.nothing-T.shut))}</p>`)
     return extra.join('')
 }
 function showEnd(){
     const T=S.truth,bye=`<div class="seg"><button class="go" data-new="same">${t('again')}</button><button data-new="fresh">${t('fresh')}</button><button data-new="">${t('look')}</button></div>`,most=Math.max(T.nothing,T.new,1),g=S.suspect===null?null:dog(S.suspect).name,z=dog(T.zero).name
-    $('end').innerHTML=week()?weekEnd(T)+bye:`${T.ending?`<canvas id="picture" role="img" aria-label="${t('ending')[T.ending][0]}"></canvas>`:''}<h2>${T.ending?t('ending')[T.ending][0]:t('end')[S.over](S.days)}</h2>${T.ending?`<p>${endingWords(T)}</p>`:''}<p><span class="stars" role="img" aria-label="${T.grade}/3">${'★'.repeat(T.grade)}${'☆'.repeat(3-T.grade)}</span> <b>${S.over==='trust'?t('trustGrade'):t('grades')[T.grade]}</b></p>${review(T)}${nextTime(T)}${S.badges?`<h3>${t('myBadges')}</h3>${badgeList(true)}`:''}<p>${t('endInfo',T.before,T.new,T.dead)}</p>${(T.loose||[]).map(l=>`<p>${t('outEnd',dog(l.dog).name,l.days,l.passed)}</p>`).join('')}<div class="compare"><span>${t('you')}</span><i class="you" style="width:${T.new/most*100}%"></i><b>${t('dogs',T.new)}</b><span>${t('nothing')}</span><i style="width:${T.nothing/most*100}%"></i><b>${t('dogs',T.nothing.toFixed(1))}</b></div><p>${S.suspect===T.zero?t('zeroYes',z):t('zeroNo',z,g)}</p><h3>${t('tree')}</h3>${treeWords(T)}${tree(T)}${bye}`
+    $('end').innerHTML=week()?weekEnd(T)+bye:`${T.ending?`<canvas id="picture" role="img" aria-label="${t('ending')[endKey(T)][0]}"></canvas>`:''}<h2>${T.ending?t('ending')[endKey(T)][0]:t('end')[S.over](S.days)}</h2>${T.ending?`<p>${endingWords(T)}</p>`:''}<p><span class="stars" role="img" aria-label="${T.grade}/3">${'★'.repeat(T.grade)}${'☆'.repeat(3-T.grade)}</span> <b>${S.over==='trust'?t('trustGrade'):t('grades')[T.grade]}</b></p>${review(T)}${nextTime(T)}${S.badges?`<h3>${t('myBadges')}</h3>${badgeList(true)}`:''}<p>${t('endInfo',T.before,T.new,T.dead)}</p>${(T.loose||[]).map(l=>`<p>${t('outEnd',dog(l.dog).name,l.days,l.passed)}</p>`).join('')}<div class="compare"><span>${t('you')}</span><i class="you" style="width:${T.new/most*100}%"></i><b>${t('dogs',T.new)}</b><span>${t('nothing')}</span><i style="width:${T.nothing/most*100}%"></i><b>${t('dogs',T.nothing.toFixed(1))}</b></div><p>${S.suspect===T.zero?t('zeroYes',z):t('zeroNo',z,g)}</p><h3>${t('tree')}</h3>${treeWords(T)}${tree(T)}${bye}`
     $('end').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{$('end').close();if(b.dataset.new)start(b.dataset.new==='same'?S.seed:undefined)})
     const top=$('end').querySelector('h2');top.tabIndex=-1;top.autofocus=true // the result comes first. Without this the browser scrolls to the first button
     if(!$('end').open){$('end').showModal();hear((week()?T.stars.won:T.grade>1)?'won':'lost')}
@@ -757,7 +760,7 @@ let actors=[]
 function place(instant){
     const to=spots(S)
     actors=S.dogs.map((d,i)=>{
-        const from=actors[i]?[actors[i].x,actors[i].y]:to[i],path=instant?[to[i],to[i]]:route(from,to[i])
+        const from=actors[i]?[actors[i].x+(actors[i].at?.x||0),actors[i].y+(actors[i].at?.y||0)]:to[i],path=instant?[to[i],to[i]]:route(from,to[i])
         const parts=path.slice(1).map((p,j)=>Math.hypot(p[0]-path[j][0],p[1]-path[j][1]))
         return {x:from[0],y:from[1],path,parts,total:parts.reduce((a,b)=>a+b,0),start:performance.now()+(instant?0:(i*37%11)*50),head:actors[i]?.head??i%2}
     })
@@ -848,19 +851,19 @@ function frame(now){
     camera()
     const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2])),calls=new Map(waiting_().map(x=>[x[0],callIcon(x)])),out=new Set(S.loose?.dogs)
     X.save();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,c.width,c.height);X.restore();X.drawImage(ground,0,0,MAP.w,MAP.h)
-    actors.forEach(a=>{move(a,now);[a.sx,a.sy]=screen(a.x,a.y)})
+    actors.forEach((a,i)=>{move(a,now);a.at=lively(S.dogs[i],a,now,i===chosen||i===hover||i===aimed);[a.sx,a.sy]=screen(a.x+a.at.x,a.y+a.at.y)})
     const order=S.dogs.filter(d=>d.place!=='gone').sort((a,b)=>actors[a.id].sy-actors[b.id].sy)
     for(const d of order){
-        const a=actors[d.id],s=d.place==='ward'?.72:1,x=a.sx,y=a.sy-(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null&&!a.walking?12:0),low=week()&&!a.walking&&(d.mood==='sleepy'||d.mood==='picky'),idle=still||a.walking?0:week()&&d.mood==='playful'?-Math.abs(Math.sin(now/230+d.id*2))*5:Math.sin(now/600+d.id*2)*.5
+        const a=actors[d.id],s=d.place==='ward'?.72:1,x=a.sx,y=a.sy-(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null&&!a.walking?12:0),low=week()&&!a.walking&&(d.mood==='sleepy'||d.mood==='picky'),idle=still||a.walking||a.at.step?0:Math.sin(now/600+d.id*2)*.5
         if(d.id===chosen||d.id===hover||mates.has(d.id)){
             X.beginPath();X.ellipse(x,y,31*s,14*s,0,0,7);X.fillStyle=d.id===chosen?'#5f4aa366':mates.has(d.id)?'#ffe45caa':'#ffffff77';X.fill()
             X.strokeStyle=d.id===chosen?'#5f4aa3':'#fff';X.lineWidth=(d.id===chosen?3:1.8)*u;X.stroke()
         }
         if(low){X.save();X.translate(x,y);X.scale(1.06,.72);drawDog(X,0,0,d,s,0,a.head);X.restore()} // it lies low
-        else drawDog(X,x,y+idle,d,s,a.walking?1+now/110+d.id:0,a.head)
+        else drawDog(X,x,y+idle,d,s,a.walking?1+now/110+d.id:a.at.step,a.walking?a.head:a.at.head,true,a.at.lift)
         if(d.until!==null&&!a.walking){X.strokeStyle='#fffdf5';X.lineWidth=2.6;X.lineCap='round';for(let i=-2;i<=2;i++){X.beginPath();X.moveTo(x+i*13,y+13);X.lineTo(x+i*13,y+1);X.stroke()}for(const o of [4,9]){X.beginPath();X.moveTo(x-29,y+o);X.lineTo(x+29,y+o);X.stroke()}}
         if(d.cough!==null){const p=((still?300:now)+d.id*431)%1900/1900,f=a.head===1?-1:1;if(p<.45)for(const o of [-5,1,6])blob(X,x+f*(30+p*26),y-20+o*(.5+p),2.5+p*6,2.5+p*5,`rgba(255,255,255,${.95-p*2})`)}
-        const f=a.head===1?-1:1,top=y-(d.age==='puppy'?42:52)*s
+        const f=a.at.head===1?-1:1,top=y-a.at.lift-(d.age==='puppy'?42:52)*s
         if(calls.has(d.id)&&!a.walking); // its sign says it
         else if(isPos(d))badge(x+12*f,top,'#c9304a','+')
         else if(d.waiting)badge(x+12*f,top,'#5f4aa3','...')
@@ -963,6 +966,7 @@ document.addEventListener('click',async e=>{
         const k=b.dataset.coach
         if(k==='on'||k==='off'){hints=k==='on';localStorage.setItem('cityvet-hints',k);showMe=false}
         if(k==='skip')guide=false
+        if(k==='rules')return showRules()
         if(k==='show'){if(visiting&&tall)choose(null);const step=lesson(),h=step?{target:step[0]==='open'?S.dogs.find(isPos).id:null}:S.hint;showMe=true;glowing=null;if(typeof h.target==='number')choose(h.target)}
         coach()
         if(k==='show'&&S.hint&&!lesson()&&typeof S.hint.target==='string')focus={place:S.hint.action}
@@ -1013,10 +1017,11 @@ document.addEventListener('click',async e=>{
 $('next').onclick=async()=>{
     if(!S)return
     if(S.over)return showEnd()
-    if(newRules()&&!lesson()){sawRules=true;if(tall)choose(null);openPanel('places');$('places').scrollIntoView({block:'nearest'});$('places').classList.add('look');setTimeout(()=>$('places').classList.remove('look'),6000);say(t('lookRules'));return} // once, on the first day
+    if(newRules()&&!lesson()){showRules();say(t(S.hours?'lookRules':'lookLater'));return} // once, on the first day
     if(remind(true))return // say it before the day is over. A second press goes on
     $('next').disabled=true // the last day takes a moment: Mesa also runs the no-action comparison
-    const before=S,went=await send('next')
+    const note=()=>{$('toast').textContent=t('working');$('toast').classList.add('show')},slow=setTimeout(note,700);if(S.day>=S.days){note();await new Promise(ok=>setTimeout(ok,60))} // the last day also works out the truth
+    const before=S,went=await send('next');clearTimeout(slow);if(!went||S.over)$('toast').classList.remove('show')
     setTimeout(()=>{$('next').disabled=false;if(document.activeElement===document.body)$('next').focus({preventScroll:true})},went?still?600:1400:0) // a quick second click must not skip a day
     if(!went)return
     showMe=false;did=null;was=before;$('say').classList.remove('show')

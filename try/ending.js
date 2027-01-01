@@ -94,14 +94,14 @@ const PICTURE={
         pals.forEach((d,i)=>sitter(d,594+i*136,410+i*8,.58,now,'calm',[i?-.9:-.6,0],true))
         if(!quiet)for(let i=0;i<7;i++){const u=(now/7000+i/7)%1;Q.globalAlpha=Math.sin(u*3.14)*.8;oval(120+i*100+Math.sin(u*5+i)*22,330-u*230,2.6,2.6,'#fff3c4');Q.globalAlpha=1}
     },
-    tired(c,now){c=atHome(c); // the street is empty, the dogs sit at the windows
+    tired(c,now,cross){c=atHome(c); // the street is empty, the dogs sit at the windows
         sky('#8f97bd','#c3bdd2','#e9d6cf');cloud(140,54,1,'#ffffff77');cloud(600,44,1.2,'#ffffff66')
         const walls=['#f0b7a4','#f3dca2','#b9d8cf','#c9c3e6'],tops=['#c4604c','#8877b0','#4f8a86','#c98545']
         for(let i=0;i<4;i++){const x=14+i*198;houseFront(x,322,178,206,walls[i],tops[i],true);if(c[i])windowDog(c[i],x+28,146,122,112,now,i===2?'sad':'tired','#ffe9b8');slab(x+66,272,40,50,3,'#7a5a48');oval(x+98,298,2.5,2.5,'#f2c94c')}
         slab(0,322,EW,22,0,'#dcd8df');slab(0,342,EW,100,0,'#8d92a6');for(let i=0;i<7;i++)slab(20+i*120+40,388,62,7,2,'#f2e4b4')
         slab(598,330,54,9,3,'#a9764c');oval(300,366,13,4,'#2b345a33');oval(300,354,13,13,'#e8573f');oval(296,350,4,3,'#ffffff88') // a ball nobody plays with
         const u=quiet?.4:now/5200%1;Q.save();Q.translate(-30+u*870,396-Math.sin(u*14)*22);Q.rotate(u*22);shape('#d08a3c',[-9,0],[0,-10,11,0],[0,9,-9,0]);Q.restore()
-        folk(690,420,.62,now,{i:5,vet:true,mood:'rest',arms:[[-36,52],[36,52]]})
+        if(cross)[[250,9],[440,4],[690,14]].forEach(([x,i])=>folk(x,430,.66,now,{i,mood:'cross',arms:[[34,26,-1],[-34,34,1]]}));else folk(690,420,.62,now,{i:5,vet:true,mood:'rest',arms:[[-36,52],[36,52]]})
     },
     clinic(c,now){ // the clinic is closed to be cleaned
         sky('#a9dcea','#e3f2ee');bush(64,330,1.5,'#6fae5c');bush(754,330,1.3,'#8d75cf');slab(120,70,560,262,8,'#f4fafb');slab(104,54,592,34,8,'#3f9fb0');cross(400,112,1.3);slab(0,330,EW,112,0,'#d9dfe4');slab(0,330,EW,8,0,'#c3ccd3')
@@ -131,7 +131,7 @@ const PICTURE={
         slab(214,384,372,18,7,'#c98a50');slab(232,400,340,50,0,'#a9764c');slab(330,368,70,16,2,'#fff');slab(338,373,44,3,1,'#b9c2d6');slab(470,358,30,27,5,'#fff');line(4,'#fff',[500,364],[514,370,500,380]);if(!quiet)for(const a of [0,9])line(2.6,'#ffffff66',[480+a,352],[474+a+Math.sin(now/400)*4,340,482+a,328])
         sitter(c[0],130,432,.72,now,'calm',[.9,-.3]);sitter(c[1],672,434,.7,now,'calm',[-.9,-.3]);if(c[2])sitter(c[2],286,446,.42,now,'sad',[.8,-.8]);bone(560,418,1.3)
     },
-    strict(c,now){c=atHome(c); // everything is shut, and the owners have had enough
+    strict(c,now){if(endKey(S.truth)==='kept')return PICTURE.tired(c,now,true);c=atHome(c); // everything is shut, and the owners have had enough
         sky('#b8c9dd','#e6e6e4');cloud(190,60,1.1,'#ffffffaa');cloud(620,76,.9,'#ffffff99');hill(236,26,'#b4cc96');houseFront(250,262,300,112,'#d8c79c','#b98a7c');for(const x of [280,350,420,490])slab(x,180,36,34,3,'#8d8578')
         hill(286,8,'#a5c184');sitter(c[0],310,346,.5,now,'sad',[.3,.6]);sitter(c[1],486,346,.5,now,'sad',[-.5,.6]);oval(398,352,13,4,'#2b345a33');oval(398,340,13,13,'#e8573f');oval(394,336,4,3,'#ffffff88')
         for(let i=0;i<14;i++){const x=206+i*30;slab(x-6,268,12,98,4,'#fffdf5');shape('#fffdf5',[x-6,270],[x,258],[x+6,270])}slab(196,286,408,11,3,'#f2ecdc');slab(196,338,408,11,3,'#f2ecdc')
