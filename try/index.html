@@ -864,11 +864,14 @@ function trail(){ // where the chosen dog has been, from place to place
         done.add(a+b);const p=at(a),q=at(b),side=a<b?9:-9;arrow([p[0]+side,p[1]+side],[q[0]+side,q[1]+side])
     }
 }
+let drawnAt=0,usedAt=0 // a phone stays cool: fewer pictures when nobody touches anything, almost none behind a page
+for(const k of ['pointerdown','pointermove','wheel','keydown'])addEventListener(k,()=>usedAt=performance.now(),{capture:true,passive:true})
 function frame(now){
     requestAnimationFrame(frame)
     if(!S||!actors.length)return
     if(visiting){talkOn(now);drawVisit(now);if(tall)return actors.forEach(a=>move(a,now))} // on a phone it covers the map
-    camera()
+    if(now-drawnAt<(document.querySelector('dialog[open]')?480:actors.some(a=>a.walking)||now-usedAt<1500?0:30))return
+    drawnAt=now;camera()
     const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2])),calls=new Map(waiting_().map(x=>[x[0],callIcon(x)])),out=new Set(S.loose?.dogs)
     X.save();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,c.width,c.height);X.restore();X.drawImage(ground,0,0,MAP.w,MAP.h)
     actors.forEach((a,i)=>{move(a,now);a.at=lively(S.dogs[i],a,now,i===chosen||i===hover||i===aimed);[a.sx,a.sy]=screen(a.x+a.at.x,a.y+a.at.y)})

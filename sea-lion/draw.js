@@ -66,6 +66,7 @@ function drawMap(g,W,H,now){
         const p=spots[a.id];lion(g,a,p.x,p.y,k*(a.place==='sea'?.42:.68),{now,face:p.face,walk:p.walk,open:p.bark>now?Math.abs(Math.sin(now/90)):0,swim:p.still&&(a.place==='pool'||a.place==='sea')})
         const [,y]=[0,p.y-k*.62*(a.ill?112:145)],mark=a.test?.positive?['+','#c23a3a']:a.waiting?['?','#8a6fc0']:a.test?['✓','#23734f']:null
         if(a.place!=='sea'){words(g,p.x,p.y+f*.75,a.name,f*.86,'#17324a','#ffffffcc')}
+        if(a.ill&&!mark&&a.place!=='sea')words(g,p.x,y,guessOf(a)?t('act')[guessOf(a)][0]:'❓',f*1.1,'#17324a','#fff') // what the player thinks it has
         if(mark&&a.place!=='sea'){oval(g,p.x,y,f*.8,f*.8,mark[1]);words(g,p.x,y,mark[0],f*1.05,'#fff')}
         if(p.bark>now)words(g,p.x+p.face*k*80,p.y-k*100,lang==='zh'?'嗷！':'Ark!',f,'#17324a','#fff')
         if(shine===a.id){g.strokeStyle='#ff9d00';g.lineWidth=4;g.beginPath();g.ellipse(p.x,p.y-k*36,k*78,k*62,0,0,7);g.stroke()}

@@ -28,7 +28,7 @@ async function finish(){
     const ok=await send(h.kind,a.id);view.busy=false;if(V!==view){draw();return}
     const b=body(),c=b.last_care,R=V.acts[a.id]
     if(!ok)speak('');else if(h.kind==='test')speak(t('tested',b.name),true);else if(h.kind==='release')return
-    else{speak(t(c.helped?'helped':c.helped===false?'not':'same',b.name),true);if(c.helped){hear('good');R.hop=performance.now();setTimeout(()=>bark(b,'happy'),350)}}
+    else{speak(careWords(b),true);if(c.helped){hear('good');R.hop=performance.now();setTimeout(()=>bark(b,'happy'),350)}}
     draw()
 }
 const spot=()=>{const R=V.acts[V.id],{gy,s}=geo();return V.hand?.step==='cup'?[R.x-R.face*92*s,gy+2*s]:[R.x-R.face*6*s,gy-58*s]} // the place that glows
