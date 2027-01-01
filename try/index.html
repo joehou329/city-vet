@@ -40,7 +40,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;padding:12p
 .glow{animation:glow 1.3s ease-in-out infinite alternate;border-radius:10px}
 @keyframes glow{from{box-shadow:0 0 0 3px #ffb70055}to{box-shadow:0 0 0 5px #ffb700}}
 .glow.aim{animation:aim .5s ease-in-out infinite alternate}@keyframes aim{from{box-shadow:0 0 0 3px #f08a00}to{box-shadow:0 0 0 8px #f08a00aa}}
-.did{background:#dff3e6;color:#17573a;font-weight:600;border-radius:8px;padding:7px 10px;margin:8px 0 0;font-size:14px;line-height:1.4;animation:did .6s ease-out}@keyframes did{from{opacity:0;transform:translateY(-8px);background:#8fdcae}}.place .did{color:#17573a;font-size:13px;padding:3px 8px}
+.did.bad{background:#fde3df!important;color:#8c1f33!important}.did{background:#dff3e6;color:#17573a;font-weight:600;border-radius:8px;padding:7px 10px;margin:8px 0 0;font-size:14px;line-height:1.4;animation:did .6s ease-out}@keyframes did{from{opacity:0;transform:translateY(-8px);background:#8fdcae}}.place .did{color:#17573a;font-size:13px;padding:3px 8px}
 .pips .gone{background:#ff6b57;animation:gone 1.6s ease-out forwards}@keyframes gone{0%,40%{transform:scale(1.35);background:#ff6b57}100%{transform:none;background:#ffffff2b}}
 #tip{position:fixed;z-index:5;display:none;max-width:min(270px,calc(100vw - 24px));background:#b34700;color:#fff;font-weight:600;font-size:15px;line-height:1.35;border-radius:10px;padding:8px 12px;box-shadow:0 4px 16px #232c4a66;pointer-events:none;animation:pop .45s ease-out}
 #tip:after{content:'';position:absolute;left:var(--x);margin-left:-9px;border:9px solid transparent;top:100%;border-top-color:#b34700}#tip.under:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#b34700}
@@ -92,19 +92,25 @@ li+li{border-top:1px solid #eeecf6}
 .signq{background:#f3f0fb;border-radius:10px;padding:8px 12px;margin-top:8px}.signq .seg{margin-top:6px}
 .close{float:right;border:0;font-size:20px;line-height:1;padding:4px 8px}
 dialog{border:0;border-radius:16px;padding:26px 30px;color:var(--ink);width:min(660px,94vw);max-height:92vh;overflow:auto}
+#film{padding:0;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#232c4a}#film canvas{display:block;width:100%;height:100%}#film button{position:absolute;right:12px;top:12px;min-height:44px;background:#232c4acc;color:#fff;border-color:#ffffff66}
+#film p{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);margin:0;width:max-content;max-width:88vw;padding:12px 20px;border-radius:16px;background:#fff;font-size:clamp(20px,3.4vw,32px);font-weight:800;text-align:center;text-wrap:balance;visibility:hidden}#film .on{visibility:visible}
 dialog::backdrop{background:#232c4a99}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p,dialog ol,dialog .src{margin:0 0 12px}
 dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src li{border:0;padding:3px 0}
-#end{width:min(1020px,96vw)}
+dialog h2:focus{outline:none}#end{width:min(1020px,96vw)}
 .go{background:var(--violet);border-color:var(--violet);color:#fff;font-size:17px;padding:9px 20px}
 .compare{display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 12px;align-items:center;margin:14px 0}
 .compare i{display:block;height:20px;border-radius:4px;background:#a9a6bd;min-width:3px}.compare i.you{background:var(--violet)}
+.chain,.chain ul{list-style:none;margin:0;padding:0}.chain{margin:8px 0 14px}.chain ul{margin-left:6px;padding-left:12px;border-left:3px solid #f0b8c0}.chain li{padding:3px 0;line-height:1.4}
 #tree{width:100%;overflow-x:auto;margin:6px 0 14px}
 #tree svg{display:block;min-width:760px;width:100%}
 #error{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;padding:10px;z-index:9}
 @media(max-width:1200px){header{gap:8px 14px;padding:8px 12px}header h1{font-size:17px}.bar{width:52px}.pips i{width:8px}#next{padding:7px 14px}main{grid-template-columns:minmax(0,1fr) 340px;gap:10px;padding:10px 12px}.place{padding:7px 9px 9px}.places{grid-template-columns:1.3fr 1fr 1fr}.days button{font-size:10px}.days b{white-space:nowrap}.place .seg{gap:4px}.place .seg button{font-size:13px}.place small{font-size:11px}}
 @media(max-width:900px){main>section{display:contents}#coach{position:sticky;top:0;z-index:3}.glow{scroll-margin:150px 0 16px}header h1{display:none}main{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}#mapbox{max-width:none}}
+.week #places{display:none!important}.week #mapbox{max-width:calc((100vh - 160px)*1.935)}.calls{margin:6px 0 14px}.calls li{border:0;padding:3px 0}.calls button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;background:#f7f5fd}.calls span{font-size:20px}
+.mood{font-weight:600;margin:6px 0}.mood small{font-weight:400;color:var(--soft)}.acts .go{grid-column:1/-1;padding:9px 14px}.acts .go small,.acts .go .cost{color:#fff}
+.won li,.told li{display:flex;gap:10px;align-items:center;border:0;padding:4px 0}.won,.told{margin:6px 0 16px}.told span{font-size:24px}
 /* A visit: one dog, close up. On a computer it is beside the map, so every dog stays in reach */
 .visiting #visit{display:block;position:relative;flex:1 1 440px;min-height:440px;border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.visiting #file{display:none!important}.visiting #board{flex:0 0 32%}#scene{cursor:grab}#scene:active{cursor:grabbing}
 #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -123,7 +129,7 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 #board .leads{background:#fff7d9;border:1px solid #efd98a;border-radius:12px;padding:6px 10px;margin:4px 0 8px}#board .leads p{margin:4px 0}#board .leads p{display:flex;align-items:center;gap:8px}#board .leads small{color:var(--soft);flex:1}.seek{border:1px dashed var(--line);border-radius:12px;padding:3px 10px;font-size:14px}
 #bubble .mate{border:0;background:var(--yellow);color:var(--ink);border-radius:9px;padding:1px 9px;font-weight:700;position:relative}#bubble .mate:after{content:'';position:absolute;inset:-10px -4px}
 #tray .mail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#tray.ask .mail button{padding:4px 2px;font-size:13px;line-height:1.2;min-height:66px;background:#fdf6e4;border-color:#e6d3a0}#tray.ask .mail b{display:block;font-size:14px}#tray.ask .mail .good{background:#dff3e6;border-color:#8cc5aa;opacity:1}#tray.ask .mail .bad{background:#fbe3e7;border-color:var(--red);opacity:1}#tray .mail i{font-style:normal;font-size:22px;display:block}
-#tray.exam{grid-template-columns:repeat(4,minmax(0,1fr))}#tray .seen svg{box-shadow:0 0 0 4px #5fd394}
+#tray.exam{grid-template-columns:repeat(4,minmax(0,1fr))}#tray.exam:has([data-act]){grid-template-columns:repeat(5,minmax(0,1fr))}#tray .seen svg{box-shadow:0 0 0 4px #5fd394}
 #shut{display:none}.visiting.notes #file{display:block!important;flex:0 0 40%}.visiting.notes #board{display:none}.visiting #file .close,.visiting #file .acts button:not([data-act=suspect]),.visiting #file .signq,.visiting #file .who canvas{display:none}
 @media(max-width:640px){.compare{grid-template-columns:1fr max-content}.compare span{grid-column:1/-1}.places,aside{grid-template-columns:1fr}aside{display:flex;align-items:stretch}}
 @media(pointer:coarse){.chip,.seg button,header button:not(.term){min-height:40px}.close{min-width:44px;min-height:44px}}
@@ -170,8 +176,8 @@ dialog ol,dialog .src{padding-left:22px}dialog .src{list-style:disc}dialog .src 
 <main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><canvas id="map" width="2400" height="1240" role="img"></canvas><button id="whole"></button><div id="zoomtip"></div><div id="visit"><canvas id="scene"></canvas><button id="leave" data-leave></button><div id="who"></div><p id="mood"></p><p id="pin" role="status"></p><div id="bubble" role="status"></div><div id="tray"></div><button id="shut" data-notes></button></div><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
-<dialog id="intro"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=d3321a41"></script><script src="text.js?v=d3321a41"></script><script src="art.js?v=d3321a41"></script><script src="engine.js?v=d3321a41"></script><script src="visit.js?v=d3321a41"></script>
+<dialog id="intro"></dialog><dialog id="film"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
+<script src="check.js?v=c73c7dcd"></script><script src="text.js?v=c73c7dcd"></script><script src="art.js?v=c73c7dcd"></script><script src="engine.js?v=c73c7dcd"></script><script src="visit.js?v=c73c7dcd"></script><script src="film.js?v=c73c7dcd"></script><script src="week.js?v=c73c7dcd"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -203,9 +209,10 @@ async function send(action,target){ // a player's action. If it is refused, find
 }
 const dog=i=>S.dogs[i],isPos=d=>d.tests.some(x=>x[1]),isHome=d=>d.until!==null||d.place==='ward'
 const cleared=d=>lastNeg(d)!==null&&(d.cough===null||lastNeg(d)>=d.cough) // the last test came after the cough began
-const lastNeg=d=>!isPos(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
-const testCost=d=>d.test_cost??S.cost.test,examined=d=>!!d.exam&&d.exam.day===S.day,asking=d=>examined(d)&&!!d.exam.sign&&d.exam.answer===null&&!S.over // asking: the player can still say if the dog's sign is normal
-const freeTalk=()=>S.cost.ask===0,byVisit=freeTalk // the owner talks during the visit
+const lastNeg=d=>!isPos(d)&&!early(d)&&d.tests.length?d.tests[d.tests.length-1][0]:null
+const isOut=d=>!!S.loose?.dogs.includes(d.id) // found, and out with other dogs
+const testCost=d=>d.test_cost??S.cost.test,examined=d=>!!d.exam&&d.exam.day===S.day&&(!week()||looked.has(d.id+'/'+S.day)),asking=d=>examined(d)&&!!d.exam.sign&&d.exam.answer===null&&!S.over // asking: the player can still say if the dog's sign is normal
+const freeTalk=()=>S.cost.ask===0||week(),byVisit=freeTalk // the owner talks during the visit
 const degrees=f=>lang==='zh'?`${((f-32)/1.8).toFixed(1)} °C`:`${f.toFixed(1)} °F`,isHot=f=>f>102.5
 function links(){ // dogs known to have met a confirmed dog, and how often
     const met={}
@@ -220,7 +227,7 @@ function links(){ // dogs known to have met a confirmed dog, and how often
 // ---------- Words that explain themselves. In a text, {isolated|stay home} is a word to select. ----------
 const rich=x=>x.replace(/\{(\w+)\|([^}]+)\}/g,(_,k,w)=>`<button class="term" data-term="${k}">${w}</button>`)
 function explain(b){
-    const k=b.dataset.term,[name,plain,more,from]=k.startsWith('breed')?t('breedCards')[k[5]]:t('terms')[k],el=$('term'),r=b.getBoundingClientRect()
+    const k=b.dataset.term,[name,plain,more,from]=k.startsWith('breed')?t('breedCards')[k[5]]:week()&&t('week').terms[k]||t('terms')[k],el=$('term'),r=b.getBoundingClientRect()
     ;(b.closest('dialog')||document.body).append(el)
     el.innerHTML=`<h3>${name}</h3><p>${plain}</p>${k.startsWith('breed')?`<p style="margin-top:6px">${more}</p><p class="muted" style="margin-top:6px">${t('cardEnd')}</p>`:more?`<details><summary>${t('more')}</summary><p>${more}${from?` (<a href="${SOURCES[from][0]}" target="_blank">${SOURCES[from][1]}</a>)`:''}</p></details>`:''}`
     if(!el.matches(':popover-open'))el.showPopover()
@@ -232,7 +239,7 @@ function explain(b){
 let hints=localStorage.getItem('cityvet-hints')!=='off',guide=false,sawDay=false,showMe=false,greeting=false,glowing=null,aimed=null // showMe: the player asked for the arrow. greeting: the arrow of the very first step, until the first press. glowing: what the page points at now. aimed: the dog or place under the arrow on the map
 const loose=d=>!isHome(d)&&d.place!=='gone'
 function lesson(){ // the next step of the guided start, or null when the player is on their own
-    if(!guide||S.over)return null
+    if(!guide||S.over||week())return null
     if(S.day===2&&S.hours===S.max_hours)return ['morning','',7]
     const d=S.dogs.find(isPos),mine=chosen===d.id,n=d.name,open=`#board [data-dog="${d.id}"]`
     if(S.day>1)return null
@@ -246,6 +253,7 @@ function lesson(){ // the next step of the guided start, or null when the player
 }
 // The next step comes from Mesa, which picks it from what the player can see. h: action, target, why
 function advice(h){
+    if(week())return weekAdvice(h)
     const T=t('next_')
     if(h.action==='next')return T[S.hours?'done':'hours'](S.dogs.filter(d=>d.waiting).length)+(S.suspect===null&&S.dogs.filter(isPos).length>2?' '+T.first():'')
     if(typeof h.target!=='number'){const loss=S.upset[h.action][h.target];return `${T.why[h.why==='trust'?'trust':h.action]()} ${T.rule(t(h.action),t('rules')[h.action][h.target],loss)}`}
@@ -253,6 +261,7 @@ function advice(h){
     return `${(T.why[h.why]||(()=>''))(n)} ${T[h.action==='ask'&&byVisit()?'meet':h.action](n)}`
 }
 function aim(h){ // [what to point at, what to say there]
+    if(week()&&h.action!=='next')return weekAim(h)
     const T=t('tip');if(h.action==='ask'&&byVisit())return [`#board [data-dog="${h.target}"]`,T.dog(dog(h.target).name)];if(h.action==='next')return ['#next',T.next()]
     if(typeof h.target!=='number')return [`[data-rule=${h.action}][data-value=${h.target}]`,T.rule(t('rules')[h.action][h.target])]
     const n=dog(h.target).name;return chosen===h.target?[`#file [data-act=${h.action}]`,T[h.action](n)]:[`#board [data-dog="${h.target}"]`,T.dog(n)]
@@ -283,7 +292,7 @@ function coach(){
     const glow=(at,block='nearest')=>{
         at=there(at);const e=at&&document.querySelector(at);if(!e)return
         if(away&&!showMe)return e.classList.add('elsewhere')
-        if(visiting&&(tall||e.closest('#visit'))){e.classList.add('glow');if(away)e.classList.add('elsewhere');if(at!==glowAt)setTimeout(()=>e.isConnected&&at==='.days'&&e.scrollIntoView({block:'nearest'}));glowing=at;return}
+        if(visiting&&(tall||e.closest('#visit'))){e.classList.add('glow');if(away)e.classList.add('elsewhere');if(at!==glowAt)setTimeout(()=>e.isConnected&&(at==='.days'||showMe&&!tall)&&e.scrollIntoView({block:'nearest'}));glowing=at;return}
         e.classList.add('glow')
         const host=e.closest('#file,#places,#board')?.id
         if(tall&&showMe&&host&&at!==glowAt&&!at.startsWith('#board [')){if(host!=='file')focus=null;openPanel(host)} // the first step points at the map
@@ -291,10 +300,10 @@ function coach(){
         glowing=at
     }
     const mark=(at,words,on)=>{if(!showMe&&!greeting)return;at=there(at);if(away)words='';if(at==='#shut')words=t('visit').close;if(!at||V?.mode)return $('tip').textContent='';document.querySelector(at)?.classList.add('aim');$('tip').textContent=words||'';aimed=on;placeTip()}
-    const step=hints&&lesson()
+    const step=hints&&lesson(),own=hints&&week()&&weekStep()
     const bulb='<span class="bulb" aria-hidden="true">💡</span>',off=`<button class="quiet" data-coach="off">${t('hintsOff')}</button>`
     if(hints&&visiting&&V?.mode){el.innerHTML=`${bulb}<p>${t('visit').coach[V.mode]}</p>`;glow('.days')}
-    else if(hints&&visiting&&V?.story&&guide&&S.day===1&&!showMe&&told.get(V.id)[1]<3)el.innerHTML=`${bulb}<p>${t('visit').coach.listen(V.dog.name)}</p>`
+    else if(hints&&visiting&&V?.story&&guide&&S.day===1&&!showMe&&told.get(V.id)[1]<3&&!V.hand&&!examined(dog(V.id))&&!dog(V.id).choice_today)el.innerHTML=`${bulb}<p>${t('visit').coach.listen(V.dog.name)}</p>`
     else if(S.over&&hints)el.innerHTML=`${bulb}<p>${t('overHint')}</p>`
     else if(!hints)el.innerHTML=`<p class="muted">${t('hintsAreOff')}</p><button class="quiet" data-coach="on">${t('hintsOn')}</button>`
     else if(step){
@@ -303,10 +312,11 @@ function coach(){
         const roams=(k==='open'||k==='near')&&chosen!==null&&!isPos(dog(chosen)) // the player looks at another dog: the guide only waits
         if(!roams||showMe||visiting&&tall)glow(at,'center')
         if(at)mark(at,visiting&&k==='days'&&!document.body.classList.contains('notes')?t('visit').open:t('tip')[{open:'dog',testCough:'test'}[k]||k]?.(name),k==='open'?S.dogs.find(isPos).id:null)
-    }else if(S.hint){
+    }else if(own){el.innerHTML=`${bulb}<p>${own[0]}</p>${off}`;glow(own[1])}
+    else if(S.hint){
         const h=S.hint
         el.innerHTML=`${bulb}<p><span class="step">${t('nextStep')}</span>${rich(advice(h))}</p><button class="main" data-coach="show">${t('showMe')}</button>${off}`
-        if(showMe||visiting&&(tall||h.target===chosen)){const [at,words]=aim(h);glow(at,'center');mark(at,words,h.action==='next'?null:typeof h.target==='number'?h.target:h.action)}
+        if(showMe||greeting&&week()||visiting&&(tall||h.target===chosen)){const [at,words]=aim(h);glow(at,'center');mark(at,words,h.action==='next'?null:typeof h.target==='number'?h.target:h.action)}
         else if(h.action==='next')$('next').classList.add('glow') // the day's work is done
     }else el.className='off',el.innerHTML=off
 }
@@ -332,9 +342,10 @@ function react(before,action,target){
     else if(action==='isolate')text=F.isolate(d.name,d.until>S.days?0:d.until,lost)
     else if(action==='exam')text=examText(d)
     else if(action==='usual'||action==='change')text=answerText(d,lost<0)
-    else if(d)text=F[action](d.name)
+    else if(action==='release'&&isPos(d)&&S.loose)text=t('outDid',d.name,S.loose.cost)
+    else if(d)text=(week()&&t('week').did[action]||F[action])(d.name,lost)
     else text=F.rule(t(action),t('rules')[action][target],S.upset[action][target],S.rules[action]===S.today[action])
-    did={at:d?target:action,text,owner:action==='ask'||!!d&&!!d.exam?.since&&action==='change'};spent=before.hours-S.hours
+    did={at:d?target:action,text,bad:action==='release'&&isPos(d),owner:action==='ask'||!!d&&!!d.exam?.since&&action==='change'};spent=before.hours-S.hours
     if(won.length&&tall)setTimeout(()=>prize(won),300)
     if(won.length&&!tall)prize(won)
     else setTimeout(()=>{ // a phone has no room to say it twice: the map says it only when the line beside the button is out of view
@@ -347,17 +358,23 @@ function prize(won){
     if(tall&&$('say').classList.contains('show')&&!$('say').classList.contains('prize'))return setTimeout(()=>prize(won),400) // let the player read the result first
     say(won.map(([,k])=>`${t('badges')[k][0]} <b>${t('newBadge')}: ${t('badges')[k][1]}</b>${tall&&won.length>1?'':`<br>${t('badges')[k][2]}`}`).join('<br>'),true) // two do not fit on a short map: the clue board explains them
 }
+function blame(){const b=S.loose.blamed;return t('blamed',b.day,dog(b.by).name,dog(b.dog).name)} // a found dog was out, and a playmate coughs now. It may be connected
+const metList=()=>(S.loose?.met||[]).map(m=>t('outMet',dog(m.dog).name,t('story').at[m.place]||t(m.place),m.mates.map(i=>dog(i).name))) // what a found dog did while it was out
+const whyTrust=()=>Object.entries(S.today).filter(([p,r])=>S.upset[p]?.[r]).map(([p,r])=>`${t(p)}: ${t('rules')[p][r]} −${S.upset[p][r]}`).concat(S.dogs.filter(isOut).map(d=>t('outWhy',d.name,S.loose.cost))).join(', ')
 function changes(){ // the morning report
-    const list=[],T=t('morning'),safe=S.dogs.filter(d=>isPos(d)&&isHome(d)).length
+    const list=[],T=t('morning'),M=week()?t('week').morning:T,safe=S.dogs.filter(d=>isPos(d)&&isHome(d)).length
     if(was&&was.day===S.day-1){
-        const why=Object.entries(S.today).filter(([p,r])=>S.upset[p][r]).map(([p,r])=>`${t(p)}: ${t('rules')[p][r]} −${S.upset[p][r]}`),gap=S.trust-was.trust
-        list.push([gap<0?'💔':'💛',gap<0?T.down(was.trust,S.trust,why.join(', ')):gap?T.up(was.trust,S.trust):T.same(S.trust)])
+        const gap=S.trust-was.trust
+        list.push([gap<0?'💔':'💛',gap<0?M.down(was.trust,S.trust,whyTrust()):gap?M.up(was.trust,S.trust):T.same(S.trust)])
     }
-    const link=(n,text)=>`<button class="link" data-dog="${n}">${text}</button>`,today=S.events.filter(e=>e[0]===S.day),clean=today.filter(e=>e[1]==='negative')
+    const link=(n,text)=>`<button class="link" data-dog="${n}">${text}</button>`,today=S.events.filter(e=>e[0]===S.day),soon=today.filter(e=>e[1]==='negative'&&early(dog(e[2]))),clean=today.filter(e=>e[1]==='negative'&&!soon.includes(e))
     for(const [,k,n] of today)if(k!=='negative')list.push([{positive:'🔎',cough:'💨',severe:'🏥',recovering:'🏠',died:'🌈',released:'🐕'}[k]||'•',link(n,t('ev')[k](dog(n).name))+(T[k]?' '+T[k]:'')])
     if(clean.length)list.push(['✅',`${T.negative} ${clean.map(e=>link(e[2],dog(e[2]).name)).join(', ')}`])
+    for(const x of metList())list.push(['🦠',x])
+    if(S.loose?.blamed)list.push(['🔗',blame()])
+    for(const e of soon)list.push(['⏳',`${link(e[2],dog(e[2]).name)}: ${notSure(dog(e[2]))}`])
     if(safe)list.push(['🏠',T.safe(safe)])
-    if(S.day>2&&S.suspect===null&&!S.over)list.push(['🧭',T.guess])
+    if(S.day>2&&S.suspect===null&&!S.over&&!week())list.push(['🧭',T.guess])
     return list
 }
 function badgeList(all){
@@ -390,33 +407,35 @@ function act(name,info,action,price,off,loss){
     const short=price>S.hours&&!off
     return `<button data-act="${action}" ${off||S.over||short?'disabled':''}>${name} ${cost(price)}<small class="${loss&&!short?'loss':''}">${short?t('nohours'):info}</small></button>`
 }
-const result=()=>`<p class="did">✓ ${did.text}</p>`
+const result=()=>`<p class="did${did.bad?' bad':''}">${did.bad?'⚠️':'✓'} ${did.text}</p>`
 function drawFile(){
     const el=$('file')
     if(visiting){openVisit(dog(chosen));drawTray()}
     if(chosen===null){
         const now=changes(),old=S.events.filter(e=>e[0]>=S.day-2&&e[0]<S.day).reverse()
-        el.innerHTML=`<h2>${S.day>1?t('changed',Math.min(S.day,S.days)):t('pick')}</h2>${now.length?`<ul class="changes">${now.map(([i,x])=>`<li><span aria-hidden="true">${i}</span><div>${x}</div></li>`).join('')}</ul>`:''}<p class="muted" style="margin-top:8px">${rich(t('pickInfo'))}</p>${old.length?`<h3 style="margin-top:12px">${t('news')}</h3><ul>${old.map(([d,k,n])=>`<li><span class="muted">${d>0?t('dayToast',d):t('before')}</span> <button class="link" data-dog="${n}">${t('ev')[k](dog(n).name)}</button></li>`).join('')}</ul>`:''}`
+        el.innerHTML=`${week()&&!S.over?callList():''}<h2>${S.day>1?t('changed',Math.min(S.day,S.days)):t('pick')}</h2>${now.length?`<ul class="changes">${now.map(([i,x])=>`<li><span aria-hidden="true">${i}</span><div>${x}</div></li>`).join('')}</ul>`:''}<p class="muted" style="margin-top:8px">${rich(t('pickInfo'))}</p>${old.length?`<h3 style="margin-top:12px">${t('news')}</h3><ul>${old.map(([d,k,n])=>`<li><span class="muted">${d>0?t('dayToast',d):t('before')}</span> <button class="link" data-dog="${n}">${k==='negative'&&dog(n).early?.includes(d-1)?`${dog(n).name}: ${notSure(dog(n))}`:t('ev')[k](dog(n).name)}</button></li>`).join('')}</ul>`:''}`
         return
     }
     const d=dog(chosen),pos=isPos(d),neg=lastNeg(d),r=d.report,tags=[]
     if(pos)tags.push(['bad',t('positive'),'confirmed'])
     if(d.cough!==null)tags.push(['warn',d.cough>0?t('coughing',d.cough):t('coughEarly'),'cough'])
     if(neg!==null)tags.push(['ok',t('negative',neg),'negative'])
+    if(early(d))tags.push(['',notSure(d),'test'])
     if(d.waiting)tags.push(['',t('waiting'),'test'])
     if(d.place==='ward')tags.push(['bad',t('inward'),'ward'])
-    else if(d.until!==null)tags.push(['',t(d.until>S.days?'isoEndless':'iso',d.until),'isolated'])
-    tags.push(['',d.shot?t('shotOn',d.shot):t(d.vax?'vax':'novax'),'vax'])
+    else if(d.until!==null)tags.push(['',week()?t('week').atHome:t(d.until>S.days?'isoEndless':'iso',d.until),'isolated'])
+    if(!week())tags.push(['',d.shot?t('shotOn',d.shot):t(d.vax?'vax':'novax'),'vax'])
     let h=`<button class="close" data-close aria-label="×">×</button><div class="who"><canvas id="face" width="208" height="168"></canvas><div><h2>${d.name}${tags.length>1?` <span class="tag state ${tags[0][0]}">${tags[0][1]}</span>`:''}</h2><p>${t('desc',t('breeds')[d.breed],t('ages')[d.age],t('social')[d.social],t('scarves')[scarf(d)])}</p></div></div><div class="tags">${tags.map(([c,x,k])=>`<button class="tag term ${c}" data-term="${k}">${x}</button>`).join('')}</div>`
-    if(d.place!=='gone'){
-        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${S.cost.exam?act(t('exam'),t(examined(d)?'examDone':'examInfo'),'exam',S.cost.exam,examined(d)):''}${act(t('test'),t(pos?'testDone':'testInfo'),'test',testCost(d),pos||d.waiting)}${S.cost.vaccinate&&!d.vax?act(t('vaccinate'),t(d.shot?'shotDone':d.can_shot?'shotInfo':'shotNo'),'vaccinate',S.cost.vaccinate,!d.can_shot):''}${d.until!==null&&d.place!=='ward'?act(t('release'),t('releaseInfo'),'release',S.cost.release):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div>${did&&did.at===d.id?result():''}${asking(d)?`<div class="signq"><p>${t('sign')[d.exam.sign](d.name)} <b>${t('normalQ',d.name)}</b></p><div class="seg"><button data-act="usual">${t('usual')}</button><button data-act="change">${t('change')}</button><button class="tag term" data-term="breed${d.breed}">${t('about',t('breeds')[d.breed])}</button></div></div>`:''}${d.exam?`<h3 style="margin-top:10px">${t('examDay',d.exam.day)}</h3><p>${examText(d)}</p>${d.exam.sign?`<p class="muted">${t('sign')[d.exam.sign](d.name)}${d.exam.since!=null?' '+t('answer').since(d.name,d.exam.since):''}</p>`:''}`:''}<p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
+    if(d.place!=='gone'&&week()){h+=weekCard(d);if(d.exam&&looked.has(d.id+'/'+d.exam.day))h+=`<h3 style="margin-top:10px">${t('examDay',d.exam.day)}</h3><p>${examText(d)}</p>`}
+    else if(d.place!=='gone'){
+        h+=`<div class="acts">${act(t('ask'),t('askInfo'),'ask',S.cost.ask,r&&r.day===S.day)}${S.cost.exam?act(t('exam'),t(examined(d)?'examDone':'examInfo'),'exam',S.cost.exam,examined(d)):''}${act(t('test'),t(pos?'testDone':'testInfo'),'test',testCost(d),pos||d.waiting)}${S.cost.vaccinate&&!d.vax?act(t('vaccinate'),t(d.shot?'shotDone':d.can_shot?'shotInfo':'shotNo'),'vaccinate',S.cost.vaccinate,!d.can_shot):''}${d.until!==null&&d.place!=='ward'?act(t('release'),isPos(d)&&S.loose?t('outCost',S.loose.cost):t('releaseInfo'),'release',S.cost.release,false,isPos(d)&&!!S.loose):act(t('isolate'),d.upset?t(d.upset>=S.trust?'isoEnd':'isoCost',d.upset):t('isoFree'),'isolate',S.cost.isolate,isHome(d),d.upset)}<button data-act="suspect" ${S.over?'disabled':''}>${t(S.suspect===d.id?'guessed':'guess')}<small>${t('free')}</small></button></div>${did&&did.at===d.id?result():''}${asking(d)?`<div class="signq"><p>${t('sign')[d.exam.sign](d.name)} <b>${t('normalQ',d.name)}</b></p><div class="seg"><button data-act="usual">${t('usual')}</button><button data-act="change">${t('change')}</button><button class="tag term" data-term="breed${d.breed}">${t('about',t('breeds')[d.breed])}</button></div></div>`:''}${d.exam?`<h3 style="margin-top:10px">${t('examDay',d.exam.day)}</h3><p>${examText(d)}</p>${d.exam.sign?`<p class="muted">${t('sign')[d.exam.sign](d.name)}${d.exam.since!=null?' '+t('answer').since(d.name,d.exam.since):''}</p>`:''}`:''}<p class="muted" style="margin-top:6px">${rich(t('words'))}</p>${d.upset&&!isHome(d)?`<p class="muted">${t('isoWhy')}</p>`:''}`
     }
     if(r){
         const log=picked===null?r.log:r.log.filter(x=>x[0]===picked),count={}
         log.forEach(x=>x[2].forEach(o=>count[o]=(count[o]||0)+1))
         const mates=Object.entries(count).map(([k,n])=>[dog(+k),n]).sort((a,b)=>isPos(b[0])-isPos(a[0])||b[1]-a[1])
         h+=`<h3 style="margin-top:10px">${t('log')} <span class="muted" style="font-weight:400">${t('asked',r.day)}</span></h3><div class="days">${r.log.map(([day,p])=>`<button class="${p} ${day===picked?'on':''}" data-day="${day}" aria-pressed="${day===picked}"><b>${t('ago',S.day-day)}</b><br>${t(p)}${day===d.cough?`<em title="${t('coughDay')}">!</em>`:''}</button>`).join('')}</div>${r.log.some(x=>x[0]===d.cough)?`<p class="muted"><b style="color:#b8590a">!</b> ${t('coughDay')}</p>`:''}${r.travel?`<p class="tag warn">${rich(t('travel'))}</p>`:''}<h3 id="mates" style="margin-top:8px">${picked===null?t('mates'):t('matesOn',t('ago',S.day-picked),t(log[0][1]))}</h3>${mates.length?chips(mates.map(([o,n])=>chip(o,n>1?' ×'+n:''))):`<p class="muted">${t('nomates')}</p>`}${log.some(x=>x[1]==='park')?`<p class="muted">${t('parkNote')}</p>`:''}${r.travel?'':`<p class="muted">${t('notravel')}</p>`}`
-    }else if(d.place!=='gone')h+=`<p class="muted" style="margin-top:12px">${t('askFirst')}</p>`
+    }else if(d.place!=='gone')h+=`<p class="muted" style="margin-top:12px">${week()?t('week').first:t('askFirst')}</p>`
     el.innerHTML=h
     const g=$('face').getContext('2d');g.scale(2,2);drawDog(g,46,62,d,1.75,0,0,false)
 }
@@ -424,10 +443,11 @@ let allOpen=false
 function drawBoard(){
     const alive=S.dogs.filter(d=>d.place!=='gone'),l=links(),leads=openLeads(),named=[...heard.keys()].map(dog).filter(d=>d.place!=='gone'&&!isPos(d)&&!leads.some(x=>x[0]===d.id)).slice(-8),lost=[...sought.keys()].map(dog).filter(d=>d.place!=='gone')
     const row=(at,name,all,none=t('none'))=>`<div class="row" id="${at}"><h3>${name}</h3>${all.length?all.join(''):`<span class="muted">${none}</span>`}</div>`
-    $('board').innerHTML=`<h2>${t('board')}</h2>${leads.length?`<div class="leads"><h3>${t('leads')}</h3>${leads.map(([i,by])=>`<p>${chip(dog(i))} <small>${t('leadBy',names(by))}</small></p>`).join('')}</div>`:''}${row('known',t('known'),S.dogs.filter(isPos).map(d=>chip(d)))}${row('coughs',t('coughs'),alive.filter(d=>d.cough!==null&&!isPos(d)).map(d=>chip(d)))}${byVisit()?row('heard',t('heard'),named.map(d=>chip(d)),t('heardHint'))+(lost.length?row('seek',t('seek'),lost.map(d=>`<span class="seek">${looks(d)}</span>`)):''):''}${row('linked',t('linked'),l.map(([d,n])=>chip(d,n>1?' ×'+n:'')),t('linkedHint'))}${S.badges?.length?`<h3>${t('myBadges')}</h3>${badgeList(false)}`:''}<p class="muted">${t('legend')}</p><details ${allOpen?'open':''}><summary>${t('all')}</summary><div class="chips">${alive.map(d=>chip(d)).join('')}</div></details>`
+    $('board').innerHTML=`<h2>${t('board')}</h2>${leads.length?`<div class="leads"><h3>${t('leads')}</h3>${leads.map(([i,by])=>`<p>${chip(dog(i))} <small>${t('leadBy',names(by))}</small></p>`).join('')}</div>`:''}${row('known',t('known'),S.dogs.filter(isPos).map(d=>chip(d)))}${row('coughs',t('coughs'),alive.filter(d=>d.cough!==null&&!isPos(d)).map(d=>chip(d)))}${byVisit()?row('heard',t('heard'),named.map(d=>chip(d)),t('heardHint'))+(lost.length?row('seek',t('seek'),lost.map(d=>`<span class="seek">${looks(d)}</span>`)):''):''}${week()?row('prints',t('week').prints,alive.filter(d=>d.paws&&!isPos(d)&&d.cough===null).sort((a,b)=>b.paws-a.paws).slice(0,8).map(d=>chip(d,' '+paws(d))),t('heardHint'))+row('stay',t('week').stay,alive.filter(d=>d.until!==null).map(d=>chip(d,d.certain&&!isPos(d)&&!d.waiting&&!d.cleared?' 🧪':''))):row('linked',t('linked'),l.map(([d,n])=>chip(d,n>1?' ×'+n:'')),t('linkedHint'))}${S.badges?.length?`<h3>${t('myBadges')}</h3>${badgeList(false)}`:''}<p class="muted">${t('legend')}</p><details ${allOpen?'open':''}><summary>${t('all')}</summary><div class="chips">${alive.map(d=>chip(d)).join('')}</div></details>`
     $('board').querySelector('details').ontoggle=e=>allOpen=e.target.open
 }
 function drawPlaces(){
+    document.body.classList.toggle('week',week());if(week())return $('places').innerHTML=''
     const tone={daycare:'#f2b92c',park:'#63ab5a',clinic:'#3f9fb0'}
     $('places').innerHTML=Object.entries(S.rules).map(([p,now])=>{
         const info=t('ruleInfo')[p][now],short=S.hours<S.cost[p]
@@ -443,6 +463,7 @@ function setVisit(on){
     else if(!$('say').classList.contains('prize'))$('say').classList.remove('show') // a message from the street
 }
 const ICON={
+    play:'<circle cx="23" cy="23" r="18" fill="#9fd64a"/><path d="M9 12c9 6 9 16 0 22M37 12c-9 6-9 16 0 22" fill="none" stroke="#fff" stroke-width="4"/>',
     exam:'<path d="M12 5v11a9 9 0 0018 0V5" fill="none" stroke="#3d4663" stroke-width="4" stroke-linecap="round"/><path d="M21 25v7a8 8 0 0016 0v-5" fill="none" stroke="#3d4663" stroke-width="4"/><circle cx="37" cy="22" r="6" fill="#dfe5ec" stroke="#6fb7dd" stroke-width="3.5"/>',
     vaccinate:'<path d="M5 41l9-9" stroke="#8b95a8" stroke-width="3" stroke-linecap="round"/><path d="M12 26L26 12l8 8-14 14z" fill="#8fd0b0" stroke="#3d7f66" stroke-width="2.5"/><path d="M30 16l7-7M32 4l10 10" stroke="#3d7f66" stroke-width="4" stroke-linecap="round"/>',
     light:'<path d="M27 5l14 14-6 4L23 11z" fill="#5d6890"/><path d="M22 12l12 12L16 42a5 5 0 01-8 0 5 5 0 010-8z" fill="#454f70" transform="translate(0 -2)"/><circle cx="36" cy="10" r="7" fill="#ffd24a"/>',
@@ -457,14 +478,15 @@ const ICON={
 function drawTray(){ // the vet's tools
     const d=dog(chosen),pos=isPos(d),kept=d.until!==null&&d.place!=='ward',T=t('visit')
     const icon=k=>`<svg viewBox="0 0 46 46" aria-hidden="true">${ICON[k]}</svg>`,held=V.hand&&{swab:'test',needle:'vaccinate'}[V.hand.kind],el=$('tray')
-    const tool=(k,name,cost_,done,loss='')=>`<button data-act="${k}" class="${held===k?'on hold':k==='suspect'&&S.suspect===d.id?'on':''}" ${done||S.over||cost_>S.hours?'disabled':''}>${icon(k)}${name}${cost_&&!done?`<span class="cost">${'<i></i>'.repeat(cost_)}${T.h(cost_)}</span>`:''}${loss}</button>`
-    const more=!!S.cost.exam,seen=examined(d),quiz=asking(d);el.className=V.mode==='exam'?'exam':V.mode?'ask':'';el.style.setProperty('--n',(more?6:5)-byVisit())
-    if(V.mode==='exam')el.innerHTML=['light','scope','thermo'].map(k=>`<button data-do="${k}" class="${V.hand?.kind===k?'on':''} ${V.seen[k]?'seen':''}">${icon(k==='scope'?'exam':k)}${T.tools[k]}</button>`).join('')+`<button data-do="finish">${icon('done')}${T.finish}</button>`
+    const tool=(k,name,cost_,done,loss='',on=k==='suspect'&&S.suspect===d.id)=>`<button data-act="${k}" class="${held===k?'on hold':on?'on':''}" ${done||S.over||cost_>S.hours?'disabled':''}>${icon(k==='home'?'isolate':k)}${name}${cost_&&!done?`<span class="cost">${'<i></i>'.repeat(cost_)}${T.h(cost_)}</span>`:''}${loss}</button>`
+    const more=!!S.cost.exam,seen=examined(d),quiz=asking(d);el.className=V.mode==='exam'?'exam':V.mode?'ask':'';el.style.setProperty('--n',week()?5:(more?6:5)-byVisit())
+    if(V.mode==='exam')el.innerHTML=['light','scope','thermo'].map(k=>`<button data-do="${k}" class="${V.hand?.kind===k?'on':''} ${V.seen[k]?'seen':''}">${icon(k==='scope'?'exam':k)}${T.tools[k]}</button>`).join('')+(week()&&'vaccinate' in d.can?tool('vaccinate',T.shotName(false),S.cost.vaccinate):'')+`<button data-do="finish">${icon('done')}${T.finish}</button>`
     else if(V.mode==='sign')el.innerHTML=`<p>${t('sign')[d.exam.sign](d.name)} <b>${t('normalQ',d.name)}</b></p><div class="two"><button data-act="usual">${t('usual')}</button><button data-act="change">${t('change')}</button></div><div class="two"><button class="plain" data-term="breed${d.breed}">${t('about',t('breeds')[d.breed])}</button><button class="plain" data-do="close">${t('unsure')}</button></div>`
     else if(V.mode==='morning')el.innerHTML=morningCard()
     else if(V.mode==='shot')el.innerHTML=`<p>${T.shotAsk(d.name)}</p><div class="two"><button class="go" data-do="needle">${T.shotGo}</button><button data-do="close">${T.shotNo}</button></div>`
-    else el.innerHTML=(byVisit()?'':tool('ask',t('ask'),S.cost.ask,d.report?.day===S.day))+(more?tool('exam',T.exam(seen,quiz),seen?0:S.cost.exam,seen&&!quiz):'')+tool('test',T.test(pos,d.waiting),testCost(d),pos||d.waiting,more&&!testCost(d)&&!pos&&!d.waiting?cost(0):'')+(more?tool('vaccinate',T.shotName(d.vax||d.shot),S.cost.vaccinate,!d.can_shot):'')+(kept?tool('release',t('release'),S.cost.release):tool('isolate',t('isolate'),S.cost.isolate,isHome(d),d.upset?`<span class="loss">${d.upset>=S.trust?t('isoEnd',d.upset):T.trust(d.upset)}</span>`:''))+(more?'':tool('suspect',T.first,0))+`<button data-notes>${icon('notes')}${T.notes}</button>`
-    const tag=V.mode==='morning'?null:pos?['bad',t('positive'),'confirmed']:d.waiting?['',t('waiting'),'test']:lastNeg(d)!==null?['ok',t('negative',lastNeg(d)),'negative']:null
+    else if(week())el.innerHTML=weekTray(d,tool)+`<button data-notes>${icon('notes')}${T.notes}</button>`
+    else el.innerHTML=(byVisit()?'':tool('ask',t('ask'),S.cost.ask,d.report?.day===S.day))+(more?tool('exam',T.exam(seen,quiz),seen?0:S.cost.exam,seen&&!quiz):'')+tool('test',T.test(pos,d.waiting),testCost(d),pos||d.waiting,more&&!testCost(d)&&!pos&&!d.waiting?cost(0):'')+(more?tool('vaccinate',T.shotName(d.vax||d.shot),S.cost.vaccinate,!d.can_shot):'')+(kept?tool('release',t('release'),S.cost.release,false,pos&&S.loose?`<span class="loss">${T.outCost(S.loose.cost)}</span>`:''):tool('isolate',t('isolate'),S.cost.isolate,isHome(d),d.upset?`<span class="loss">${d.upset>=S.trust?t('isoEnd',d.upset):T.trust(d.upset)}</span>`:''))+(more?'':tool('suspect',T.first,0))+`<button data-notes>${icon('notes')}${T.notes}</button>`
+    const tag=V.mode==='morning'?null:pos?['bad',t('positive'),'confirmed']:d.waiting?['',t('waiting'),'test']:lastNeg(d)!==null?['ok',t('negative',lastNeg(d)),'negative']:early(d)?['',notSure(d),'test']:null
     $('who').innerHTML=`<b>${d.name}</b>${tag?`<button class="tag term ${tag[0]}" data-term="${tag[2]}">${tag[1]}</button>`:''}${d.cough!==null?`<button class="tag term warn" data-term="cough">${T.cough}</button>`:''}`
     $('leave').textContent=tall?'‹ '+T.street:'✕';$('leave').title=T.street;$('shut').textContent=T.close;document.body.classList.toggle('home',d.until!==null)
     visitMood()
@@ -481,20 +503,30 @@ function useTool(k){ // one part of the exam. The first one asks Mesa for the wh
     if(k==='scope')sound()
     holdTool(k,async W=>{
         const before=S
-        if(!examined(dog(v.id))&&!await send('exam',v.id)){if(V===v){v.hand=null;drawTray()}return}
+        if(!week()&&!examined(dog(v.id))&&!await send('exam',v.id)){if(V===v){v.hand=null;drawTray()}return}
         spent=before.hours-S.hours;if(V!==v)return draw()
         const T=t('visit'),e=dog(v.id).exam,n=v.dog.name,zh=lang==='zh',hot=isHot(e.temp),C=f=>zh?(f-32)/1.8:f
-        v.seen[k]=true;W.shown=performance.now();W.until=W.shown+2600
+        if(k!=='scope')v.seen[k]=true;W.shown=performance.now();W.until=W.shown+2600
         W.result={rough:e.chest==='crackles',hot,from:C(97),value:C(e.temp),unit:zh?'°C':'°F'}
         if(k==='light')v.drip=e.nose==='clean'?null:e.nose
         if(k==='scope')listen(W.result.rough)
-        draw();visitSay(k==='light'?T.noseSay[e.nose](n):k==='scope'?T.chestSay[e.chest](n):T.tempSay(n,degrees(e.temp),hot))
-        if(v.seen.light&&v.seen.scope&&v.seen.thermo)setTimeout(()=>{if(V===v&&v.mode==='exam')finishExam()},3000)
+        draw();visitSay(k==='light'?T.noseSay[e.nose](n):k==='scope'?T.chestSay[e.chest==='throat'?'clear':e.chest](n):T.tempSay(n,degrees(e.temp),hot))
+        if(k==='scope')setTimeout(()=>{if(V===v&&v.mode==='exam'&&(!v.hand||v.hand===W))touchThroat()},2700)
+        examEnd(v)
     })
     $('bubble').className='';drawTray();coach()
 }
+const examEnd=v=>{if(v.seen.light&&v.seen.scope&&v.seen.thermo)setTimeout(()=>{if(V===v&&v.mode==='exam')finishExam()},3000)} // all three are done
+function touchThroat(){ // the second part of the chest exam: a finger strokes the throat
+    const v=V,T=t('visit')
+    holdTool('touch',()=>{
+        const sore=dog(v.id).exam.chest==='throat';v.seen.scope=true;if(sore){v.cough=1;v.coughAt=performance.now()+6000}
+        visitSay(T.throatSay[sore?'sore':'fine'](v.dog.name));drawTray();coach();examEnd(v)
+    })
+    drawTray();coach()
+}
 function finishExam(){
-    const d=dog(V.id);V.hand=null;V.mode=null
+    const d=dog(V.id);if(week()&&(still||Object.keys(V.seen).length))looked.add(d.id+'/'+S.day);V.hand=null;V.mode=null
     if(examined(d)){visitSay(examText(d));if(asking(d))askNormal(d)}
     drawTray();coach()
 }
@@ -551,28 +583,28 @@ function talkOn(now){ // every frame: say the next sentence when nothing else is
 let dawn=null // the morning card: results still closed, what is new, badges to show at the end
 function morning(before,won){
     const today=S.events.filter(e=>e[0]===S.day),mail=today.filter(e=>e[1]==='positive'||e[1]==='negative').map(e=>e[2])
-    const guest=S.morning,d=guest&&dog(guest.dog);if(!d||d.place==='gone')return
-    dawn={step:'hello',mail,seen:new Set,won,trust:S.trust-before.trust,patient:today.find(e=>e[1]==='cough'&&loose(dog(e[2])))?.[2]??null,
+    const e=S.effect,mail_=e&&BY_MAIL.includes(e.what),guest=e&&!mail_?{dog:e.dog,effect:e,how:dog(e.dog).until!==null||ill(dog(e.dog))?'photo':'visit'}:S.morning,d=guest&&dog(guest.dog);if(!d||d.place==='gone')return
+    dawn={step:'hello',effect:mail_?e:null,mail,seen:new Set,won,trust:[before.trust,S.trust],patient:today.find(e=>e[1]==='cough'&&loose(dog(e[2])))?.[2]??null,
         news:today.filter(e=>!['positive','negative','cough'].includes(e[1])).map(e=>t('ev')[e[1]](dog(e[2]).name))}
     choose(d.id,true);V.mode='morning';V.warm=Math.max(V.warm,.6);V.shy=0;drawTray();coach()
     $('visit').classList.toggle('photo',guest.how==='photo')
-    const T=t('dawn'),lines=[T[guest.how](d.name),T.helped[guest.helped]?.(d.name),T.story[guest.story](d.name)].filter(Boolean)
+    const T=t('dawn'),hi=guest.how==='photo'?d.until===null?T.sent(d.name):week()?t('week').photo(d.name):T.photo(d.name):T.visit(d.name),lines=guest.effect?[hi,effectText(guest.effect)]:[hi,T.helped[guest.helped]?.(d.name),T.story[guest.story](d.name)].filter(Boolean)
     const next=()=>{const x=V?.mode==='morning'&&dawn?.step==='hello'&&lines.shift();if(x)visitSay(x,true,next);else if(V)callOwner(false)}
     callOwner();next()
 }
 function morningCard(){
     const T=t('dawn'),m=dawn,left=m.mail.filter(i=>!m.seen.has(i))
     if(m.step==='hello')return `<div class="two" style="margin:0"><button class="go" data-dawn="${m.mail.length?'mail':'news'}">${m.mail.length?T.toMail(m.mail.length):T.next}</button></div>`
-    if(m.step==='mail')return `<p>${T.mail(m.mail.length)}</p><div class="mail">${m.mail.map(i=>{const o=dog(i),bad=o.tests[o.tests.length-1][1];return m.seen.has(i)?`<button class="${bad?'bad':'good'}" disabled><i>${bad?'🦠':'✅'}</i><b>${o.name}</b>${bad?T.bad:T.good}</button>`:`<button data-dawn="${i}"><i>✉️</i><b>${o.name}</b></button>`}).join('')}</div><div class="two">${left.length?left.length>1?`<button data-dawn="all">${T.openAll}</button>`:'':`<button class="go" data-dawn="news">${T.next}</button>`}</div>`
-    const M=t('morning'),lines=m.news.slice(0,3);if(m.patient!==null)lines.unshift(T.patient(dog(m.patient).name))
-    if(!lines.length)lines.push(T.quiet);if(m.trust)lines.unshift(M[m.trust<0?'down':'up'](S.trust-m.trust,S.trust,''))
-    return `${lines.map(x=>`<p style="margin-bottom:4px">${x}</p>`).join('')}<div class="two">${m.patient!==null?`<button class="go" data-dog="${m.patient}">${T.meet(dog(m.patient).name)}</button>`:''}<button class="${m.patient===null?'go':''}" data-leave>${T.street}</button></div>`
+    if(m.step==='mail')return `<p>${T.mail(m.mail.length)}</p><div class="mail">${m.mail.map(i=>envelope(i,m.seen.has(i))).join('')}</div><div class="two">${left.length?left.length>1?`<button data-dawn="all">${T.openAll}</button>`:'':`<button class="go" data-dawn="news">${T.next}</button>`}</div>`
+    const M=week()?t('week').morning:t('morning'),found=m.effect?.what==='found'&&loose(dog(m.effect.dog))?m.effect.dog:null,meet=m.patient??found,lines=m.news.slice(0,3);lines.unshift(...metList().slice(0,2));if(S.loose?.blamed)lines.unshift('🔗 '+blame());else if(m.patient!==null)lines.unshift(T.patient(dog(m.patient).name))
+    if(!lines.length&&!m.effect)lines.push(T.quiet);const [a,b]=m.trust;if(a!==b)lines.unshift(M[b<a?'down':'up'](a,b,whyTrust()));if(m.effect)lines.unshift(effectText(m.effect))
+    return `${lines.map(x=>`<p style="margin-bottom:4px">${x}</p>`).join('')}<div class="two">${meet!==null?`<button class="go" data-dog="${meet}">${T.meet(dog(meet).name)}</button>`:''}<button class="${meet===null?'go':''}" data-leave>${T.street}</button></div>`
 }
 function openPanel(p){
     if(visiting&&p!=='file'&&tall)setVisit(false)
     const fresh=p&&p!==panel;panel=p;document.body.dataset.panel=p||'';if(fresh)$(p).scrollTop=0;drawTabs()} // a hidden panel keeps its old scroll
 const drawTabs=()=>{
-    $('tabs').innerHTML=['file','places','board'].map(p=>`<button data-tab="${p}" class="${p===panel&&(p!=='file'||chosen===null)?'on':''}">${t('tabs')[p]}</button>`).join('')
+    $('tabs').innerHTML=['file','places','board'].filter(p=>p!=='places'||!week()).map(p=>`<button data-tab="${p}" class="${p===panel&&(p!=='file'||chosen===null)?'on':''}">${t('tabs')[p]}</button>`).join('')
     $('whole').textContent='‹ '+t('wholeMap');$('zoomtip').textContent=t('zoomTip')
 }
 function drawHours(){
@@ -591,9 +623,9 @@ function draw(){
     if(S.over)$('next').textContent=t('result')
     drawFile();drawBoard();drawPlaces();drawTabs();paintGround();coach()
 }
-function choose(i,early){if(!early&&V?.mode==='morning')V=null;if(i!==chosen){picked=null;$('file').scrollTop=0}chosen=i;focus=i===null?null:{dog:i};setVisit(i!==null&&canVisit(dog(i)));openPanel(i===null?null:'file');drawFile();coach()
-    if(!early&&dawn){const won=dawn.won;dawn=null;if(won.length)setTimeout(()=>prize(won),700)} // the morning is over
-    $('visit').classList.remove('photo');if(visiting&&!early)meet()
+function choose(i,guest){if(i!==chosen)remind();if(!guest&&V?.mode==='morning')V=null;if(i!==chosen){picked=null;$('file').scrollTop=0}chosen=i;focus=i===null?null:{dog:i};setVisit(i!==null&&canVisit(dog(i))&&(!week()||guest||!!dog(i).visited));openPanel(i===null?null:'file');drawFile();coach()
+    if(!guest&&dawn){const won=dawn.won;dawn=null;if(won.length)setTimeout(()=>prize(won),700)} // the morning is over
+    $('visit').classList.remove('photo');if(visiting&&!guest)meet()
 }
 
 // ---------- Dialogs ----------
@@ -601,34 +633,46 @@ function showIntro(first){
     const more=`<details style="margin-top:14px"><summary>${t('srcTitle')}</summary><ul class="src">${t('src').map(s=>`<li>${s.replace('{days}',S.days)}</li>`).join('')}</ul></details><p class="muted">${t('disclaimer')}</p>`
     $('intro').innerHTML=`<button class="swap" data-swap>${t('lang')}</button><h2>${t('introTitle')}</h2>`+(first
         ?`${t('intro').map(p=>`<p>${rich(p)}</p>`).join('')}<div class="starts">${S.morning?`<button class="go" data-hints="on" data-level="short" ${hints?'autofocus':''}>${t('startShort')}<small>${t('startShortInfo')}</small></button>`:''}<button class="${S.morning?'':'go'}" data-hints="on" data-level="easy" ${hints&&!S.morning?'autofocus':''}>${t('startHints')}<small>${t('startHintsInfo')}</small></button><button data-hints="off" ${hints?'':'autofocus'}>${t('startAlone')}<small>${t('startAloneInfo')}</small></button></div>${more}`
-        :`<ol>${t('steps').map(s=>`<li>${rich(s)}</li>`).join('')}</ol><h3>${t('wordList')}</h3><p>${Object.entries(t('terms')).map(([k,v])=>`<button class="term" data-term="${k}">${v[0]}</button>`).join(' · ')}</p><button class="go" data-hints="" autofocus>${t('back')}</button>${more}`)
+        :`<ol>${(week()?t('week').steps:t('steps')).map(s=>`<li>${rich(s)}</li>`).join('')}</ol><h3>${t('wordList')}</h3><p>${Object.entries(t('terms')).map(([k,v])=>`<button class="term" data-term="${k}">${v[0]}</button>`).join(' · ')}</p><button class="go" data-hints="">${t('back')}</button>${more}`)
     $('intro').querySelectorAll('[data-hints]').forEach(b=>b.onclick=async()=>{
         $('intro').close()
         if(!first)return
         hints=b.dataset.hints==='on';localStorage.setItem('cityvet-hints',b.dataset.hints);guide=greeting=hints;sawDay=false;showMe=false
         const level=b.dataset.level||'hard'
         if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
-        choose(innerWidth<=900?null:S.dogs.find(isPos).id) // a small screen starts with the whole street
+        const start=()=>choose(innerWidth<=900?null:S.dogs.find(isPos).id) // a small screen starts with the whole street
+        level==='short'?film(start):start()
     })
     $('intro').querySelector('[data-swap]').onclick=()=>{swap();showIntro(first)}
+    const top=$('intro').querySelector('h2');if(!first){top.tabIndex=-1;top.autofocus=true} // the help starts at the top
     if(!$('intro').open)$('intro').showModal()
+    if(!first)$('intro').scrollTop=0
+}
+function treeWords(T){ // one line of the picture in words, then how to read the rest
+    if(innerWidth<=860)return `<p class="muted">${t('treeList').info}</p>`
+    const c=T.cases.find(c=>c.source!==null);return `<p>${c?t('treeExample',dog(c.source).name,dog(c.id).name,t(c.where)):''}</p><p class="muted">${t('treeInfo')}</p>`
 }
 function tree(T){
     const place={daycare:'#d99a00',park:'#3f8a3a',clinic:'#2c8596'},kids={},info={}
     T.cases.forEach(c=>{info[c.id]=c;(kids[c.source]??=[]).push(c)})
+    if(innerWidth<=860){ // no room for the picture: a list from top to bottom
+        const L=t('treeList'),line=c=>`<li>${c.source===null?`<b>${dog(c.id).name}</b> ${L.first}`:`${dog(c.source).name} ${L.to} <b>${dog(c.id).name}</b> <small class="muted">${t(c.where)}, ${L.day(c.day)}</small>`}${c.found?' ✓':''}${kids[c.id]?`<ul>${kids[c.id].map(line).join('')}</ul>`:''}</li>`
+        return `<ul class="chain">${line(info[T.zero])}</ul>`
+    }
     const rows=[];(function walk(c){rows.push(c);(kids[c.id]||[]).forEach(walk)})(info[T.zero])
     const first=info[T.zero].day,last=Math.max(S.day,first+1),W=960,H=rows.length*25+44,x=d=>60+(d-first)/(last-first)*780,y=c=>42+rows.indexOf(c)*25
     let s=`<line x1="${x(1)}" x2="${x(1)}" y1="18" y2="${H}" stroke="#b9b6cc" stroke-width="2"/>`
     for(let d=first;d<=last;d++)if(d===first||d===1||d%5===0&&d>0)s+=`<text x="${x(d)}" y="13" text-anchor="middle" font-size="12" fill="#626a86">${d===first?t('before'):d}</text>`
-    for(const c of rows)if(c.source!==null){const p=info[c.source];s+=`<path d="M${x(p.day)} ${y(p)+7}V${y(c)}H${x(c.day)-7}" fill="none" stroke="${place[c.where]}" stroke-width="2.5"/>`}
+    for(const c of rows)if(c.source!==null){const p=info[c.source];s+=`<path d="M${x(p.day)} ${y(p)+7}V${y(c)}H${x(c.day)-9}m-7 -5l7 5l-7 5" fill="none" stroke="${place[c.where]}" stroke-width="2.5"/>`}
     for(const c of rows)s+=`<circle cx="${x(c.day)}" cy="${y(c)}" r="7" fill="${c.signs?'#c9304a':'#fff'}" stroke="#c9304a" stroke-width="2.5"/><text x="${x(c.day)+13}" y="${y(c)+5}" font-size="14" fill="#232c4a" stroke="#fff" stroke-width="4" paint-order="stroke" font-weight="${c.id===T.zero?700:400}">${dog(c.id).name}${c.found?' ✓':''}</text>`
     const key=Object.entries(place).map(([k,v])=>`<span class="tag"><i style="display:inline-block;width:18px;height:4px;background:${v};vertical-align:middle;margin-right:6px"></i>${t(k)}</span>`).join('')
     return `<div class="tags">${key}</div><div id="tree"><svg viewBox="0 0 ${W} ${H}">${s}</svg></div>`
 }
 function showEnd(){
-    const T=S.truth,most=Math.max(T.nothing,T.new,1),g=S.suspect===null?null:dog(S.suspect).name,z=dog(T.zero).name
-    $('end').innerHTML=`<h2>${t('end')[S.over](S.days)}</h2><p><span class="stars" role="img" aria-label="${T.grade}/3">${'★'.repeat(T.grade)}${'☆'.repeat(3-T.grade)}</span> <b>${S.over==='trust'?t('trustGrade'):t('grades')[T.grade]}</b></p>${review(T)}${S.badges?`<h3>${t('myBadges')}</h3>${badgeList(true)}`:''}<p>${t('endInfo',T.before,T.new,T.dead)}</p><div class="compare"><span>${t('you')}</span><i class="you" style="width:${T.new/most*100}%"></i><b>${t('dogs',T.new)}</b><span>${t('nothing')}</span><i style="width:${T.nothing/most*100}%"></i><b>${t('dogs',T.nothing.toFixed(1))}</b></div><p>${S.suspect===T.zero?t('zeroYes',z):t('zeroNo',z,g)}</p><h3>${t('tree')}</h3><p class="muted">${t('treeInfo')}</p>${tree(T)}<div class="seg"><button class="go" data-new="same">${t('again')}</button><button data-new="fresh">${t('fresh')}</button><button data-new="">${t('look')}</button></div>`
+    const T=S.truth,bye=`<div class="seg"><button class="go" data-new="same">${t('again')}</button><button data-new="fresh">${t('fresh')}</button><button data-new="">${t('look')}</button></div>`,most=Math.max(T.nothing,T.new,1),g=S.suspect===null?null:dog(S.suspect).name,z=dog(T.zero).name
+    $('end').innerHTML=week()?weekEnd(T)+bye:`<h2>${t('end')[S.over](S.days)}</h2><p><span class="stars" role="img" aria-label="${T.grade}/3">${'★'.repeat(T.grade)}${'☆'.repeat(3-T.grade)}</span> <b>${S.over==='trust'?t('trustGrade'):t('grades')[T.grade]}</b></p>${review(T)}${S.badges?`<h3>${t('myBadges')}</h3>${badgeList(true)}`:''}<p>${t('endInfo',T.before,T.new,T.dead)}</p>${(T.loose||[]).map(l=>`<p>${t('outEnd',dog(l.dog).name,l.days,l.passed)}</p>`).join('')}<div class="compare"><span>${t('you')}</span><i class="you" style="width:${T.new/most*100}%"></i><b>${t('dogs',T.new)}</b><span>${t('nothing')}</span><i style="width:${T.nothing/most*100}%"></i><b>${t('dogs',T.nothing.toFixed(1))}</b></div><p>${S.suspect===T.zero?t('zeroYes',z):t('zeroNo',z,g)}</p><h3>${t('tree')}</h3>${treeWords(T)}${tree(T)}${bye}`
     $('end').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{$('end').close();if(b.dataset.new)start(b.dataset.new==='same'?S.seed:undefined)})
+    const top=$('end').querySelector('h2');top.tabIndex=-1;top.autofocus=true // the result comes first. Without this the browser scrolls to the first button
     if(!$('end').open)$('end').showModal()
     $('end').scrollTop=0
 }
@@ -738,7 +782,7 @@ let tags=[] // the name labels on the map now: people tap them too
 const TONE={daycare:'#8f3a1d',park:'#2f6b3c',clinic:'#1f6572',home:'#4a4f6b'}
 const shown=()=>{ // the part of the chosen dog's log that the map explains
     const r=chosen===null?null:dog(chosen).report
-    return r?picked===null?r.log:r.log.filter(x=>x[0]===picked):[]
+    return r&&picked!==null?r.log.filter(x=>x[0]===picked):[] // only the day that the player selects
 }
 function arrow(a,b){
     const u=px(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(70,Math.hypot(b[0]-a[0],b[1]-a[1])*.22),n=Math.atan2(b[1]-my,b[0]-mx),k=9*u
@@ -760,26 +804,28 @@ function frame(now){
     if(!S||!actors.length)return
     if(visiting){talkOn(now);drawVisit(now);if(tall)return actors.forEach(a=>move(a,now))} // on a phone it covers the map
     camera()
-    const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2]))
+    const u=px(),log=shown(),mates=new Set(log.flatMap(x=>x[2])),calls=new Map(waiting_().map(x=>[x[0],callIcon(x)])),out=new Set(S.loose?.dogs)
     X.save();X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,c.width,c.height);X.restore();X.drawImage(ground,0,0,MAP.w,MAP.h)
     actors.forEach(a=>{move(a,now);[a.sx,a.sy]=screen(a.x,a.y)})
     const order=S.dogs.filter(d=>d.place!=='gone').sort((a,b)=>actors[a.id].sy-actors[b.id].sy)
     for(const d of order){
-        const a=actors[d.id],s=d.place==='ward'?.72:1,x=a.sx,y=a.sy-(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null&&!a.walking?12:0),idle=still||a.walking?0:Math.sin(now/600+d.id*2)*.5
+        const a=actors[d.id],s=d.place==='ward'?.72:1,x=a.sx,y=a.sy-(d.place==='clinic'&&S.today.clinic==='car'&&d.cough!==null&&!a.walking?12:0),low=week()&&!a.walking&&(d.mood==='sleepy'||d.mood==='picky'),idle=still||a.walking?0:week()&&d.mood==='playful'?-Math.abs(Math.sin(now/230+d.id*2))*5:Math.sin(now/600+d.id*2)*.5
         if(d.id===chosen||d.id===hover||mates.has(d.id)){
             X.beginPath();X.ellipse(x,y,31*s,14*s,0,0,7);X.fillStyle=d.id===chosen?'#5f4aa366':mates.has(d.id)?'#ffe45caa':'#ffffff77';X.fill()
             X.strokeStyle=d.id===chosen?'#5f4aa3':'#fff';X.lineWidth=(d.id===chosen?3:1.8)*u;X.stroke()
         }
-        drawDog(X,x,y+idle,d,s,a.walking?1+now/110+d.id:0,a.head)
+        if(low){X.save();X.translate(x,y);X.scale(1.06,.72);drawDog(X,0,0,d,s,0,a.head);X.restore()} // it lies low
+        else drawDog(X,x,y+idle,d,s,a.walking?1+now/110+d.id:0,a.head)
         if(d.until!==null&&!a.walking){X.strokeStyle='#fffdf5';X.lineWidth=2.6;X.lineCap='round';for(let i=-2;i<=2;i++){X.beginPath();X.moveTo(x+i*13,y+13);X.lineTo(x+i*13,y+1);X.stroke()}for(const o of [4,9]){X.beginPath();X.moveTo(x-29,y+o);X.lineTo(x+29,y+o);X.stroke()}}
         if(d.cough!==null){const p=((still?300:now)+d.id*431)%1900/1900,f=a.head===1?-1:1;if(p<.45)for(const o of [-5,1,6])blob(X,x+f*(30+p*26),y-20+o*(.5+p),2.5+p*6,2.5+p*5,`rgba(255,255,255,${.95-p*2})`)}
         const f=a.head===1?-1:1,top=y-(d.age==='puppy'?42:52)*s
-        if(isPos(d))badge(x+12*f,top,'#c9304a','+')
+        if(calls.has(d.id)&&!a.walking); // its sign says it
+        else if(isPos(d))badge(x+12*f,top,'#c9304a','+')
         else if(d.waiting)badge(x+12*f,top,'#5f4aa3','...')
         else if(cleared(d))badge(x+12*f,top,'#23734f','ok')
         else if(d.cough!==null)badge(x+12*f,top,'#d8700f','!')
     }
-    if(log.length)trail()
+    if(log.length&&!week())trail()
     placeTip()
     if(aimed!==null){ // a big arrow over the dog or place of the next step
         const sign=SIGN[aimed]&&screen(...SIGN[aimed]),a=actors[aimed],hop=still?0:Math.abs(Math.sin(now/260))*16,up=!sign&&a.sy<145 // no room above: point from below
@@ -799,13 +845,15 @@ function frame(now){
     const resting=rest.length?`${t('home')} · ${t('agoList',rest)}`:'',isIn=resting&&dog(chosen).place==='home'
     if(resting&&!isIn){const at=screen(homeX(chosen),homeY(chosen),62);label(resting,at[0],at[1],'#5f4aa3',13)}
     const names=new Set(picked===null?S.dogs.filter(isPos).map(d=>d.id):mates)
+    if(picked===null)calls.forEach((_,i)=>names.add(i))
     if(hover!==null)names.add(hover)
     if(chosen!==null){names.delete(chosen);names.add(chosen)} // drawn last, on top
     tags=[]
     for(const i of tall?[...names].reverse():names){
         const d=dog(i);if(d.place==='gone')continue
         const a=actors[i]
-        tags.push([i,...label(d.name+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64),i===chosen?'#5f4aa3':isPos(d)?'#c9304a':'#232c4a',i===chosen||innerWidth<=900?13:12,'#fff',!tall||i===chosen||i===aimed)])
+        const call=i!==chosen&&!a.walking&&calls.get(i),hop=call&&!still?Math.abs(Math.sin(now/420+i))*5*u:0 // a dog that calls: its sign moves
+        tags.push([i,...label((call?call+' ':'')+d.name+(out.has(i)?` · ${t('out')}`:'')+(i===chosen&&isIn?` · ${resting}`:''),a.sx,a.sy-(d.age==='puppy'?54:64)-hop,i===chosen?'#5f4aa3':call?'#ffd24a':isPos(d)?'#c9304a':'#232c4a',call?14:i===chosen||innerWidth<=900?13:12,call?'#232c4a':'#fff',!tall||i===chosen||i===aimed||!!call)])
     }
 }
 const point=e=>{const r=c.getBoundingClientRect(),u=px(),[l,top]=edges();return [l+(e.clientX-r.left)*u,top+(e.clientY-r.top)*u]}
@@ -813,7 +861,8 @@ function under(e,far){ // far: the dogs are small, so only one with a name, a si
     const u=px(),[x,y]=point(e)
     let best=null,min=Math.max(34,26*u)
     const tag=tags.findLast(([,l,t,r,b])=>x>l-6*u&&x<r+6*u&&y>t-6*u&&y<b+3*u);if(tag)return tag[0]
-    S.dogs.forEach(d=>{if(d.place==='gone')return;const a=actors[d.id];if(d.id===aimed&&Math.hypot(a.sx-x,a.sy-40-y)<44*u){min=0;best=d.id}const sign=isPos(d)||d.waiting||d.cough!==null||d.tests.length,q=Math.min(Math.hypot(a.sx-x,a.sy-18-y),sign?Math.hypot(a.sx-x,a.sy-50-y)+14:1e9);if(far&&!sign)return;if(q<min){min=q;best=d.id}})
+    const call=new Set(waiting_().map(x=>x[0]))
+    S.dogs.forEach(d=>{if(d.place==='gone')return;const a=actors[d.id];if(d.id===aimed&&Math.hypot(a.sx-x,a.sy-40-y)<44*u){min=0;best=d.id}const sign=isPos(d)||d.waiting||d.cough!==null||d.tests.length||call.has(d.id),q=Math.min(Math.hypot(a.sx-x,a.sy-18-y),sign?Math.hypot(a.sx-x,a.sy-50-y)+14:1e9);if(far&&!sign)return;if(q<min){min=q;best=d.id}})
     return best
 }
 
@@ -853,13 +902,15 @@ c.onclick=e=>{ // a tap on empty ground keeps the open file
 async function work(a,who){ // send a choice about a dog to Mesa and show what it did
     const before=S;if(!await send(a,who))return
     const answer=a==='usual'||a==='change',v=V;showMe=false
+    if(a==='visit'){spent=before.hours-S.hours;did=null;choose(who);draw();return toFile()} // the hour is used: go to the dog
     if(v){v.mode=v.sign=null;if(answer&&dog(who).exam.answer==='right'){v.rub=1.2;v.joy=1;for(let i=0;i<5;i++)v.bits.push({x:v.headPoint[0]-70+i*35,y:v.headPoint[1]-60,t:-i*.12,kind:'heart'})}}
     if(!S.over)react(before,a,who)
+    if(v&&a==='play'){v.joy=1;v.rub=1.5;for(let i=0;i<6;i++)v.bits.push({x:v.headPoint[0]-80+i*32,y:v.headPoint[1]-50,t:-i*.1,kind:'heart'})}
     if(visiting)callOwner(did.owner&&!S.over)
     if(v&&a==='vaccinate'&&!still)giveTreat()
     if(v&&a==='exam'&&asking(dog(who)))askNormal(dog(who))
     draw();if(!tall&&a==='exam')$('file').querySelector('.signq')?.scrollIntoView({block:'nearest'})
-    if(a==='isolate')place();if(S.over)setTimeout(showEnd,still?0:WALK)
+    if(['isolate','home','play'].includes(a))place();if(S.over)setTimeout(showEnd,still?0:WALK)
 }
 document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b||!S)return
@@ -889,6 +940,7 @@ document.addEventListener('click',async e=>{
         if(k==='mail'||k==='news')m.step=k;else for(const i of k==='all'?m.mail:[+k])if(!m.seen.has(i)){m.seen.add(i);if(dog(i).tests.at(-1)[1])V.joy=0;else V.joy=1}
         $('bubble').className='';callOwner(false);drawTray();coach()
     }
+    else if(b.dataset.free){const i=+b.dataset.free;if(await send('play',i)){if(V)V.joy=1;visitSay(t('week').did.play(dog(i).name,0));draw()}}
     else if(b.dataset.do){
         const k=b.dataset.do
         if(k==='finish')finishExam()
@@ -906,7 +958,8 @@ document.addEventListener('click',async e=>{
             else if(asking(dog(who)))askNormal(dog(who))
             else V.mode='exam'
             drawTray();coach()
-        }else await work(a,who)
+        }else if(week()&&a==='exam')finishExam(),draw() // no moving pictures: the result at once
+        else await work(a,who)
     }
     else if(b.dataset.rule){const before=S;if(await send(b.dataset.rule,b.dataset.value)){showMe=false;react(before,b.dataset.rule,b.dataset.value);draw()}}
     if(area&&!b.isConnected&&document.activeElement===document.body) // the panel was drawn again: keep the keyboard where it was
@@ -937,7 +990,7 @@ $('lang').onclick=swap
 async function start(seed){
     const game={seed:seed??Math.floor(Math.random()*9999)+1}
     if(!await play('new',undefined,{...game,level:S?.level||(hints?'easy':'hard')})&&!await play('new',undefined,game))return // a simulation without levels refuses the first
-    setVisit(false);friends.clear();told.clear();heard.clear();sought.clear();aha.clear();dawn=null;chosen=picked=was=did=null;showMe=false;actors=[];draw();place(true);showIntro(true)
+    setVisit(false);friends.clear();looked.clear();reminded.clear();told.clear();heard.clear();sought.clear();aha.clear();dawn=null;chosen=picked=was=did=null;showMe=false;actors=[];draw();place(true);showIntro(true)
 }
 const upright=matchMedia('(max-width:640px)')
 const fit=()=>{setVisit(false);arrange(upright.matches);$(tall?'toast':'file').before($('visit'));view.k=0;focus=null;if(S){openPanel(null);paintGround();if(actors.length)place(true);coach()}}

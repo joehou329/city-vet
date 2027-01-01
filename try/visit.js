@@ -17,11 +17,11 @@ const ill=d=>d.cough!==null
 function openVisit(d){
     if(V?.id===d.id)return V.dog=d
     const known=friends.get(d.id)??(d.social<1?0:.6)
-    V={id:d.id,dog:d,last:performance.now(),warm:known,shy:known<.5?1:0,joy:0,wag:0,look:[0,0],gaze:[0,0],gazeAt:0,blink:0,blinkAt:performance.now()+1500,tilt:0,tiltTo:0,cough:0,mode:null,seen:{},sign:null,drip:null,up:0,fav:0,greet:known>=.5&&!ill(d)&&d.until===null&&!quiet?performance.now()+2600:0,
+    V={id:d.id,dog:d,last:performance.now(),awake:performance.now()+9000,warm:known,shy:known<.5?1:0,joy:0,wag:0,look:[0,0],gaze:[0,0],gazeAt:0,blink:0,blinkAt:performance.now()+1500,tilt:0,tiltTo:0,cough:0,mode:null,seen:{},sign:null,drip:null,up:0,fav:0,greet:known>=.5&&!ill(d)&&d.until===null&&!quiet?performance.now()+2600:0,
         coughAt:performance.now()+3500,finger:null,stroke:0,rub:0,lean:0,home:d.until!==null?1:0,owner:0,ownerOn:false,hand:null,nose:0,boop:0,bits:[]}
 }
 // at: where the tool goes. time: seconds to hold it there. up: the dog has to sit up for it
-const TOOLS={swab:{at:'nose',time:.6},light:{at:'nose',time:.7},scope:{at:'chest',time:.7,up:1},thermo:{at:'ear',time:.8},needle:{at:'shoulder',time:1.1,up:1},treat:{at:'mouth',time:.3}}
+const TOOLS={swab:{at:'nose',time:.6},light:{at:'nose',time:.7},scope:{at:'chest',time:.7,up:1},touch:{at:'throat',time:1.1,up:1},thermo:{at:'ear',time:.8},needle:{at:'shoulder',time:1.1,up:1},treat:{at:'mouth',time:.3}}
 function holdTool(kind,done){clearTimeout(sayEnd);$('bubble').className='';callOwner(false);V.hand={kind,x:0,y:0,hold:0,free:true,done}} // the owner waits, and says the sentence again later
 const GREET=['wiggle','joy','tilt','barks','low','howls'] // how each breed says hello to someone it likes
 const FAVOR=['chest','head','ear','chin','ear','chest'] // where each breed likes a hand most
@@ -192,6 +192,7 @@ function glove(W,turn,now){ // the vet's hand with a tool. The tip of the tool i
     if(k==='thermo'){shape('#eef3f8',[-5,0],[5,0],[12,34],[-12,34]);slab(-19,30,38,96,14,'#fff');slab(-13,42,26,26,5,'#bfe6d2');oval(0,80,7,7,'#f08a5d')}
     if(k==='needle'){line(2.4,'#9aa6b8',[0,0],[0,26]);slab(-11,26,22,66,5,'#e8f3fa');slab(-8,30+54*u,16,58-54*u,3,'#8fd0b0');for(const y of [42,54,66,78])line(1.5,'#7d8aa0',[3,y],[9,y]);slab(-17,90,34,6,3,'#c7d3df');line(6,'#c7d3df',[0,94],[0,122-22*u]);slab(-12,118-22*u,24,7,3,'#8b95a8');g=-8}
     if(k==='treat'){bone(0,0,1.25);g=-78}
+    if(k==='touch'){slab(-9,-2,18,70,9,'#86c8ea');g=-58} // one finger strokes the throat
     slab(-20,96+g,46,72,20,'#6fb7dd');slab(-24,86+g,18,42,9,'#86c8ea');slab(2,84+g,16,44,8,'#86c8ea');slab(16,92+g,15,40,7,'#79bfe4');slab(-22,152+g,52,60,8,'#fff');Q.restore()
 }
 function reading(W,now,T){ // what the tool shows, once Mesa has answered
@@ -212,7 +213,7 @@ function drawVisit(now){
     V.tray=quiet||!V.tray?room:ease(V.tray,room,dt,8);document.getElementById('mood').style.bottom=document.getElementById('pin').style.bottom=room*k+3+'px' // the words lie on the table, not on the dog
     const T=H-V.tray-48,z=clamp((T-52)/305,.45,1.12) // T: the table edge. z: the size of the dog
     // Feelings
-    const petting=V.finger&&V.rub>0,asleep=V.home>.5&&!petting&&V.joy<.25
+    const petting=V.finger&&V.rub>0,asleep=V.home>.5&&!petting&&V.joy<.25&&now>V.awake // it wakes up when the player comes
     V.rub=Math.max(0,V.rub-dt);V.home=clamp(V.home+(d.until!==null?1:-1)*dt*(quiet?99:1.1),0,1)
     V.joy=ease(V.joy,petting?1:V.warm>.5?.12:0,dt,petting?2.2:.7);V.owner=ease(V.owner,V.ownerOn||V.sign==='hides'?1:0,dt,quiet?99:5)
     V.shy=ease(V.shy,V.warm>=.5?0:1-V.warm*1.5,dt,3);V.boop=Math.max(0,V.boop-dt*1.6)
@@ -250,7 +251,7 @@ function drawVisit(now){
     if(act==='no_treat')bone(hx+6,T-4,1.2)
     V.nosePoint=[hx+V.lean*12+V.at.nose[0]*scale,hy+V.joy*4+V.at.nose[1]*scale];V.headPoint=[hx,hy,z]
     const low=T+hide+sleepy,side=(x,y)=>[[hx-x*scale,y],[hx+x*scale,y]]
-    V.points={nose:[V.nosePoint],mouth:[[V.nosePoint[0],V.nosePoint[1]+38*scale]],chest:[[hx,low-26*scale]],ear:B.ear==='tall'||B.ear==='point'||B.ear==='half'?side(62*B.w,hy-92*scale):side(62*B.w+12,hy-46*scale),shoulder:side(96*B.body*young,low-58*scale),head:[[hx,hy-66*scale]],chin:[[hx,hy+82*scale]]}
+    V.points={nose:[V.nosePoint],mouth:[[V.nosePoint[0],V.nosePoint[1]+38*scale]],chest:[[hx,low-26*scale]],ear:B.ear==='tall'||B.ear==='point'||B.ear==='half'?side(62*B.w,hy-92*scale):side(62*B.w+12,hy-46*scale),shoulder:side(96*B.body*young,low-58*scale),head:[[hx,hy-66*scale]],chin:[[hx,hy+82*scale]],throat:[[hx,(hy+low+66*scale)/2]]}
     // The tool in the hand
     const W=V.hand
     $('visit').classList.toggle('holding',!!W) // the labels let a tool through

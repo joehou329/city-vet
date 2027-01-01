@@ -18,7 +18,7 @@ const boot = (async () => {
     const {loadPyodide} = await import(CDN + 'pyodide.mjs')
     const py = await loadPyodide({indexURL: CDN})
     postMessage({step: 1})
-    const files = ['serve.py', 'sim/game.py', 'sim/hint.py']
+    const files = ['serve.py', 'sim/game.py', 'sim/hint.py', 'sim/week.py']
     const get = async name => {
         const r = await fetch(name + self.location.search)
         if (!r.ok) throw Error(name)

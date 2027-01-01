@@ -5,6 +5,8 @@ just like a real investigator who knows the same things.
 """
 from collections import Counter
 
+from . import week
+
 RETEST = 3      # ASSUMED: days before a dog with a negative test is worth testing again
 SHOT_DAY = 3    # ASSUMED: the first days are for the outbreak
 LOW_TRUST = 20  # ASSUMED: time to give the owners some relief
@@ -14,6 +16,8 @@ def hint(s):
     """The action, its target, and a short code for the reason."""
     if s['over']:
         return None
+    if not s['places']:
+        return week.hint(s)
     dogs, cost, rules = s['dogs'], s['cost'], s['rules']
 
     def step(action, target, why):
