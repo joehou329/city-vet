@@ -64,7 +64,7 @@ function hintWords(h){
 function price(k,a){const gear=a?.place==='iso'&&!S.geared&&['lepto','algae','hungry','test'].includes(k);return [S.cost[k]+(gear?S.cost.gear:0),gear]}
 function draw(){
     if(!S)return
-    document.documentElement.lang=zh()?'zh-CN':'en';document.title=document.querySelector('header h1').textContent=t('title')
+    document.documentElement.lang=zh()?'zh-CN':'en';document.title=document.querySelector('#home span').textContent=t('title')
     $('day').textContent=t('day',S.day,S.days);$('hours').innerHTML=`${t('hours')} <span class="pips" role="img" aria-label="${S.hours}/${S.hours_max}">${[...Array(S.hours_max)].map((_,i)=>`<i class="${i<S.hours?'':'off'}"></i>`).join('')}</span>`
     $('trust').textContent=t('trust',S.trust);soundSwitch();document.querySelector('[data-lang]').textContent=t('other')
     const h=S.hint,H=t('hint'),C=$('coach');C.className=hints&&h?'':'off'
@@ -90,7 +90,7 @@ function closeView(){V=null;glow=null;speak('');talk.at=performance.now()+1200;d
 function page(html,again){const el=$('page');el.innerHTML=`<div><button class="swap" data-lang>${t('other')}</button><button class="swap" data-sound></button>${html}</div>`;page.again=again;el.oncancel=e=>e.preventDefault();soundSwitch();if(!el.open)el.showModal();el.scrollTop=0}
 const closePage=()=>{page.again=null;$('page').close()}
 function storyPage(saved){
-    page(`<h1>${t('title')}</h1>${t('story',S.day===1?S.animals.filter(a=>a.place!=='sea').length:3).map(p=>`<p>${p}</p>`).join('')}<p class="job">${t('job',S.days)}</p><ol class="steps">${t('steps').map(x=>`<li>${x}</li>`).join('')}</ol><button class="main" data-start="${saved?'carry':''}">${saved?S.over?t('results'):t('carry',S.day):t('start')}</button>${saved?`<button class="main" style="background:none;color:inherit" data-start="fresh">${t('fresh')}</button>`:''}`,()=>storyPage(saved))
+    page(`<h1>${t('title')}</h1>${saved?'':t('story',S.day===1?S.animals.filter(a=>a.place!=='sea').length:3).map(p=>`<p>${p}</p>`).join('')}<p class="job">${t('job',S.days)}</p><ol class="steps">${t('steps').map(x=>`<li>${x}</li>`).join('')}</ol><button class="main" data-start="${saved?'carry':''}">${saved?S.over?t('results'):t('carry',S.day):t('start')}</button>${saved?`<button class="main" style="background:none;color:inherit" data-start="fresh">${t('fresh')}</button><a class="main" style="background:none;color:inherit" href="https://joehou329.github.io/city-vet/try/">${t('levels')}</a>`:''}`,()=>storyPage(saved))
 }
 const newsLine=n=>`<li>${t('ev')[n.what](name(n.id),n.what==='result'&&one(n.id).test?.positive)}</li>`
 function newsPage(){const care=S.animals.filter(a=>a.last_care?.day===S.day-1&&a.place!=='sea'&&!(a.last_care.helped&&a.ill));page(`<h1>${t('morning',S.day)}</h1>${S.news.length?`<ul>${S.news.map(newsLine).join('')}</ul>`:`<p>${t('quietNight')}</p>`}${care.length?`<h3>${t('yesterday')}</h3><ul>${care.map(a=>`<li>${careWords(a,true)}</li>`).join('')}</ul>`:''}<button class="main" data-close>${t('ok')}</button>`,newsPage)}
@@ -108,6 +108,7 @@ document.addEventListener('click',async e=>{
     else if(!S||busy)return
     else if('hints' in d){hints=d.hints==='on';localStorage.setItem(KEY('hints'),d.hints);glow=null;draw()}
     else if('show' in d){const h=S.hint;if(V&&!V.pool&&V.id===h.target&&!V.hand)glow=h.action;else if(typeof h.target==='number')look(h.target);else{closeView();glow=h.action}draw()}
+    else if(b.id==='home')storyPage(true) // the game waits behind "Continue"
     else if(b.id==='back')closeView()
     else if('start' in d){closePage();if(d.start==='fresh')return begin();if(d.start==='same')return begin(S.seed);sessionStorage.setItem(KEY('on'),'1');if(S.over)endPage();else if(!d.start)speak(t('chat').beach(S.animals[0].name))}
     else if('close' in d)closePage()
