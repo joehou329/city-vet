@@ -3,6 +3,7 @@
 SOURCED values come from the pages listed in ../README.md. ASSUMED values were chosen
 so the game plays well. They are not measurements. Any number without a label is ASSUMED too.
 """
+from collections import Counter
 from random import Random
 
 import mesa
@@ -14,9 +15,9 @@ DAYS = 14
 GRADES = (.5, .7, .85)                # ASSUMED: share of new infections avoided. Luck alone often reaches .3
 CLEAR_DAYS = 2                        # days with no dog able to spread it freely = contained
 WEEK_COST = dict(visit=1, play=0, home=0, test=1, vaccinate=1)
-COST = dict(ask=0, exam=1, test=2, vaccinate=1, isolate=1, release=0, daycare=1, park=1, clinic=1)
+COST = dict(ask=0, exam=1, test=2, vaccinate=1, isolate=1, release=0, clean=1, daycare=1, park=1, clinic=1)
 RULES = dict(daycare=('open', 'groups', 'closed'), park=('open', 'closed'), clinic=('open', 'car'))
-UPSET = dict(daycare=dict(open=0, groups=3, closed=10), park=dict(open=0, closed=6),
+UPSET = dict(daycare=dict(open=0, groups=3, closed=7), park=dict(open=0, closed=4),
              clinic=dict(open=0, car=0))  # ASSUMED: trust lost per day
 EXAM_SAVES = 1                        # ASSUMED: hours saved when the swab is taken in the same visit as the exam
 EXAM_COUNTS = 3                       # ASSUMED: days for which owners accept a fever as a reason to isolate
@@ -24,12 +25,23 @@ SHOTS_BADGE = 3                       # ASSUMED: first doses for the badge
 UPSET_HEALTHY, UPSET_LINKED = 8, 2    # ASSUMED: trust lost by isolating a dog that looks well
 # What a level changes. All ASSUMED and chosen for play. SOURCED values are the same on every level.
 # healthy: trust lost by isolating a dog that looks well. More on short, where blind isolation would often win.
+# home: trust lost per day for each dog that looks well and has to stay home.
+# table: chance that a dog catches the virus from the clinic table or the vet's hands, per contagious dog before it.
+#        The same as a close contact in the waiting room, so that cleaning matters. Not a measurement.
 # loose: trust lost per day for each dog with a positive swab that is not kept at home.
 # spread: how easily a contact infects. opening: fewest and most infected dogs when the player arrives.
 # week: the 7-day rules in week.py. The game runs all days and is judged at the end. No place rules, and no dog dies.
 LEVELS = dict(short=dict(days=7, hours=6, week=True, test=1, groups=2, spread=.4, opening=(3, 3), healthy=0),
-              easy=dict(days=DAYS, hours=8, test=1, groups=2, spread=.6, opening=(5, 9), healthy=UPSET_HEALTHY, loose=5),
-              hard=dict(days=DAYS, hours=4, test=2, groups=3, spread=1, opening=(4, 9), healthy=UPSET_HEALTHY, loose=8))
+              easy=dict(days=DAYS, hours=8, test=1, groups=2, spread=.6, opening=(5, 9), healthy=UPSET_HEALTHY, loose=5, home=1, table=0),
+              hard=dict(days=DAYS, hours=7, test=2, groups=3, spread=1, opening=(4, 9), healthy=UPSET_HEALTHY, loose=8, home=1, table=.17))
+NEXT_RUNS, NEXT_DAYS, NEXT_START = 30, 28, 2  # ASSUMED: runs, days and first sick dogs of the next outbreak
+NEXT_ENOUGH = 10                      # MEASURED: with fewer shots the whole neighborhood differs only by luck
+TIRED, ALMOST = 30, 2                 # ASSUMED: trust that counts as worn out, and dogs still spreading that count as nearly done
+CLINIC_END = 3                        # ASSUMED: dogs infected at the clinic that, with a third of the new ones, make it the story of a lost game
+SHUT_DAYS = 3                         # days of closing that the end compares with doing nothing
+SHOT_TRUST = 2                        # ASSUMED: owners are glad that their dog is safer next time
+HOME_DAYS = 2                         # ASSUMED: owners accept this many days without complaint
+TABLE_DAYS = 2                        # SOURCED: up to 48 hours on surfaces
 ISOLATE_SICK, ISOLATE_EXPOSED = 28, 14  # SOURCED: LA County, March 2026
 
 SIGNS = .8                            # SOURCED: AVMA, about 20% show no signs
@@ -226,6 +238,7 @@ class Dog(mesa.Agent):
             if r.random() < SEVERE_DEATH and not m.week:
                 self.dead = True
                 m.trust -= 5
+                m.spent['died'] += 5
                 m.tell('died', self)
             else:
                 self.home_until = max(self.home_until or 0, self.onset + ISOLATE_SICK)
@@ -256,7 +269,7 @@ class Dog(mesa.Agent):
 
 
 class City(mesa.Model):
-    def __init__(self, seed=1, branch=None, opening=None, level='easy'):
+    def __init__(self, seed=1, branch=None, opening=None, level='easy', later=None):
         super().__init__(rng=seed)
         if level not in LEVELS:
             raise ValueError('level')
@@ -267,9 +280,16 @@ class City(mesa.Model):
         self.effect = None              # what this morning shows of an earlier choice
         self.cost = WEEK_COST if self.week else COST | dict(test=self.setting['test'])
         self.upset = UPSET | dict(daycare=UPSET['daycare'] | dict(groups=self.setting['groups']))
+        self.table = None               # nobody is counted before the player arrives
+        self.branch = branch
+        self.spent = Counter()          # why trust was lost
+        self.used = set()               # place rules the player has tried
         self.badges = {}                # kind: day
         self.finds = 0                  # dogs the player's own tests confirmed
         self.seed_used = seed
+        if later is not None:           # another outbreak among the same dogs, see next_time()
+            self.again(later)
+            return
         if opening:                     # skip the openings that were thrown away
             self.random.setstate(opening)
         self.opening = self.random.getstate()
@@ -280,6 +300,8 @@ class City(mesa.Model):
         self.hours = self.setting['hours']
         self.clear = 0
         self.over = None
+        self.table = []                 # (day, dog, how contagious then): who was handled at the clinic since it was cleaned
+        self.cleaned = self.day
         self.story = None               # the truth, worked out once at the end
         self.suspect = None
         self.known_at_start = self.infected_count()
@@ -348,6 +370,11 @@ class City(mesa.Model):
                 d.unnamed.append((self.day, d.place, memory.choice(missed)))
             if self.week:
                 week.feel(d)
+        if self.table is not None and self.setting.get('table'):
+            self.table = [(t, d, v) for t, d, v in self.table if self.day - t < TABLE_DAYS]
+            for d in self.dogs:
+                if d.place == 'clinic' and not (self.today['clinic'] == 'car' and d.coughing()):
+                    self.handle(d)
 
     def mix(self, room, place, meetings):
         pairs = {}
@@ -390,7 +417,10 @@ class City(mesa.Model):
         if self.week:
             lost = sum(week.HOME_TRUST for d in self.dogs if d.home_until is not None and not (d.coughing() or d.confirmed()))
         else:
-            lost = sum(self.upset[place][rule] for place, rule in self.rules.items()) + self.setting['loose'] * len(loose)
+            why = dict(places=sum(self.upset[place][rule] for place, rule in self.rules.items()),
+                       loose=self.setting['loose'] * len(loose), home=self.setting['home'] * len(self.unhappy()))
+            self.spent.update(why)
+            lost = sum(why.values())
         if lost:
             self.trust -= lost
         elif self.trust > 0:            # at 0 the owners have already had enough
@@ -404,6 +434,11 @@ class City(mesa.Model):
             self.end('contained' if self.week and not self.clear == 0 else 'time')
         elif self.week:
             self.effect = week.effect(self)
+
+    def unhappy(self):
+        """Dogs that look well and have been kept at home for longer than their owners accept."""
+        return [d for d in self.dogs if d.home_since is not None and not d.severe and not d.dead and not d.looks_sick()
+                and self.day - d.home_since > HOME_DAYS]
 
     def blamed(self):
         """A dog that began to cough today, and the sick dog that was let out and met it. Only what the owners know."""
@@ -459,15 +494,23 @@ class City(mesa.Model):
         if action in RULES:
             if target not in RULES[action] or target == self.rules[action]:
                 raise ValueError('rule')
-        elif action not in self.cost:
+        elif action not in self.cost or action == 'clean' and not self.setting['table']:
             raise ValueError('action')
         cost = self.test_cost(self.dog(target)) if action == 'test' else self.cost[action]
         if self.hours < cost:
             raise ValueError('hours')
         if action in RULES:
             self.rules[action] = target
+            if target != 'open':
+                self.used.add(action)
+        elif action == 'clean':
+            if not self.table:
+                raise ValueError('again')
+            self.table, self.cleaned = [], self.day
         else:
             getattr(self, 'examine' if action == 'exam' else action)(self.dog(target))
+            if action in ('exam', 'test', 'vaccinate') and self.setting['table']:  # only after it was allowed
+                self.handle(self.dog(target))
             self.dog(target).helped = (self.day, action)
         self.hours -= cost
         if self.trust <= 0:
@@ -505,6 +548,19 @@ class City(mesa.Model):
             raise ValueError('again')
         dog.report = None                 # what this owner said on an earlier day does not count twice
         dog.report = dict(day=self.day, travel=dog.travel, log=dog.log[-7:], says=self.says(dog, dog.log[-7:]))
+
+    def handle(self, dog):
+        """A dog on the clinic table, once per visit. SOURCED: the virus lives about 12 hours on hands and 48 on surfaces.
+
+        ASSUMED: half the risk is left on the next day."""
+        if any(d is dog and t == self.day for t, d, _ in self.table):
+            return
+        r = Random(f'{self.seed_used}/{self.branch}/{dog.n}/{self.day}/{len(self.table)}/table')
+        for t, before, virus in self.table:
+            chance = self.setting['table'] * virus * (1 if t == self.day else .5)
+            if before is not dog and dog.infected is None and r.random() < chance:
+                dog.infect(before, 'table')
+        self.table = [e for e in self.table if e[1] is not dog] + [(self.day, dog, dog.contagious())]
 
     def examine(self, dog):
         if dog.exam_days():
@@ -591,6 +647,8 @@ class City(mesa.Model):
         if not self.can_vaccinate(dog):
             raise ValueError('again')
         dog.shot = self.day
+        if not self.week:
+            self.trust = min(100, self.trust + SHOT_TRUST)
         if sum(d.shot is not None for d in self.dogs) == SHOTS_BADGE:
             self.badges['first_shots'] = self.day
 
@@ -615,7 +673,9 @@ class City(mesa.Model):
         if dog.isolated():
             raise ValueError('again')
         self.trust = max(0, self.trust - self.isolation_upset(dog))
+        self.spent['home'] += self.isolation_upset(dog)
         dog.home_until = self.day + (ISOLATE_SICK if dog.looks_sick() else ISOLATE_EXPOSED)
+        dog.home_since = self.day
         dog.place = 'home'
 
     def isolation_upset(self, dog):
@@ -634,10 +694,16 @@ class City(mesa.Model):
                 found.add(d.n)
         return found
 
+    def cleared(self, dog):
+        """No virus found after two nights at home. In the 14-day game a dog that coughs is not ready to go out."""
+        return week.cleared(dog) and (self.week or not dog.coughing())
+
     def release(self, dog):
         if dog.home_until is None or dog.severe:
             raise ValueError('again')
-        dog.home_until = None
+        if self.cleared(dog):
+            self.trust = min(100, self.trust + week.PLAY_TRUST)
+        dog.home_until = dog.home_since = None
 
     def state(self):
         """Only what an investigator could know. The truth is added when the game is over."""
@@ -650,9 +716,9 @@ class City(mesa.Model):
                                        says=[[rel(t), *rest] for t, *rest in d.report['says']],
                                        seen=[[rel(t), p, n] for t, p, n in d.unnamed if 0 <= d.report['day'] - t < 7][-SEEN:])
             extra = dict(mood=d.mood, mood_was=d.mood_was, paws=paws[d.n], visited=d.visited == self.day, choice=d.choice, choice_today=d.choice if d.choice_day == self.day else None,
-                         certain=week.certain(d), cleared=week.cleared(d), early=[rel(t) for t in d.early], unsure=[rel(t) for t in d.early if t in d.coughing_swabs],
+                         certain=week.certain(d), early=[rel(t) for t in d.early], unsure=[rel(t) for t in d.early if t in d.coughing_swabs],
                          can={} if self.over else week.can(self, d)) if self.week else {}
-            dogs.append(extra | dict(id=d.n, name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
+            dogs.append(extra | dict(id=d.n, home=rel(d.home_since), cleared=self.cleared(d), name=d.name, breed=d.breed, age=d.age, social=d.social, vax=d.vax,
                              place=d.place, cough=rel(d.cough_day()), until=rel(d.home_until),
                              waiting=d.sample is not None, exam=d.exam and dict(d.exam, day=rel(d.exam['day']), since=rel(d.exam['since'])),
                              test_cost=self.test_cost(d), shot=rel(d.shot), can_shot=self.can_vaccinate(d), upset=self.isolation_upset(d), tests=[[rel(t), p] for t, p in d.tests], report=report))
@@ -665,6 +731,9 @@ class City(mesa.Model):
         s['places'] = not self.week     # are there rules for daycare, park and clinic?
         if not self.week:
             blamed = None if self.over else self.blamed()
+            s['table'] = dict(cost=self.cost['clean'], cleaned=rel(self.cleaned), dogs=len(self.table),
+                              sick=[d.n for _, d, _ in self.table if d.confirmed() or d.coughing()]) if self.setting['table'] else None
+            s['unhappy'] = dict(cost=self.setting['home'], dogs=[d.n for d in self.unhappy()])
             s['loose'] = dict(cost=self.setting['loose'], dogs=[d.n for d in self.dogs if d.confirmed() and not d.isolated() and not d.dead],
                               met=[] if self.over else [dict(dog=d.n, place=d.log[-1][1], mates=d.log[-1][2]) for d in self.dogs
                                                         if d.loose and d.loose[-1] == self.day and d.log[-1][2]],
@@ -679,15 +748,64 @@ class City(mesa.Model):
             s['truth'] = self.story
         return s
 
-    def truth(self, rel):
-        """Who infected whom, and what usually happens here when nobody steps in."""
-        runs = []
+    def again(self, dogs):
+        """A new outbreak among these dogs, given as (age, social, vax, daycare, park)."""
+        self.day, self.events, self.trust = 0, [], 100
+        self.rules = dict(daycare='open', park='open', clinic='open')
+        self.dogs = [Dog(self, i) for i in range(len(dogs))]
+        for d, known in zip(self.dogs, dogs):
+            d.age, d.social, d.vax, d.daycare, d.park = known
+        for d in self.random.sample([d for d in self.dogs if not d.vax] or self.dogs, NEXT_START):
+            d.infect()
+
+    def next_time(self):
+        """What the player's first doses are worth: the next outbreak, when the second dose has been given too.
+
+        ASSUMED: it comes when this outbreak no longer protects any dog, and nobody steps in."""
+        shots = [d.n for d in self.dogs if d.shot is not None and not d.dead]
+
+        def outbreak(extra):
+            count = dict(sick=0, ward=0, own_sick=0, own_ward=0)
+            for seed in range(NEXT_RUNS):
+                m = City(seed, level='easy', later=[(d.age, d.social, d.vax or d.n in extra, d.daycare, d.park) for d in self.dogs])
+                for _ in range(NEXT_DAYS):
+                    m.live()
+                for d in m.dogs:
+                    sick, ward = d.onset is not None and d.onset <= m.day, any(k == 'severe' and o is d for _, k, o in m.events)
+                    count['sick'] += sick
+                    count['ward'] += ward
+                    count['own_sick'] += sick and d.n in shots
+                    count['own_ward'] += ward and d.n in shots
+            return {k: round(n / NEXT_RUNS, 2) for k, n in count.items()}
+        # With few shots the whole neighborhood differs only by luck, so then only the dogs with a shot are compared
+        return dict(shots=shots, enough=len(shots) >= NEXT_ENOUGH, none=outbreak([]), now=outbreak(shots)) if shots else None
+
+    def without(self, shut=0):
+        """New infections when nobody steps in, or when daycare and park only close for the first days. Mean of 20 runs."""
+        new = 0
         for branch in range(20):
             other = City(self.seed_used, branch, self.opening, self.level)
-            for _ in range(self.day - self.start):
+            for day in range(self.day - self.start):
+                other.rules |= dict.fromkeys(('daycare', 'park'), 'closed' if day < shut else 'open')
                 other.live()
-            runs.append(other.infected_count() - other.known_at_start)
-        nothing, new = sum(runs) / len(runs), self.infected_count() - self.known_at_start
+            new += other.infected_count() - other.known_at_start
+        return new / 20
+
+    def ending(self):
+        """Which story this game became. Only from what really happened."""
+        dead = any(d.dead for d in self.dogs)
+        if self.over == 'trust':
+            return 'strict' if self.spent['home'] + self.spent['places'] >= self.spent['loose'] else 'careless'
+        if self.over == 'contained':
+            return 'farewell' if dead else 'tired' if self.trust < TIRED else 'hero'
+        table = sum(d.where == 'table' for d in self.dogs)
+        if table >= CLINIC_END and 3 * table >= self.infected_count() - self.known_at_start:
+            return 'clinic'
+        return 'almost' if sum(d.free_virus() for d in self.dogs) <= ALMOST else 'spreading'
+
+    def truth(self, rel):
+        """Who infected whom, and what usually happens here when nobody steps in."""
+        nothing, new = self.without(), self.infected_count() - self.known_at_start
         saved = 1 - new / max(nothing, 1)
         grade = sum(saved >= limit for limit in GRADES)
         if self.over == 'contained':
@@ -702,6 +820,11 @@ class City(mesa.Model):
             won, happy = week.stars(self, new)
             grade = sum(won.values())
             extra |= dict(out=[d.n for d in self.dogs if d.free_virus()], stars=won, happy=happy, choices=week.choices(self, rel))
+        else:
+            extra |= dict(next=self.next_time(), ending=self.ending(), spent=dict(self.spent), shut=self.without(SHUT_DAYS),
+                          used=sorted(self.used), table=sum(d.where == 'table' for d in self.dogs),
+                          free=sum(d.free_virus() for d in self.dogs),
+                          lost=[dict(dog=d.n, before=d.infected <= self.start) for d in self.dogs if d.dead])
         return extra | dict(zero=self.zero.n, before=self.known_at_start,
                     new=new, nothing=nothing, grade=grade,
                     dead=sum(d.dead for d in self.dogs),

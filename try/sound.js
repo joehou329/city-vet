@@ -50,7 +50,9 @@ const SOUNDS={ // (where it goes, when, how high this dog barks)
 function hear(k,d,wait=0){if(soundOn&&audio?.state==='running')SOUNDS[k]?.(master,audio.currentTime+.01+wait,d?VOICE[d.breed]*(d.age==='puppy'?1.45:d.age==='senior'?.88:1):0)}
 function dogSounds(now,act){ // every frame of the close-up: what the dog does can be heard once
     const d=V.dog,once=(k,on,name=k)=>{if(on&&!V.noisy[k])hear(name,d);V.noisy[k]=on}
-    V.noisy??={};once('cough',V.cough>0);once('bark',V.bark>.3);once('howl',act==='howls'&&now%2600<1900);once('boop',V.boop>.5)
+    V.noisy??={};once('cough',V.cough>0);once('boop',V.boop>.5)
+    if(V.calling!==act){V.calling=act;V.calls=0} // a few barks or howls are enough: after that only the picture goes on
+    const voice=V.bark>.3||act==='howls'&&now%2600<1900;if(voice&&!V.noisy.voice&&++V.calls<=3)hear(act==='howls'?'howl':'bark',d);V.noisy.voice=voice
     once('hello',!V.sign&&['wiggle','joy','tilt'].includes(act),'bark')
     if(V.finger&&V.rub>0){
         if(now>(V.strokeAt||0)){V.strokeAt=now+430;hear('stroke')}

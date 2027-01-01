@@ -43,7 +43,12 @@ def hint(s):
         for d in confirmed:
             if not d['report'] and d['place'] != 'gone':
                 return step('ask', d['id'], 'quiet')
+    for d in dogs:
+        if d['cleared'] and d['cough'] is None and d['place'] not in ('ward', 'gone'):
+            return step('release', d['id'], 'cleared')
     ready = lambda group: [d for d in group if not d['waiting']]
+    table = s['table']
+    dirty = table and table['sick'] and s['hours'] > table['cost']  # clean before the next dog that looks well
     for d in ready(coughing):  # before the rules: the result takes a day, and it opens the next clue
         if can('exam') and (not d['exam'] or d['exam']['day'] < s['day']) and s['hours'] >= cost['test']:
             return step('exam', d['id'], 'coughs')  # first look, then swab
@@ -56,7 +61,19 @@ def hint(s):
             return step('daycare', 'open', 'trust')
         if rules['daycare'] == 'open' and s['trust'] > 2 * LOW_TRUST:
             return step('daycare', 'groups', 'places')
+    # Dogs that met a confirmed dog stay home for two nights, then a swab can let them out
+    kept = [d for d in ready(dogs) if d['home'] is not None and d['place'] == 'home' and d not in confirmed and d['cough'] is None
+            and s['day'] - d['home'] >= 2]
+    for d in kept:
+        if s['hours'] >= d['test_cost']:
+            return step('clean', None, 'table') if dirty else step('test', d['id'], 'ready')
+    if can('isolate') and s['trust'] > 2 * LOW_TRUST:
+        for d in contacts:
+            if not any(s['day'] - day < RETEST for day, _ in d['tests']):
+                return step('isolate', d['id'], 'linked')
     if can('test'):
+        if dirty:
+            return step('clean', None, 'table')
         never = lambda group: [d for d in ready(group) if not d['tests']]
         older = [d for d in ready(contacts) if d['tests'] and s['day'] - d['tests'][-1][0] >= RETEST]
         others = sorted(never(free), key=lambda d: -d['social'])

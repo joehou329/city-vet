@@ -7,7 +7,8 @@
 //   holdTool()    the player holds a tool. done() runs when it has been at the right place on the dog for a moment
 //   callOwner()   the owner comes in and talks
 const canVisit=d=>d.place!=='gone'
-const scene=document.getElementById('scene'),Q=scene.getContext('2d')
+const scene=document.getElementById('scene')
+let Q=scene.getContext('2d') // ending.js paints with the same brushes on its own canvas
 const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
 const friends=new Map // how well each dog knows the player in this game: 0 to 1
 let V=null
@@ -65,6 +66,7 @@ function paw(x,y,fur,line_){
     slab(x-27,y-30,54,44,20,fur);oval(x,y+3,30,16,fur)
     line(2.6,line_,[x-10,y+4],[x-9,y+13]);line(2.6,line_,[x+10,y+4],[x+9,y+13])
 }
+const colors=d=>{const coat=LOOK[d.breed].coats[Math.floor(d.id/6)%3];return {coat:coat[0],light:coat[1],dark:mix(coat[0],'#1c1420',.36),lit:mix(coat[0],'#ffffff',.14),tan:mix(coat[0],'#e8b070',.55),ear:mix(coat[0],'#f0a8a0',.55),crease:'#dcd6e2',ink:'#26202b',shadow:mix(coat[0],'#3a2018',.2),edge:mix(coat[0],'#5b4a66',.2),dots:mix(coat[1],'#6b5a55',.4),scarf:SCARF[scarf(d)]}}
 // What makes each breed itself. w, h: head size. drop, mouth: place and size of the muzzle. body: chest width
 const CLOSE=[
     {ear:'tall',w:1.02,h:.95,drop:2,mouth:.86,body:.92,mask:'blaze',iris:['#6b4020','#a8682c'],tail:null}, // corgi
@@ -169,8 +171,9 @@ function person(d,x,y,talk,now){ // the owner
     oval(0,-118,48,52,hair);shape(shirt,[-74,120],[-78,-40,-26,-52],[26,-52],[78,-40,74,120]);slab(-15,-72,30,30,12,skin);shape('#ffffff55',[-20,-52],[0,-34,20,-52],[0,-44,-20,-52])
     oval(0,-108,38,42,skin);shape(hair,[-40,-112],[-38,-158,4,-156],[42,-154,40,-108],[26,-134,-8,-134],[-30,-132,-40,-112])
     const blink=!quiet&&now%3700<130;for(const s of [-14,14])blink?line(3,'#2b2430',[s-5,-108],[s+5,-108]):oval(s,-108,3.8,4.6,'#2b2430')
-    line(2.6,'#2b2430aa',[-19,-119],[-14,-122,-9,-119]);line(2.6,'#2b2430aa',[9,-119],[14,-122,19,-119]);oval(0,-98,3,4,'#00000022')
-    talk&&!quiet?oval(0,-86,7,2+Math.abs(Math.sin(now/90))*5,'#8c3340'):line(3,'#8c3340',[-9,-88],[0,-80,9,-88]);for(const s of [-24,24])oval(s,-94,6,4,'#e8787855');Q.restore()
+    const mood=GRUMPS(d),[a,b]=mood==='cross'?[-122,-116]:mood==='worry'?[-117,-122]:[-119,-119];for(const s of [-1,1])line(mood==='cross'?3.4:2.6,'#2b2430aa',[s*19,a],[s*14,mood==='cross'?-120:-122,s*9,b])
+    oval(0,-98,3,4,'#00000022')
+    talk&&!quiet?oval(0,-86,7,2+Math.abs(Math.sin(now/90))*5,'#8c3340'):line(3,'#8c3340',[-9,mood==='cross'||mood==='worry'?-82:-88],[0,mood==='cross'||mood==='worry'?-88:-80,9,mood==='cross'||mood==='worry'?-82:-88]);for(const s of [-24,24])oval(s,-94,6,4,'#e8787855');Q.restore()
 }
 function bone(x,y,s=1){Q.save();Q.translate(x,y);Q.rotate(-.35);Q.scale(s,s);for(const a of [-15,15])for(const b of [-6,6])oval(a,b,8,8,'#d99a52');slab(-15,-6,30,12,4,'#d99a52');line(2,'#f3c888',[-10,-2],[10,-2]);Q.restore()}
 function glove(W,turn,now){ // the vet's hand with a tool. The tip of the tool is at (W.x,W.y)
@@ -195,6 +198,58 @@ function reading(W,now,T){ // what the tool shows, once Mesa has answered
     }
 }
 const heart=(x,y,s,c)=>{Q.save();Q.translate(x,y);Q.scale(s,s);shape(c,[0,6],[-13,-5,-8,-12],[-3,-15,0,-8],[3,-15,8,-12],[13,-5,0,6]);Q.restore()}
+
+// ---------- Two toys. They are only for fun: Mesa hears nothing of them ----------
+function hairbrush(x,y){Q.save();Q.translate(x,y);Q.rotate(.5);for(let i=-3;i<4;i++)line(2.4,'#6b4a35',[i*8,-4],[i*8,9]);slab(-31,-20,62,18,9,'#e8596f');slab(26,-17,52,12,6,'#c9405a');slab(-24,-17,40,4,2,'#ffffff66');Q.restore()}
+function playBall(z,T,dt){ // it flies to the dog, the dog keeps it for a moment and drops it
+    const b=V.ball,[nx,ny]=V.nosePoint,my=ny+24*z;b.t+=dt
+    if(b.t<.8){const u=b.t/.8;b.x=372+(nx-372)*u;b.y=T+40+(my-T-40)*u-Math.sin(u*3.14)*120*z}
+    else if(b.t<2.3){if(!b.got){b.got=true;V.joy=1;V.rub=1.2;V.warm=Math.min(1,V.warm+.12);friends.set(V.id,V.warm);hear('happy',V.dog);visitSay(t('toys').caught[Math.floor(Math.random()*3)](V.dog.name));for(let i=0;i<4;i++)V.bits.push({x:nx-60+i*40,y:ny-90*z,t:-i*.1,kind:'heart'})}b.x=nx;b.y=my}
+    else{const u=b.t-2.3;b.x=nx+u*190;b.y=Math.min(T-10,my+u*u*520)-Math.abs(Math.sin(Math.max(0,u-.4)*7))*16*(1-Math.min(1,u))*(u>.4)}
+    oval(b.x,b.y,15*z,15*z,'#d6e85a');Q.save();Q.beginPath();Q.arc(b.x,b.y,15*z,0,7);Q.clip();for(const s of [-1,1]){Q.beginPath();Q.arc(b.x+s*19*z,b.y,13*z,0,7);Q.lineWidth=2.4;Q.strokeStyle='#fff';Q.stroke()}Q.restore()
+    if(b.t>3.6)V.ball=null
+}
+// ---------- Wiping the exam table by hand ----------
+function wipe(){
+    if(!canWash())return
+    const T=t('clean'),box=$('wipe'),W=400,H=260,cols=12,rows=7,left=new Set(Array.from({length:cols*rows},(_,i)=>i)),foam=[],keep=Q
+    clearTimeout(sayEnd);$('bubble').className=''
+    box.innerHTML=`<h2 tabindex="-1" autofocus>${T.title}</h2><p>${T.say(S.table.dogs)}</p><canvas></canvas><div class="two"><button data-x>${T.later}</button><button data-x="auto">${T.auto}</button></div>`
+    const cv=box.querySelector('canvas'),mess=document.createElement('canvas');mess.width=W*2;mess.height=H*2
+    Q=mess.getContext('2d');Q.scale(2,2);slab(0,0,W,H,0,'#a3947c80') // what the dogs leave: dust, hair and paw prints of each dog
+    for(let i=0;i<Math.min(9,S.table.dogs);i++){let x=30+i*97%340,y=40+i*71%170,a=i*1.9;for(let n=0;n<4;n++){Q.save();Q.translate(x,y);Q.rotate(a+1.57);oval(0,4,9,7.5,'#6b513acc');for(const [u,v] of [[-9,-6],[-3,-11],[4,-11],[10,-6]])oval(u,v,3.3,4.2,'#6b513acc');Q.restore();x=(x+Math.cos(a)*36+W)%W;y=(y+Math.sin(a)*36+H)%H;a+=.2}for(let n=0;n<5;n++){const u=(i*53+n*89)%W,v=(i*37+n*61)%H;line(1.6,LOOK[i%6].coats[0][0],[u,v],[u+8,v-9,u+17,v])}}
+    Q=keep
+    let at=null,done=0
+    const rub=(x,y)=>{
+        const g=mess.getContext('2d');g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(x,y,54,44,0,0,7);g.fill();g.globalCompositeOperation='source-over'
+        for(const i of left)if(Math.abs((i%cols+.5)*W/cols-x)<50&&Math.abs((Math.floor(i/cols)+.5)*H/rows-y)<42)left.delete(i)
+        if(foam.length<60)foam.push([x+Math.random()*60-30,y+Math.random()*44-22,4+Math.random()*7,0])
+        if(left.size<15&&!done){done=performance.now();left.clear();g.clearRect(0,0,W,H);finish()}
+    }
+    const spot_=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]}
+    const go=e=>{const p=spot_(e),q=at||p,n=Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/14)||1;for(let i=1;i<=n&&!done;i++)rub(q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n);at=p}
+    cv.onpointerdown=e=>{if(done)return;cv.setPointerCapture?.(e.pointerId);at=null;hear('stroke');go(e)};cv.onpointermove=e=>{if(at&&!done&&(e.buttons||e.pointerType==='touch')){if(Math.random()<.06)hear('stroke');go(e)}};cv.onpointerup=cv.onpointercancel=()=>{} // the sponge stays where it was put down
+    const finish=async()=>{
+        const before=S,ok=await send('clean');if(ok){showMe=false;spent=before.hours-S.hours;did=null;hear('clue')}
+        setTimeout(()=>{if(box.open)box.close();if(ok){draw();say(T.done)}},still?0:1100)
+    }
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{
+        if(done)return;if(!b.dataset.x)return box.close()
+        let i=0;const step=()=>{if(done||!box.open)return;const row=Math.floor(i/10);at=[row%2?380-i%10*40:20+i%10*40,30+row*50];rub(...at);i++;still?step():setTimeout(step,22)};step()
+    })
+    box.showModal()
+    const paint=now=>{
+        if(!box.open)return;requestAnimationFrame(paint)
+        const D=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*D);if(!w)return;if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}
+        const hold=Q;Q=cv.getContext('2d');Q.setTransform(w/W,0,0,w/W,0,0)
+        slab(0,0,W,H,0,shade('#dff3f4','#b9dfe3',0,H));for(const a of [60,210,330])shape('#ffffff55',[a,0],[a+34,0],[a-60,H],[a-94,H]);Q.drawImage(mess,0,0,W,H)
+        for(const f of foam){f[3]+=.012;Q.globalAlpha=Math.max(0,1-f[3]);oval(f[0],f[1],f[2],f[2],'#ffffffdd');oval(f[0]-f[2]*.3,f[1]-f[2]*.3,f[2]*.3,f[2]*.3,'#bfe6f5')}Q.globalAlpha=1;while(foam[0]?.[3]>1)foam.shift()
+        const [x,y]=at||[200+(quiet?0:Math.sin(now/500)*40),130];if(!done){slab(x-40,y-24,80,48,14,'#ffd24a');slab(x-40,y+8,80,16,8,'#5fae6b');for(const [u,v] of [[-22,-10],[-4,-14],[14,-6],[26,-15],[-12,0]])oval(x+u,y+v,4,3,'#e5b52f')}
+        else for(let i=0;i<7;i++){const u=Math.min(1,(now-done)/700);Q.globalAlpha=1-u*.7;words('✨',60+i*47,70+i*53%130,20+u*16,'#fff');Q.globalAlpha=1}
+        Q=hold
+    }
+    requestAnimationFrame(paint)
+}
 
 // ---------- One frame ----------
 function drawVisit(now){
@@ -222,12 +277,12 @@ function drawVisit(now){
     if(act&&now>(V.bitAt||0)&&['sheds','howls','barks'].includes(act)){V.bitAt=now+(act==='sheds'?170:act==='howls'?520:750);V.bits.push(act==='sheds'?{x:120+Math.random()*160,y:T-Math.random()*130*z,t:0,kind:'fur'}:{x:290,y:T-190*z,t:0,kind:act==='howls'?'♪':'!'})}
     const scale=z*(1-V.home*.04)*(1-V.away*.12),sleepy=Math.round(V.home)*78*z*(1-V.up)+V.low*58*z+V.behind*34*z,bob=quiet?0:Math.sin(now/780)*1.6,hide=V.shy*(1-V.home)*(1-V.up)*122*z // a shy dog hides behind the table, not in its bed
     const hx=200-V.owner*46*(1-V.behind)+V.behind*56-V.away*44+(act==='wiggle'?Math.sin(now/75)*9:0),hy=T-188*scale+sleepy+hide+bob-V.howl*16*z-V.bark*9*z+(act==='still'?16*z:0)+(V.cough>0?Math.abs(Math.sin(V.cough*9.4))*12:0)
-    const to=V.hand&&!V.hand.used?[(V.hand.x-hx)/120,(V.hand.y-hy)/140]:act==='reserved'||act==='no_treat'?[-1,-.5]:act==='still'?[0,1]:act==='howls'?[.2,-1]:V.behind>.5?[-.5,.2]:V.finger?[(V.finger[0]-hx)/110,(V.finger[1]-hy)/120]:V.ownerOn?[.9,-.1]:quiet?[0,0]:V.look
+    const to=V.ball&&V.ball.t<.8&&V.ball.x?[(V.ball.x-hx)/120,(V.ball.y-hy)/140]:V.hand&&!V.hand.used?[(V.hand.x-hx)/120,(V.hand.y-hy)/140]:act==='reserved'||act==='no_treat'?[-1,-.5]:act==='still'?[0,1]:act==='howls'?[.2,-1]:V.behind>.5?[-.5,.2]:V.finger?[(V.finger[0]-hx)/110,(V.finger[1]-hy)/120]:V.ownerOn?[.9,-.1]:quiet?[0,0]:V.look
     V.gaze=V.gaze.map((v,i)=>ease(v,clamp(to[i],-1,1),dt,7))
     V.lean=ease(V.lean,petting?clamp((V.finger[0]-hx)/110,-1,1):0,dt,5);V.tilt=ease(V.tilt,quiet?0:V.ownerOn?.12:V.tiltTo,dt,4)
     V.ears=ease(V.ears||0,petting?.34:V.shy>.4||act==='reserved'||V.behind>.5?.42:ill(d)?.24:-.04,dt,6)
     V.wag=ease(V.wag,V.sign&&V.sign!=='sheds'&&V.sign!=='low'?0:act==='joy'||act==='wiggle'?1:V.home>.5?petting?.5:0:petting?1:V.warm>.5?ill(d)?.18:.4:0,dt,3);V.tail=quiet?0:Math.sin(now/(115+60*(1-V.wag)))*.42*V.wag+(V.shy>.4?.5:0)
-    const B=CLOSE[d.breed],young=d.age==='puppy'?.74:1,coat=LOOK[d.breed].coats[Math.floor(d.id/6)%3],C={coat:coat[0],light:coat[1],dark:mix(coat[0],'#1c1420',.36),lit:mix(coat[0],'#ffffff',.14),tan:mix(coat[0],'#e8b070',.55),ear:mix(coat[0],'#f0a8a0',.55),crease:'#dcd6e2',ink:'#26202b',shadow:mix(coat[0],'#3a2018',.2),edge:mix(coat[0],'#5b4a66',.2),dots:mix(coat[1],'#6b5a55',.4),scarf:SCARF[scarf(d)]}
+    const B=CLOSE[d.breed],young=d.age==='puppy'?.74:1,C=colors(d)
     // Picture
     Q.setTransform(D*k,0,0,D*k,0,0);const inBed=V.home>.5
     inBed?homeRoom(H,T):clinicRoom(H,T)
@@ -238,7 +293,7 @@ function drawVisit(now){
     Q.save();Q.translate(hx,T+hide+sleepy);Q.scale(scale,scale);Q.scale(young,1);dogBody(B,C,now);neckerchief(C);Q.restore()
     Q.save();Q.translate(hx+V.lean*12,hy+V.joy*4);Q.rotate((V.tilt*(1-V.shy)-V.howl*.16-(act==='no_treat'?.12:0)+V.lean*.13+(inBed&&asleep?.1:0)));Q.scale(scale,scale);dogHead(B,C,now);Q.restore();if(V.behind>=.02)owner();Q.restore()
     if(inBed)bedFront(T,H);else table(T,H)
-    const px_=inBed?64:56,py=inBed?T+4:T+2;for(const s of [-1,1]){Q.save();Q.translate(hx+s*px_*z*young,py);Q.scale(z*.92*young,z*.92*young);paw(0,0,B.mask==='soft'?coat[0]:C.light,B.mask==='soft'?C.edge:C.crease);Q.restore()}
+    const px_=inBed?64:56,py=inBed?T+4:T+2;for(const s of [-1,1]){Q.save();Q.translate(hx+s*px_*z*young,py);Q.scale(z*.92*young,z*.92*young);paw(0,0,B.mask==='soft'?C.coat:C.light,B.mask==='soft'?C.edge:C.crease);Q.restore()}
     if(act==='no_treat')bone(hx+6,T-4,1.2)
     V.nosePoint=[hx+V.lean*12+V.at.nose[0]*scale,hy+V.joy*4+V.at.nose[1]*scale];V.headPoint=[hx,hy,z]
     const low=T+hide+sleepy,side=(x,y)=>[[hx-x*scale,y],[hx+x*scale,y]]
@@ -264,6 +319,8 @@ function drawVisit(now){
         if(W.result)reading(W,now,T)
         if(W.until&&now>W.until)V.hand=null
     }
+    if(V.ball)playBall(z,T,dt)
+    if(V.brush&&!V.hand){const [x,y]=V.finger||[334,T-70*z];hairbrush(x,y)}
     // Hearts, sleep and stars
     if(petting&&V.warm>.5&&V.stroke>90){V.stroke=0;V.bits.push({x:V.finger[0]+Math.random()*40-20,y:V.finger[1]-34,t:0,kind:'heart'})}
     if(inBed&&asleep&&!quiet&&now>(V.zAt||0)){V.zAt=now+1500;V.bits.push({x:hx+70*z,y:hy-60*z,t:0,kind:'z'})}
@@ -299,6 +356,7 @@ scene.onpointerup=scene.onpointercancel=()=>{if(!V)return;V.finger=null;const W=
 function stroke(far){
     const before=V.warm,best=V.points[FAVOR[V.dog.breed]].some(p=>Math.hypot(V.finger[0]-p[0],V.finger[1]-p[1])<46*V.headPoint[2])
     if(best&&before>=.5){far*=2;V.fav+=far;if(V.fav>240&&!V.knows){V.knows=true;visitMood()}} // its favourite place
+    if(V.brush){V.comb=(V.comb||0)+far;if(V.comb-(V.combed||0)>55){V.combed=V.comb;V.bits.push({x:V.finger[0]+Math.random()*30-15,y:V.finger[1]+10,t:.3,kind:'fur'})}if(V.comb>1500&&!V.shiny){V.shiny=true;V.joy=1;hear('happy',V.dog);visitSay(t('toys').shiny(V.dog.name))}}
     V.rub=.7;V.stroke+=far;V.warm=Math.min(1,V.warm+far/900);friends.set(V.id,V.warm)
     if(before<.5&&V.warm>=.5){for(let i=0;i<5;i++)V.bits.push({x:V.headPoint[0]-70+i*35,y:V.headPoint[1]-60-Math.random()*40,t:-i*.12,kind:'heart'});visitMood()}
 }
