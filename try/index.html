@@ -99,8 +99,6 @@ li+li{border-top:1px solid #eeecf6}
 .signq{background:#f3f0fb;border-radius:10px;padding:8px 12px;margin-top:8px}.signq .seg{margin-top:6px}
 .close{float:right;border:0;font-size:20px;line-height:1;padding:4px 8px}
 dialog{border:0;border-radius:16px;padding:26px 30px;color:var(--ink);width:min(660px,94vw);max-height:92vh;overflow:auto}
-#film{padding:0;border-radius:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#232c4a}#film canvas{display:block;width:100%;height:100%}#film button{position:absolute;right:12px;top:12px;min-height:44px;background:#232c4acc;color:#fff;border-color:#ffffff66}
-#film p{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);margin:0;width:max-content;max-width:88vw;padding:12px 20px;border-radius:16px;background:#fff;font-size:clamp(20px,3.4vw,32px);font-weight:800;text-align:center;text-wrap:balance;visibility:hidden}#film .on{visibility:visible}
 dialog::backdrop{background:#232c4a99}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p,dialog ol,dialog .src{margin:0 0 12px}
@@ -184,8 +182,8 @@ dialog h2:focus{outline:none}#picture{display:block;width:calc(100% + 40px);marg
 <main><section><div id="coach" aria-live="polite"></div><div id="mapbox"><canvas id="map" width="2400" height="1240" role="img"></canvas><button id="whole"></button><div id="zoomtip"></div><div id="visit"><canvas id="scene"></canvas><button id="leave" data-leave></button><div id="who"></div><p id="mood"></p><p id="pin" role="status"></p><div id="bubble" role="status"></div><div id="toys"></div><div id="tray"></div><button id="shut" data-notes></button></div><div id="toast"></div><div id="say" role="status"></div></div><div class="places" id="places"></div></section>
 <aside><div class="panel" id="file"></div><div class="panel" id="board"></div></aside></main>
 <nav id="tabs"></nav>
-<dialog id="intro"></dialog><dialog id="film"></dialog><dialog id="wipe"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
-<script src="check.js?v=b2c2259f"></script><script src="text.js?v=b2c2259f"></script><script src="sound.js?v=b2c2259f"></script><script src="art.js?v=b2c2259f"></script><script src="engine.js?v=b2c2259f"></script><script src="visit.js?v=b2c2259f"></script><script src="film.js?v=b2c2259f"></script><script src="ending.js?v=b2c2259f"></script><script src="lively.js?v=b2c2259f"></script><script src="week.js?v=b2c2259f"></script>
+<dialog id="intro"></dialog><dialog id="wipe"></dialog><dialog id="end"></dialog><div id="term" popover></div><div id="error" role="alert" hidden></div>
+<script src="check.js?v=edc992dc"></script><script src="text.js?v=edc992dc"></script><script src="sound.js?v=edc992dc"></script><script src="art.js?v=edc992dc"></script><script src="engine.js?v=edc992dc"></script><script src="visit.js?v=edc992dc"></script><script src="ending.js?v=edc992dc"></script><script src="lively.js?v=edc992dc"></script><script src="week.js?v=edc992dc"></script>
 <script>
 const $=id=>document.getElementById(id)
 let lang=localStorage.getItem('cityvet-lang')||'en'
@@ -673,7 +671,7 @@ function showIntro(first){
         const level=b.dataset.level||'hard'
         if(S.level&&S.level!==level&&await play('new',undefined,{seed:S.seed,level})){actors=[];draw();place(true)}
         const start=()=>choose(innerWidth<=900?null:S.dogs.find(isPos).id) // a small screen starts with the whole street
-        level==='short'?film(start):start()
+        start()
     })
     soundSwitch();$('intro').querySelector('[data-swap]').onclick=()=>{swap();showIntro(first)}
     const top=$('intro').querySelector('h2');if(!first){top.tabIndex=-1;top.autofocus=true} // the help starts at the top
