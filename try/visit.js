@@ -8,7 +8,8 @@
 //   callOwner()   the owner comes in and talks
 const canVisit=d=>d.place!=='gone'
 const scene=document.getElementById('scene')
-let Q=scene.getContext('2d') // ending.js paints with the same brushes on its own canvas
+let Q=scene.getContext('2d')
+const words=(text,x,y,size,c)=>{Q.fillStyle=c;Q.font=`700 ${size}px ${getComputedStyle(document.body).getPropertyValue('--title')||'sans-serif'}`;Q.textAlign='center';Q.textBaseline='middle';Q.fillText(text,x,y);Q.textAlign='start';Q.textBaseline='alphabetic'}
 const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches
 const friends=new Map // how well each dog knows the player in this game: 0 to 1
 let V=null
